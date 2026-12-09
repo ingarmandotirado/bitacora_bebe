@@ -14,6 +14,7 @@ App de un solo archivo (`index.html`) para registrar la rutina y la salud del be
 - **Crecimiento:** peso, talla y perímetro cefálico con percentiles OMS (niños, 0–12 meses).
 - **Consultas:** tamizajes, consultas de niño sano y un registro de consultas y estudios.
 - **Guía (0–6 meses):** curso de sueño y cuidado por módulos (sueño seguro, ventanas de vigilia, alimentación, calmar, rutinas, siestas, regresión de los 4 meses, casos prácticos). Elige la etapa según la edad, compara un día de ejemplo con sus últimas 24 h registradas en un reloj de 24 h, calcula la siguiente siesta desde su último despertar e incluye una lista de preparación compartida entre los dos teléfonos.
+- **Sueño de hoy:** checklist diario (mañana, siestas y noche) que se reinicia cada día y se comparte entre los dos teléfonos. Tiempo boca abajo, siestas dentro de la ventana y siesta en cuna se marcan solos con lo registrado; se elige la hora de dormir objetivo. Resumen en Inicio.
 
 Avisa cuando se registra lo mismo dos veces en poco tiempo (en medicinas, dentro de 4 h) y muestra alertas como fiebre en menores de 3 meses, heces pálidas o pocos pañales mojados.
 
@@ -42,6 +43,15 @@ Después, en **Ajustes → Copiar enlace para tu pareja**, manda ese enlace por 
 - Los temporizadores (pecho, sueño, barriga) son compartidos: uno puede iniciarlo y el otro terminarlo.
 - **Sin conexión** se sigue registrando; se envía solo al volver la señal.
 - No edites a mano las columnas ocultas (ID, Datos, Actualizado, Estado): la app las usa para sincronizar.
+
+## Actualizar el código de la hoja (avisos nuevos)
+Cuando el código de `sheets/Codigo.gs` cambia (por ejemplo, los avisos de **🌙 Rutina de sueño**), ábrelo en Apps Script como en los pasos 1–3, reemplaza todo el código y toca 💾 **Guardar**. La revisión cada 5 min usa el código guardado, así que no hace falta una nueva implementación.
+
+Avisos de rutina (se apagan en **Ajustes → Avisos → 🌙 Rutina de sueño**):
+- ☀️ Buenos días: luz natural y toma al despertar, poco después del despertar de la mañana.
+- 🛁 Hora de la rutina de noche: 30 min antes de la hora de dormir objetivo (desde las 6 semanas).
+- 🧸 Tiempo boca abajo: a las 17:00 si va por debajo de la mitad de la meta del día.
+- Consejos al cambiar de etapa (6 semanas, 2, 3½ y 5½ meses), a las 11:00.
 
 ## Respaldo
 **Ajustes → Exportar / Importar** (archivo `.json`). Además, la hoja de Google es en sí un respaldo.

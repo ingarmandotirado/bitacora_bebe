@@ -43,7 +43,7 @@ function handle_(req) {
 function instalar() {
   ensureTrigger_();
   book_();
-  const d = send_('✅ Avisos activados', 'La bitácora ya puede mandarte avisos de tomas, extracción, sueño y alertas.', 3);
+  const d = send_('✅ Avisos activados', 'La bitácora ya puede mandarte avisos de tomas, extracción, sueño, rutina y alertas.', 3);
   Logger.log('Canal de ntfy: ' + topic_() + ' | Respuesta de ntfy: ' + d.code + ' ' + d.detail + (d.mail ? ' | Se envió por correo como respaldo' : ''));
 }
 
@@ -263,6 +263,17 @@ function wakeWindow_(cm) {
   if (cm < 1) return [35, 60]; if (cm < 3) return [60, 90]; if (cm < 5) return [75, 120]; if (cm < 7) return [120, 180];
   if (cm < 10) return [150, 210]; if (cm < 13) return [180, 240]; if (cm < 19) return [240, 360]; return [300, 360];
 }
+function bedTarget_(prefs, cm) {
+  if (/^\d\d:\d\d$/.test(String(prefs.bedTime || ''))) return prefs.bedTime;
+  if (cm < 1.38) return null; return cm < 2.76 ? '20:00' : cm < 4 ? '19:30' : '19:00';
+}
+function tummyGoal_(cm) { return cm < 1 ? 15 : cm < 2 ? 30 : cm < 4 ? 45 : 60; }
+const TIPS_ = [
+  [1.38, 'tip-6s', '🌱 Nueva etapa: primeros hábitos', 'Ya puedes practicar una vez al día acostarlo somnoliento pero despierto y adelantar poco a poco la hora de dormir. Detalles en la pestaña Guía.'],
+  [2, 'tip-env', '🤲 Atento al envoltorio', 'En cuanto intente girarse, deja de envolverlo: un brazo fuera unas noches y luego saco de dormir con brazos libres.'],
+  [3.5, 'tip-4m', '📈 Se acercan los 4 meses', 'Su sueño va a madurar y puede despertar más seguido unas semanas. Mantén rutina, oscuridad y ruido blanco (Guía, módulo 9).'],
+  [5.5, 'tip-6m', '🥣 Pronto, alimentación complementaria', 'Alrededor de los 6 meses se empiezan los sólidos. Pregúntale al pediatra cómo y cuándo empezar.']
+];
 const STOOL_ALERT_ = { blanco: 'blanca, gris o color arcilla', palido: 'amarillo muy pálido', rojo: 'con sangre o roja', negro: 'negra después del día 5' };
 
 /** Se ejecuta sola cada 5 minutos: revisa la bitácora y manda los avisos que toquen (cada uno una sola vez). */
@@ -272,7 +283,7 @@ function revisar() {
   const now = Date.now();
   const st = state_(), events = st.events, meta = st.meta;
   const prefs = meta.prefs || {}, active = meta.active || {};
-  const on = Object.assign({ feed: true, pump: true, sleep: true, supp: true, clinical: true }, prefs.notif || {});
+  const on = Object.assign({ feed: true, pump: true, sleep: true, supp: true, clinical: true, rutina: true }, prefs.notif || {});
   const sent = parse_(props.getProperty('sent'));
   const out = [];
   function fire(key, title, msg, pri) { if (sent[key]) return; sent[key] = now; out.push([title, msg, pri]); }
@@ -303,7 +314,23 @@ function revisar() {
   if (on.sleep && a && !active.sleep) {
     const ls = events.filter(function (e) { return e.type === 'sleep' && e.end; })[0];
     const ww = wakeWindow_(a.cm), h = hour_(now);
-    if (ls && h >= 7 && h < 21 && inWin(ls.end + (ww[1] - 10) * MIN, 30)) fire('ww-' + ls.id, '😴 Ventana de sueño', 'Lleva ' + dur_((now - ls.end) / MIN) + ' despierto (a esta edad, ' + ww[0] + '–' + ww[1] + ' min). Busca señales: bostezos, mirada perdida, se talla los ojos.', 3);
+    if (ls && h >= 7 && h < 21 && inWin(ls.end + (ww[1] - 10) * MIN, 30)) fire('ww-' + ls.id, '😴 Ventana de sueño', 'Lleva ' + dur_((now - ls.end) / MIN) + ' despierto (a esta edad, ' + ww[0] + '–' + ww[1] + ' min). Busca señales: bostezos, mirada perdida, se talla los ojos. Rutina corta: pañal, oscuridad, ruido blanco y a la cuna boca arriba.', 3);
+  }
+  // Rutina de sueño (pestaña Guía de la app)
+  if (on.rutina && a) {
+    const today = dayKey_(now), h = hour_(now);
+    const bt = bedTarget_(prefs, a.cm);
+    if (bt) {
+      const btMs = Utilities.parseDate(today + ' ' + bt, tz_(), 'yyyy-MM-dd HH:mm').getTime();
+      if (inWin(btMs - 30 * MIN, 25)) fire('bed-' + today, '🛁 Hora de la rutina de noche', 'En 30 min es su hora de dormir (' + bt + '). Baño o limpieza, pijama o saco, toma con luz tenue, canción y a la cuna boca arriba con ruido blanco.', 3);
+    }
+    const morning = events.filter(function (e) { return e.type === 'sleep' && e.end && dayKey_(e.end) === today && hour_(e.end) >= 5 && hour_(e.end) < 10 && (hour_(e.t) >= 19 || hour_(e.t) < 6); })[0];
+    if (morning && !active.sleep && inWin(morning.end + 10 * MIN, 30)) fire('sol-' + today, '☀️ Buenos días', 'Abre cortinas o sal 10–15 min a la luz natural y ofrece la toma al despertar: así su reloj interno distingue el día de la noche.', 2);
+    if (h === 17) {
+      const tm = events.filter(function (e) { return e.type === 'tummy' && dayKey_(e.t) === today; }).reduce(function (s, e) { return s + (Number(e.min) || 0); }, 0), tg = tummyGoal_(a.cm);
+      if (tm < tg / 2) fire('tum-' + today, '🧸 Tiempo boca abajo', 'Hoy van ' + Math.round(tm) + ' de ' + tg + ' min. Unos minutos más, despierto y vigilado, antes de la rutina de noche.', 2);
+    }
+    if (h === 11) TIPS_.forEach(function (x) { if (a.cm >= x[0] && a.cm < x[0] + 2 / 30.4375) fire(x[1], x[2], x[3], 3); });
   }
   // Suplementos diarios
   if (on.supp) {

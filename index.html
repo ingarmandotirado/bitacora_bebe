@@ -292,6 +292,20 @@ details.gmod>.gtxt{padding:0 14px 14px}
 .gexp>div{border-top:1px solid var(--line);padding:9px 0}
 .gexp b{font-family:var(--f-display);font-weight:600}
 .gexp span{display:block;font-size:13px;color:var(--muted);font-weight:600}
+.grow{display:flex;gap:12px;align-items:flex-start;padding:8px 0;min-height:44px;cursor:pointer}
+.grow input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--c-sleep);padding:0}
+.grow span{display:flex;flex-direction:column;gap:1px;min-width:0}
+.grow b{font-size:14.5px}
+.grow small{font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.3}
+.gck{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800;color:transparent;margin-top:1px}
+.gck.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.grut{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+.grut .e{font-size:24px;flex:none}
+.grut .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.grut b{font-family:var(--f-display);font-weight:600;font-size:15.5px}
+.grut small{font-size:12.5px;color:var(--muted);font-weight:700}
+.grut .bar{margin-top:6px}
+.grut .go{font-size:24px;color:var(--muted)}
 </style>
 
 <div class="wrap">
@@ -1030,6 +1044,7 @@ function renderHome() {
     ${tileHtml('med', '')}${tileHtml('symptom', '')}${tileHtml('bath', '')}${tileHtml('note', '')}
   </div>
   ${suppHtml}
+  ${rutinaCard()}
   <div class="h2row"><h2>Hoy</h2><button class="link" data-a="tab" data-v="bitacora">Ver bitácora →</button></div>
   <div class="sum">
     <div class="sm" style="--c:var(--c-breast)"><div class="k"><i></i>Alimentación</div><div class="v">${st.feeds} <small>tomas</small></div><div class="d">🤱 ${st.breast} · ${durTxt(st.breastMin)} &nbsp; 🍼 ${st.bottles} · ${vol(st.ml)}${st.solids ? ' &nbsp; 🥣 ' + st.solids : ''}</div>${ageMonths() != null && ageMonths() < 2 ? `<div class="d">Referencia: 8–12 tomas en 24 h</div>` : ''}</div>
@@ -1158,8 +1173,8 @@ function renderVisits() {
 }
 function settingsPlans() {
   const prefs = S.meta.prefs || {}, fp = feedPlan(), fm = Number(prefs.feedMax) || 0, mode = prefs.pumpMode || 'establecer';
-  const on = Object.assign({ feed: true, pump: true, sleep: true, supp: true, clinical: true }, prefs.notif || {});
-  const CATS = [['feed', '🍼 Tomas'], ['pump', '🫙 Extracción'], ['sleep', '😴 Ventana de sueño'], ['supp', '💊 Suplementos'], ['clinical', '🚨 Alertas de salud']];
+  const on = Object.assign({ feed: true, pump: true, sleep: true, supp: true, clinical: true, rutina: true }, prefs.notif || {});
+  const CATS = [['feed', '🍼 Tomas'], ['pump', '🫙 Extracción'], ['sleep', '😴 Ventana de sueño'], ['supp', '💊 Suplementos'], ['clinical', '🚨 Alertas de salud'], ['rutina', '🌙 Rutina de sueño']];
   let avisos;
   if (B.kind !== 'sheets') avisos = `<div class="small muted" style="font-weight:700">Los avisos al teléfono funcionan con la sincronización de Google Sheets (versión de GitHub).</div>`;
   else if (!S.ntfy) avisos = `<div class="small muted" style="font-weight:700">Falta actualizar el código de la hoja (Apps Script) para activar los avisos. ${S.offline ? 'Ahora mismo no hay conexión con la hoja.' : ''}</div>`;
@@ -1308,6 +1323,7 @@ const SHEETS = {
       const ww = wakeWindow(); const ls = lastOf('sleep');
       return head('Dormir', '😴', 'sleep') + wrapC('sleep', `
         ${ls && ls.end ? `<div class="hint">Despierto desde las ${fmtT(ls.end)} (${durTxt((Date.now() - ls.end) / MIN)}).${ww ? ' Ventana de vigilia a esta edad: ' + ww[0] + '–' + ww[1] + ' min.' : ''}</div>` : ''}
+        <div class="hint">🛏️ Antes de dejarlo: boca arriba · cuna firme y vacía · sin gorro · ruido blanco.</div>
         ${timeRow('¿Cuándo se durmió?', [0, 5, 10, 15, 30])}
         <div class="choices"><button class="choice" data-a="sleep-start"><span class="e">🌙</span>Se durmió<small>Inicia el temporizador</small></button><button class="choice" data-a="set" data-k="manual" data-v="1" data-bool="1"><span class="e">🕘</span>Registrar uno pasado<small>Inicio y fin</small></button></div>
         <div class="hint">Sueño seguro: boca arriba, en su cuna, colchón firme, sin almohadas, cobijas sueltas ni peluches.</div>`);
@@ -1580,7 +1596,7 @@ const ACT = {
   'sheet-off': (v, el) => { if (!el.dataset.arm) { el.dataset.arm = '1'; el.textContent = 'Toca otra vez para desconectar'; el.classList.add('arm'); return; } ['bb_sheet', 'bb_cache', 'bb_outbox'].forEach(k => { try { localStorage.removeItem(k); } catch (e) { } }); location.reload(); },
   feedmax: v => { const n = Number(v) || 0; S.meta.prefs = Object.assign({}, S.meta.prefs, { feedMax: n }); S.rev++; B.patchMeta('prefs', { feedMax: n }).catch(() => { }); render(); toast(n ? 'Intervalo fijo: ' + durTxt(n) : 'Intervalo automático según edad y peso'); },
   pumpmode: v => { S.meta.prefs = Object.assign({}, S.meta.prefs, { pumpMode: v }); S.rev++; B.patchMeta('prefs', { pumpMode: v }).catch(() => { }); render(); toast('Plan de extracción: ' + PUMP_MODES[v][0]); },
-  'notif-toggle': v => { const cur = Object.assign({ feed: true, pump: true, sleep: true, supp: true, clinical: true }, (S.meta.prefs || {}).notif || {}); const nv = !cur[v]; S.meta.prefs = deepMerge(clone(S.meta.prefs || {}), { notif: { [v]: nv } }); S.rev++; B.patchMeta('prefs', { notif: { [v]: nv } }).catch(() => { }); render(); },
+  'notif-toggle': v => { const cur = Object.assign({ feed: true, pump: true, sleep: true, supp: true, clinical: true, rutina: true }, (S.meta.prefs || {}).notif || {}); const nv = !cur[v]; S.meta.prefs = deepMerge(clone(S.meta.prefs || {}), { notif: { [v]: nv } }); S.rev++; B.patchMeta('prefs', { notif: { [v]: nv } }).catch(() => { }); render(); },
   'ntfy-token': async () => {
     const t = ($('#ntfy-token').value || '').trim();
     if (!/^tk_[A-Za-z0-9]{10,}$/.test(t)) { toast('El token debe empezar con tk_ y copiarse completo.', { kind: 'bad' }); return; }
@@ -1653,6 +1669,7 @@ function gSkeleton() {
   <div class="gfacts" id="g-facts"></div>
   <div class="gtxt" id="g-focus"></div>
 </div>
+<div class="card gcard" id="g-today"></div>
 <div class="card gcard">
   <h3 style="font-size:16px">⏱️ ¿Cuándo toca la siguiente siesta?</h3>
   <div class="gcalc"><label class="lbl" for="g-wake" style="flex:none">Despertó a las<input type="time" id="g-wake"></label><output id="g-out" for="g-wake" aria-live="polite"></output></div>
@@ -1784,7 +1801,7 @@ function renderGuide() {
   const nap = G.ring.sl.filter(x => x[2] === 'd').reduce((a, x) => a + x[1] - x[0], 0) * 60, night = G.ring.sl.filter(x => x[2] === 'n').reduce((a, x) => a + x[1] - x[0], 0) * 60, tag = G.view === 'real' ? 'real' : 'ejemplo';
   $('#g-facts').innerHTML = [[gWW(ww), 'ventana de vigilia'], [st.naps, 'siestas al día'], [st.feeds, 'tomas en 24 h'], [st.bed, 'hora de dormir'], [durTxt(night), 'noche (' + tag + ')'], [durTxt(nap), 'siestas (' + tag + ')']].map(f => `<div><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('');
   $('#g-focus').innerHTML = `<p style="margin:0"><b>Enfoque de la etapa:</b> ${esc(st.focus)}</p>` + (G.view === 'real' ? `<p class="small muted" style="margin:6px 0 0;font-weight:700">Sueño registrado de las ${fmtT(Date.now() - DAY)} de ayer a ahora (la línea marca la hora actual). Noche = sueño que empezó entre 19:00 y 6:00.</p>` : '');
-  gDraw(); gCalc(ww); gChecks();
+  gDraw(); gCalc(ww); gChecks(); $('#g-today').innerHTML = rutinaHtml();
   const pi = m == null ? -1 : GPLAN.findIndex(x => m < x.to);
   document.querySelectorAll('#g-plan>div').forEach((d, k) => { d.classList.toggle('on', k === pi); d.querySelector('.g-now').textContent = k === pi ? ' · etapa actual' : ''; });
   const gp = $('#g-ped'); if (gp) gp.textContent = p.ped ? 'Pediatra: ' + p.ped : 'Agrega el teléfono del pediatra en su perfil.';
@@ -1817,6 +1834,69 @@ document.addEventListener('change', e => {
   const id = e.target.dataset && e.target.dataset.g; if (!id) return; const v = e.target.checked;
   S.meta.prefs = deepMerge(clone(S.meta.prefs || {}), { guia: { [id]: v } }); S.rev++;
   B.patchMeta('prefs', { guia: { [id]: v } }).catch(() => { }); gChecks();
+});
+
+/* ============ checklist diario de sueño (se reinicia cada día, compartido) ============ */
+function bedTarget() {
+  const p = (S.meta.prefs || {}).bedTime; if (p) return p;
+  const m = ageMonths(); if (m == null || m < 1.38) return null; return m < 2.76 ? '20:00' : m < 4 ? '19:30' : '19:00';
+}
+function rutinaItems() {
+  const today = todayKey(), t0 = parseKey(today), now = Date.now(), m = ageMonths(), ww = wakeWindow() || [60, 90];
+  const mark = ((S.meta.prefs || {}).rutina || {})[today] || {};
+  const st = dayStats(today), tg = tummyGoal();
+  const sleeps = events().filter(e => e.type === 'sleep' && e.end && e.t < now).sort((a, b) => a.t - b.t);
+  const naps = sleeps.filter(e => e.t >= t0 && new Date(e.t).getHours() >= 7 && new Date(e.t).getHours() < 20);
+  let onTime = 0, judged = 0;
+  naps.forEach(n => { const prev = sleeps.filter(e => e.end <= n.t).pop(); if (!prev || n.t - prev.end > 6 * 3600000) return; judged++; if ((n.t - prev.end) / MIN <= ww[1] + 15) onTime++; });
+  const cuna = naps.some(e => /cuna|mois/i.test(e.place || ''));
+  const bt = bedTarget(), young = m != null && m < 1.38;
+  const I = [
+    { g: 'Mañana', k: 'luz', t: 'Luz natural al despertar', d: 'Abrir cortinas o salir 10–15 min: es la señal más fuerte para su reloj interno.' },
+    { g: 'Mañana', k: 'comer', t: 'Toma al despertar', d: 'De día: comer, jugar y luego dormir, para no depender de comer para dormirse.' },
+    { g: 'Mañana', k: 'tummy', auto: true, done: st.tummyMin >= tg, t: 'Tiempo boca abajo', d: Math.round(st.tummyMin) + ' de ' + tg + ' min, despierto y vigilado' },
+    { g: 'Siestas', k: 'ventanas', auto: true, done: judged > 0 && onTime === judged, t: 'Siestas dentro de su ventana', d: judged ? onTime + ' de ' + judged + ' a tiempo (ventana ' + gWW(ww) + ')' : 'Aún sin siestas registradas hoy · ventana ' + gWW(ww) },
+    { g: 'Siestas', k: 'oscuro', t: young ? 'Siestas con ruido blanco y luz tenue' : 'Siestas a oscuras con ruido blanco', d: young ? 'Antes de las 6 semanas no hace falta oscuridad total; de día, luz normal en casa.' : 'Tan oscuro que no veas tu mano; ruido constante a 2 m de la cuna.' },
+    { g: 'Siestas', k: 'cuna', auto: true, done: cuna, t: 'Al menos una siesta en su cuna', d: cuna ? 'Registrada hoy' : 'Al guardar el sueño, elige «Cuna / moisés»' }
+  ];
+  if (!young) I.push({ g: 'Siestas', k: 'practica', t: 'Una vez: acostarlo somnoliento pero despierto', d: 'Si llora, cálmalo y vuelve a intentar; si no funciona, duérmelo como siempre.' });
+  I.push({ g: 'Noche', k: 'rutina', t: bt ? 'Rutina de noche y a dormir cerca de las ' + bt : 'Rutina corta de noche', d: 'Baño o limpieza, pijama o saco, toma con luz tenue, canción y la misma frase.' });
+  if (m == null || m < 4) I.push({ g: 'Noche', k: 'tomasn', t: 'Tomas nocturnas tranquilas', d: 'Luz tenue y cálida, voz baja, sin juego; pañal solo si hace falta.' });
+  I.push({ g: 'Noche', k: 'seguro', t: 'Sueño seguro revisado', d: 'Boca arriba, cuna firme y vacía, sin gorro, 20–22 °C, nuca tibia y no sudada.' });
+  I.forEach(x => { if (!x.auto) x.done = !!mark[x.k]; });
+  return I;
+}
+function rutinaHtml() {
+  const I = rutinaItems(), done = I.filter(x => x.done).length, bt = bedTarget(), cur = (S.meta.prefs || {}).bedTime || '';
+  const auto = (() => { const m = ageMonths(); return m == null || m < 1.38 ? null : m < 2.76 ? '20:00' : m < 4 ? '19:30' : '19:00'; })();
+  let g = '', out = '';
+  I.forEach(x => {
+    if (x.g !== g) { g = x.g; out += `<div class="flabel" style="margin-top:6px">${g}</div>`; }
+    out += x.auto
+      ? `<div class="grow"><i class="gck${x.done ? ' on' : ''}" aria-hidden="true">✓</i><span><b>${esc(x.t)}</b><small>${esc(x.d)} · se marca solo</small></span></div>`
+      : `<label class="grow"><input type="checkbox" data-r="${x.k}"${x.done ? ' checked' : ''}><span><b>${esc(x.t)}</b><small>${esc(x.d)}</small></span></label>`;
+  });
+  return `<div class="ghead"><h2 style="font-size:18px">🌙 Sueño de hoy</h2><p>Se reinicia cada día. Lo que marque uno lo ve el otro.</p></div>
+  <div class="prog"><b class="num">${done} de ${I.length}</b><div class="bar" style="--c:var(--c-sleep)"><i style="width:${Math.round(done / I.length * 100)}%"></i></div></div>
+  <div>${out}</div>
+  <div class="flabel" style="margin-top:6px">Hora de dormir objetivo</div>
+  <div class="chips">${[['', 'Automática' + (auto ? ' · ' + auto : '')], ['19:00', '19:00'], ['19:30', '19:30'], ['20:00', '20:00'], ['20:30', '20:30'], ['21:00', '21:00']].map(([v, l]) => `<button class="chip ${cur === v ? 'on' : ''}" data-a="gbed" data-v="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>
+  <div class="small muted" style="font-weight:700">${bt ? 'Con los avisos activos, 30 min antes de las ' + bt + ' llega «Hora de la rutina de noche».' : 'Antes de las 6 semanas no se fija hora de dormir: suele ser tarde y variable.'} Avisos de rutina: <button class="link" data-a="tab" data-v="ajustes">Ajustes → Avisos</button></div>`;
+}
+function rutinaCard() {
+  if (!birthMs()) return '';
+  const I = rutinaItems(), done = I.filter(x => x.done).length, next = I.find(x => !x.done);
+  return `<button class="card grut" data-a="tab" data-v="guia"><span class="e" aria-hidden="true">🌙</span><span class="t"><b>Sueño de hoy · ${done} de ${I.length}</b><small>${next ? 'Pendiente: ' + esc(next.t) : 'Todo cumplido hoy'}</small><span class="bar" style="--c:var(--c-sleep);display:block"><i style="width:${Math.round(done / I.length * 100)}%"></i></span></span><span class="go" aria-hidden="true">›</span></button>`;
+}
+Object.assign(ACT, {
+  gbed: v => { S.meta.prefs = Object.assign({}, S.meta.prefs, { bedTime: v }); S.rev++; B.patchMeta('prefs', { bedTime: v }).catch(() => { }); render(); toast(v ? 'Hora de dormir objetivo: ' + v : 'Hora de dormir automática según su edad'); }
+});
+document.addEventListener('change', e => {
+  const k = e.target.dataset && e.target.dataset.r; if (!k) return;
+  const today = todayKey(), patch = { [today]: { [k]: e.target.checked } };
+  const old = (S.meta.prefs || {}).rutina || {}; Object.keys(old).forEach(d => { if (old[d] && d < addDays(today, -14)) patch[d] = null; });
+  S.meta.prefs = deepMerge(clone(S.meta.prefs || {}), { rutina: patch }); S.rev++;
+  B.patchMeta('prefs', { rutina: patch }).catch(() => { }); render();
 });
 
 /* ============ respaldo ============ */
