@@ -13,6 +13,7 @@ App de un solo archivo (`index.html`) para registrar la rutina y la salud del be
 - **Vacunas:** Esquema de Vacunación Universal (Cartilla Nacional de Salud) con fecha de cada dosis y su estado.
 - **Crecimiento:** peso, talla y perímetro cefálico con percentiles OMS (niños, 0–12 meses).
 - **Consultas:** tamizajes, consultas de niño sano y un registro de consultas y estudios.
+- **Guía (0–6 meses):** curso de sueño y cuidado por módulos (sueño seguro, ventanas de vigilia, alimentación, calmar, rutinas, siestas, regresión de los 4 meses, casos prácticos). Elige la etapa según la edad, compara un día de ejemplo con sus últimas 24 h registradas en un reloj de 24 h, calcula la siguiente siesta desde su último despertar e incluye una lista de preparación compartida entre los dos teléfonos.
 
 Avisa cuando se registra lo mismo dos veces en poco tiempo (en medicinas, dentro de 4 h) y muestra alertas como fiebre en menores de 3 meses, heces pálidas o pocos pañales mojados.
 
