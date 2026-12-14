@@ -326,7 +326,7 @@ function revisar() {
     }
     const morning = events.filter(function (e) { return e.type === 'sleep' && e.end && dayKey_(e.end) === today && hour_(e.end) >= 5 && hour_(e.end) < 10 && (hour_(e.t) >= 19 || hour_(e.t) < 6); })[0];
     if (morning && !active.sleep && inWin(morning.end + 10 * MIN, 30)) fire('sol-' + today, '☀️ Buenos días', 'Abre cortinas o sal 10–15 min a la luz natural y ofrece la toma al despertar: así su reloj interno distingue el día de la noche.', 2);
-    if (h === 17) {
+    if (h === 17 && !(prefs.hide && prefs.hide.tummy)) { // en la v2 se puede ocultar Barriga
       const tm = events.filter(function (e) { return e.type === 'tummy' && dayKey_(e.t) === today; }).reduce(function (s, e) { return s + (Number(e.min) || 0); }, 0), tg = tummyGoal_(a.cm);
       if (tm < tg / 2) fire('tum-' + today, '🧸 Tiempo boca abajo', 'Hoy van ' + Math.round(tm) + ' de ' + tg + ' min. Unos minutos más, despierto y vigilado, antes de la rutina de noche.', 2);
     }

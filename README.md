@@ -4,6 +4,15 @@ App de un solo archivo (`index.html`) para registrar la rutina y la salud del be
 
 **App:** https://ingarmandotirado.github.io/bitacora_bebe/
 
+## Versión 2
+**App v2:** https://ingarmandotirado.github.io/bitacora_bebe/v2/ (la versión anterior sigue en la dirección de arriba; las dos usan los mismos datos y la misma hoja).
+
+- **Inicio con reloj de 24 h:** muestra las últimas 24 horas en una dona. Noche y siesta en colores distintos, el rato despierto actual en verde, ámbar o rojo según su ventana de vigilia, la ventana de la siguiente siesta, tomas (pecho y biberón) y pañales (pipí y popó) alrededor. Lo de ayer aparece atenuado y la franja gris interior es la referencia de su etapa (pestaña Guía).
+- **Toca cualquier punto o franja** para ver su detalle (hora, duración, lados o ml, tiempo desde la anterior, quién lo registró) y editarlo.
+- **Botones principales en las esquinas del reloj:** Pecho, Biberón, Pañal y Sueño, con su último registro. Abajo: Extracción, Medicina, Síntoma y Nota.
+- **Funciones ocultas:** Barriga, Sólidos, Temperatura y Baño. Se vuelven a activar en **Ajustes → Funciones en Inicio** (por ejemplo, sólidos hacia los 6 meses). Lo registrado antes se conserva.
+- Para instalarla aparte: abre la dirección v2 en el teléfono → **Agregar a pantalla de inicio** (aparece como «Bitácora v2»).
+
 ## Qué registra
 - **Alimentación:** pecho (temporizador por lado y lado sugerido), biberón (leche materna o fórmula, en **ml u oz**), sólidos y extracción de leche.
 - **Pañales:** pipí y popó, con color (tarjeta colorimétrica) y consistencia.
