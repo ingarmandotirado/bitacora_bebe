@@ -328,6 +328,7 @@ details.gmod>.gtxt{padding:0 14px 14px}
 .daw.hi{fill:var(--bad)}
 .daw.none{fill:var(--muted)}
 .dwin{fill:var(--warn)}
+.dsweet{fill:var(--surface);stroke:var(--warn);stroke-width:3;pointer-events:none}
 .dhit{fill:transparent;cursor:pointer}
 .df,.dd{stroke:var(--surface);stroke-width:2;pointer-events:none}
 .df.b{fill:var(--c-breast)}
@@ -366,6 +367,28 @@ details.gmod>.gtxt{padding:0 14px 14px}
 .dleg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:4px;vertical-align:-1px}
 .dleg i.o{border-radius:50%}
 @media (prefers-reduced-motion:reduce){.ds.live{animation:none}}
+/* v2.1: modo noche cálido y tenue, tarjeta «Ahora», registro rápido y resumen semanal */
+html:root.night{--bg:#0c0604;--surface:#170d08;--surface2:#24140c;--fg:#ffd2bd;--muted:#c08a72;--line:#3a2216;--accent:#ff8a5c;--ok:#6fbf83;--warn:#e8a13a;--bad:#ff6a55;--c-breast:#ff7f63;--c-bottle:#e39a45;--c-diaper:#d8b448;--c-poo:#ad7b55;--c-sleep:#a08ae6;--c-bath:#5b9bcc;--c-pump:#d9739c;--c-med:#a283d6;--c-sym:#d98a45;--c-note:#a08a80;color-scheme:dark}
+html.night .dayonly{display:none!important}
+.now{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:var(--r);background:color-mix(in srgb,var(--c) 13%,var(--surface));border:2px solid color-mix(in srgb,var(--c) 50%,transparent)}
+.now .ni{font-size:28px;line-height:1;flex:none}
+.now .nt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.now .nk{font-size:12px;font-weight:800;color:var(--c);text-transform:uppercase;letter-spacing:.5px}
+.now b{font:600 18px/1.2 var(--f-display)}
+.now p{margin:0;font-size:14.5px;font-weight:600;line-height:1.4}
+.now .nb{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.now .nb button{min-height:46px;padding:10px 14px;border-radius:12px;font-weight:800;font-size:15px;background:var(--c);color:#fff}
+.now .nb button.sec{background:var(--surface);color:var(--fg);border:1.5px solid var(--line)}
+html.night .now p{font-size:16px}
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.quick button{min-height:64px;border-radius:16px;font-weight:800;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:color-mix(in srgb,var(--c) 18%,var(--surface));border:2px solid color-mix(in srgb,var(--c) 55%,transparent)}
+.quick button span{font-size:24px;line-height:1}
+.wk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wk div{background:var(--surface2);border-radius:12px;padding:10px}
+.wk b{display:block;font:600 18px var(--f-display);white-space:nowrap}
+.wk span{display:block;font-size:12px;color:var(--muted);font-weight:700;line-height:1.2}
+.wk i{font-style:normal;font-size:12px;font-weight:800;white-space:nowrap}
+.wk i.up{color:var(--ok)} .wk i.down{color:var(--warn)}
 </style>
 
 <div class="wrap">
@@ -1003,6 +1026,7 @@ function tummyStop() { const a = activeOf('tummy'); if (!a) return; const now = 
 /* ============ render ============ */
 const VIEWS = ['inicio', 'bitacora', 'salud', 'guia', 'ajustes'];
 function render() {
+  applyNight();
   renderTop();
   if (S.mode === 'signin') { renderLogin(); return; }
   const v = S.view;
@@ -1086,10 +1110,13 @@ function renderHome() {
   ${!birthMs() ? `<div class="alert info"><div class="ai">🎂</div><div><b>Agrega la fecha de nacimiento</b><span>Con ella calculo vacunas, ventanas de sueño, metas de pañales y percentiles.</span><div class="btns" style="margin-top:8px"><button class="btn pri" data-a="profile">Completar perfil</button></div></div></div>` : ''}
   ${S.mode === 'cloud' && S.localPending ? `<div class="alert info"><div class="ai">📲</div><div><b>${S.localPending === 1 ? 'Hay 1 registro guardado' : 'Hay ' + S.localPending + ' registros guardados'} solo en este teléfono</b><span>Súbelos para que tu pareja también los vea.</span><div class="btns" style="margin-top:8px"><button class="btn pri" data-a="local-upload">Subir a la bitácora compartida</button><button class="btn" data-a="local-dismiss">Ignorar</button></div></div></div>` : ''}
   ${alertsHtml()}
+  ${momentCard()}
+  ${nightQuick()}
   ${timerCards()}
   ${dialHtml()}
   <div class="small4">${['pump', 'med', 'symptom', 'note', ...OPT.filter(t => !isHidden(t))].map(t => tileHtml(t, t === 'tummy' && isTummyOn ? 'En curso' : '', t === 'tummy' && isTummyOn)).join('')}</div>
   ${pumpCard()}
+  <div class="dayonly" style="display:contents">
   ${suppHtml}
   ${rutinaCard()}
   <div class="h2row"><h2>Hoy</h2><button class="link" data-a="tab" data-v="bitacora">Ver bitácora →</button></div>
@@ -1100,7 +1127,8 @@ function renderHome() {
     ${isHidden('tummy') ? `<div class="sm" style="--c:var(--c-pump)"><div class="k"><i></i>Extracción</div><div class="v">${vol(st.pumpMl)}</div><div class="d">💊 ${st.meds} ${st.meds === 1 ? 'medicina' : 'medicinas'} hoy</div></div>` : `<div class="sm" style="--c:var(--c-tummy)"><div class="k"><i></i>Barriga</div><div class="v">${Math.round(st.tummyMin)} <small>/ ${tg} min</small></div><div class="bar"><i style="width:${Math.min(100, st.tummyMin / tg * 100)}%"></i></div><div class="d">Siempre despierto y vigilado</div></div>`}
   </div>
   <div class="h2row"><h2>Últimos registros</h2></div>
-  <div class="tl">${recent.length ? recent.map(evRow).join('') : `<div class="empty">Aquí aparecerán los registros. Toca un botón de arriba para guardar el primero.</div>`}</div>`;
+  <div class="tl">${recent.length ? recent.map(evRow).join('') : `<div class="empty">Aquí aparecerán los registros. Toca un botón de arriba para guardar el primero.</div>`}</div>
+  </div>`;
   dialMount();
   if (S.metaLoaded && !(S.meta.prefs || {}).hide && !D.init) { D.init = true; const hide = Object.assign({}, HIDE_DEF); S.meta.prefs = Object.assign({}, S.meta.prefs, { hide }); B.patchMeta('prefs', { hide }).catch(() => { }); }
 }
@@ -1126,6 +1154,7 @@ function renderLog() {
   </div>
   <div class="h2row"><h2>Registros del día</h2><span class="small muted" style="font-weight:800">${list.length}</span></div>
   <div class="tl">${list.length ? list.map(evRow).join('') : `<div class="empty">No hay registros este día.</div>`}</div>
+  ${weekCard()}
   <div class="h2row"><h2>Últimos 7 días</h2></div>
   <div class="card scrollx"><table class="trend num"><thead><tr><th>Día</th><th style="width:40%">Sueño</th><th>Tomas</th><th>💧</th><th>💩</th></tr></thead><tbody>
   ${rows.map(([dk, s]) => `<tr><td>${esc(fmtDs(parseKey(dk)))}</td><td><span class="tb" style="width:${s.sleepMin / 60 / maxSleep * 100}%"></span><span class="small muted">${(s.sleepMin / 60).toFixed(1)} h</span></td><td>${s.feeds}</td><td>${s.wet}</td><td>${s.dirty}</td></tr>`).join('')}
@@ -1265,6 +1294,7 @@ function renderSettings() {
   <div class="card"><h3 style="font-size:16px;margin-bottom:6px">Sincronización</h3><div class="small" style="font-weight:600">${modeTxt}</div></div>
   <div class="card"><h3 style="font-size:16px;margin-bottom:8px">¿Quién usa este teléfono?</h3><div class="chips">${['Mamá', 'Papá'].map(n => `<button class="chip ${S.me === n ? 'on' : ''}" data-a="setme" data-v="${n}">${n}</button>`).join('')}<button class="chip ${S.me && !['Mamá', 'Papá'].includes(S.me) ? 'on' : ''}" data-a="who">${S.me && !['Mamá', 'Papá'].includes(S.me) ? esc(S.me) : 'Otro cuidador…'}</button></div></div>
   ${featuresCard()}
+  ${nightCard()}
   ${settingsPlans()}
   <div class="card"><h3 style="font-size:16px;margin-bottom:6px">Unidad de biberón y extracción</h3><div class="small muted" style="font-weight:700;margin-bottom:10px">Solo cambia cómo se ve en este teléfono; tu pareja puede usar la otra. 1 oz = 29.6 ml.</div>${unitToggle()}</div>
   <div class="card"><h3 style="font-size:16px;margin-bottom:6px">Perfil del bebé</h3><div class="small muted" style="font-weight:700;margin-bottom:10px">${esc(p.name || 'José Gabriel')} · ${p.birth ? 'nació el ' + fmtD(birthMs()) : 'sin fecha de nacimiento'}${p.ga ? ' · ' + p.ga + ' SDG' : ''}${p.bw ? ' · ' + p.bw + ' kg al nacer' : ''}</div><button class="btn" data-a="profile">Editar perfil</button></div>
@@ -1958,7 +1988,8 @@ function dState() {
   const now = Date.now(), a = activeOf('sleep'), ls = lastOf('sleep', e => e.end), ww = wakeWindow();
   if (a) return { k: 'sleep', a, ww };
   if (!ls) return { k: 'none', ww };
-  const aw = (now - ls.end) / MIN;
+  const aw = (now - ls.end) / MIN, h = new Date(now).getHours();
+  if (h >= 21 || h < 6) return { k: 'none', ls, aw, ww: null }; // de noche no hay ventana de siesta
   return { k: ww ? (aw < ww[0] ? 'good' : aw <= ww[1] ? 'mid' : 'hi') : 'none', ls, aw, ww };
 }
 function dialItems() {
@@ -1977,7 +2008,7 @@ function dialHtml() {
   const nf = a.breast ? null : nextFeed(now);
   let k, big, sub;
   if (st.k === 'sleep') { k = 'Dormido'; big = dShort((now - st.a.t) / MIN); sub = 'desde ' + fmtT(st.a.t); }
-  else if (st.ls) { k = st.k === 'good' ? 'En rango' : st.k === 'mid' ? 'Busca señales' : st.k === 'hi' ? 'Ventana superada' : 'Despierto'; big = dShort(st.aw); sub = st.ww ? 'siesta ' + fmtT(st.ls.end + st.ww[0] * MIN) + '–' + fmtT(st.ls.end + st.ww[1] * MIN) : 'desde ' + fmtT(st.ls.end); }
+  else if (st.ls) { k = st.k === 'good' ? 'En rango' : st.k === 'mid' ? 'Busca señales' : st.k === 'hi' ? 'Ventana superada' : 'Despierto'; big = dShort(st.aw); const ss = sweetSpot(); sub = ss ? 'siesta ideal ' + fmtT(ss.at) : 'desde ' + fmtT(st.ls.end); }
   else { k = 'Sin sueño registrado'; big = '—'; sub = 'Toca Sueño para empezar'; }
   const late = nf && nf.due && now >= nf.due;
   const nfTxt = a.breast ? 'Lactando ahora' : nf && nf.due ? (late ? 'Toca comer desde ' + fmtT(nf.due) : 'Próxima toma ' + fmtT(nf.due)) : nf && !nf.lim ? 'Noche: libre demanda' : '';
@@ -1994,7 +2025,7 @@ function dialHtml() {
   </div>
   ${nfTxt ? `<div class="dnf ${late ? 'hi' : ''}" data-a="dsel" data-v="_next" role="button" tabindex="0">🍼 ${esc(nfTxt)}</div>` : ''}
   <div id="d-detail">${dialDetail()}</div>
-  <div class="dleg"><span><i style="background:var(--c-sleep)"></i>Noche</span><span><i style="background:var(--c-bath)"></i>Siesta</span><span><i style="background:var(--ok)"></i>Despierto ahora</span><span><i style="background:var(--warn)"></i>Ventana de siesta</span><span><i class="o" style="background:var(--c-breast)"></i>Pecho</span><span><i class="o" style="background:var(--c-bottle)"></i>Biberón</span><span><i class="o" style="background:var(--c-diaper)"></i>Pipí</span><span><i class="o" style="background:var(--c-poo)"></i>Popó</span><span><i style="background:var(--muted);opacity:.35"></i>Ayer · guía</span></div>
+  <div class="dleg"><span><i style="background:var(--c-sleep)"></i>Noche</span><span><i style="background:var(--c-bath)"></i>Siesta</span><span><i style="background:var(--ok)"></i>Despierto ahora</span><span><i style="background:var(--warn)"></i>Ventana y punto ideal de siesta</span><span><i class="o" style="background:var(--c-breast)"></i>Pecho</span><span><i class="o" style="background:var(--c-bottle)"></i>Biberón</span><span><i class="o" style="background:var(--c-diaper)"></i>Pipí</span><span><i class="o" style="background:var(--c-poo)"></i>Popó</span><span><i style="background:var(--muted);opacity:.35"></i>Ayer · guía</span></div>
 </div>`;
 }
 function dialDetail() {
@@ -2032,6 +2063,7 @@ function drawDial() {
   if (st.ls && st.k !== 'sleep') {
     o += band(r0 + 1, R - 1, Math.max(st.ls.end, from), now, `class="daw ${st.k}"`);
     if (st.ww) o += band(R - 6, R, st.ls.end + st.ww[0] * MIN, st.ls.end + st.ww[1] * MIN, 'class="dwin"');
+    const ss = sweetSpot(); if (ss) { const [x, y] = pt(R - 3, gHour(ss.at)); o += `<circle class="dsweet" cx="${x}" cy="${y}" r="5.5"/>`; }
   }
   items.filter(e => e.type === 'sleep').forEach(e => { const old = e.end <= mid; o += band(r0 + 1, R - 1, Math.max(e.t, from), Math.min(e.end, now), `class="ds ${sleepKind(e.t) === 'Siesta' ? 'd' : 'n'}${old ? ' old' : ''}${D.sel === e.id ? ' sel' : ''}" data-a="dsel" data-v="${esc(e.id)}"`); });
   if (st.k === 'sleep') o += band(r0 + 1, R - 1, Math.max(st.a.t, from), now, `class="ds live${D.sel === '_live' ? ' sel' : ''}" data-a="dsel" data-v="_live"`);
@@ -2055,6 +2087,118 @@ function featuresCard() {
 Object.assign(ACT, {
   dsel: v => { D.sel = v && D.sel !== v ? v : null; render(); },
   feat: v => { const hide = Object.assign({}, HIDE_DEF, (S.meta.prefs || {}).hide || {}, { [v]: !isHidden(v) }); S.meta.prefs = Object.assign({}, S.meta.prefs, { hide }); S.rev++; B.patchMeta('prefs', { hide }).catch(() => { }); render(); toast(TYPES[v].n + (hide[v] ? ' oculto en Inicio' : ' visible en Inicio')); }
+});
+
+/* ============ v2.1: modo noche, «Ahora», punto ideal y resumen semanal ============ */
+function nightPref() { const v = LS.get('bb_night'); return v === 'on' || v === 'off' ? v : 'auto'; }
+function isNightMode() { const p = nightPref(); if (p !== 'auto') return p === 'on'; const h = new Date().getHours(); return h >= 21 || h < 6; }
+function applyNight() {
+  const on = isNightMode(); document.documentElement.classList.toggle('night', on);
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', on ? '#0c0604' : '#5b5fc7');
+}
+/* Punto ideal de siesta (como SweetSpot): su rango por edad, afinado con sus siestas largas de los últimos 5 días */
+function sweetSpot() {
+  const st = dState(); if (!st.ls || st.k === 'sleep' || !st.ww) return null;
+  const now = Date.now(), sl = events().filter(e => e.type === 'sleep' && e.end && now - e.t < 5 * DAY).sort((a, b) => a.t - b.t), w = [];
+  sl.forEach((n, i) => { const hh = new Date(n.t).getHours(); if (i === 0 || hh < 7 || hh >= 19 || n.end - n.t < 45 * MIN) return; const prev = sl[i - 1]; const gap = (n.t - prev.end) / MIN; if (gap > 0 && gap < 6 * 60) w.push(gap); });
+  w.sort((a, b) => a - b);
+  const mid = (st.ww[0] + st.ww[1]) / 2, own = w.length >= 3 ? w[Math.floor(w.length / 2)] : null;
+  const target = own == null ? mid : Math.min(st.ww[1], Math.max(st.ww[0], own));
+  return { at: st.ls.end + target * MIN, own: own != null, n: w.length };
+}
+function lastNight() { // anoche: sueños que empezaron entre las 19:00 de ayer y las 6:00 de hoy
+  const t0 = parseKey(todayKey()), a = t0 - 5 * 3600000, b = t0 + 6 * 3600000;
+  const sl = events().filter(e => e.type === 'sleep' && e.end && e.t >= a && e.t < b);
+  if (!sl.length) return null;
+  const end = Math.max(...sl.map(e => e.end)), feeds = events().filter(e => (e.type === 'breast' || e.type === 'bottle') && e.t >= a && e.t <= end).length;
+  return { tot: sl.reduce((s, e) => s + (e.end - e.t), 0) / MIN, n: sl.length, long: Math.max(...sl.map(e => e.end - e.t)) / MIN, feeds, end };
+}
+function nextSide() { const lb = lastOf('breast'); const s = lb ? (lb.first || lb.side) : null; return s === 'L' ? 'R' : s === 'R' ? 'L' : null; }
+function momentCard() {
+  if (!birthMs()) return '';
+  const now = Date.now(), h = new Date().getHours(), m = ageMonths(), st = dState(), night = h >= 21 || h < 6;
+  const ab = activeOf('breast'), nf = ab ? null : nextFeed(now), side = nextSide(), sideTxt = side ? 'Sigue el lado ' + (side === 'L' ? 'izquierdo' : 'derecho') + '. ' : '';
+  const due = nf && nf.due ? (now >= nf.due ? 'Ya toca comer (desde las ' + fmtT(nf.due) + '). ' : 'Próxima toma hacia las ' + fmtT(nf.due) + '. ') : '';
+  const btnBreast = side ? `<button data-a="qbreast">🤱 Empezar ${side === 'L' ? 'izquierdo' : 'derecho'}</button>` : `<button data-a="open" data-v="breast">🤱 Pecho</button>`;
+  const btnSleep = `<button data-a="qsleep">😴 Se durmió</button>`;
+  let c = 'c-sleep', i = '💡', k = 'Ahora', t = '', p = '', btns = '';
+  if (ab) {
+    c = 'c-breast'; i = '🤱'; k = night ? 'Toma nocturna' : 'Durante la toma';
+    t = night ? 'Luz tenue y silencio' : 'Que coma completo';
+    p = night ? 'Al terminar: sacar aire 1–2 min y a la cuna boca arriba. Si el pañal solo tiene pipí, puedes no cambiarlo.' : 'Si se adormila, destápalo un poco o cambia de lado. Después toca jugar, no dormir (comer, jugar, dormir).';
+  } else if (st.k === 'sleep') {
+    const dur = (now - st.a.t) / MIN, isN = sleepKind(st.a.t) !== 'Siesta';
+    k = isN ? 'Durmiendo · noche' : 'Siesta en curso'; i = '😴';
+    if (isN) { t = 'Si se queja, espera 1–3 min'; p = 'Muchas veces es sueño activo y se vuelve a dormir solo. ' + (nf && nf.due && nf.fp.wake ? 'A su edad hay que despertarlo para comer: toca hacia las ' + fmtT(nf.due) + '.' : 'Si despierta con hambre, aliméntalo con luz tenue.'); }
+    else if (m != null && m < 3 && dur > 150) { c = 'warn'; t = 'Siesta larga: despiértalo para comer'; p = 'Lleva ' + durTxt(dur) + '. Siestas de más de 2 h 30 a esta edad le quitan hambre de día y sueño de noche.'; }
+    else if (dur < 45) { t = 'Si despierta antes de 45 min, espera 5–10 min'; p = 'Un ciclo dura 45–50 min; a veces enlaza otro si lo dejas un momento.' + (st.ww ? '' : ''); }
+    else { t = 'Siesta de ' + durTxt(dur); p = 'Oscuridad y ruido blanco ayudan a alargarla. Si despierta contento, es buena señal.'; }
+  } else if (night) {
+    c = 'c-breast'; i = '🌙'; k = 'Despierto de noche';
+    t = 'Todo aburrido: luz baja, voz baja'; p = due + sideTxt + 'Sin juego ni pantallas; pañal solo si está sucio. Luego a la cuna boca arriba.';
+    btns = btnBreast + `<button class="sec" data-a="qsleep">😴 Se durmió</button>`;
+  } else {
+    const ln = lastNight();
+    if (h < 11 && ln && now - ln.end < 2.5 * 3600000 && st.k !== 'mid' && st.k !== 'hi') {
+      i = '☀️'; c = 'warn'; k = 'Buenos días';
+      t = 'Anoche: ' + durTxt(ln.tot) + ' en ' + ln.n + (ln.n === 1 ? ' tramo' : ' tramos');
+      p = 'Tramo más largo: ' + durTxt(ln.long) + ' · ' + ln.feeds + (ln.feeds === 1 ? ' toma' : ' tomas') + '. Ahora: cortinas abiertas o 10–15 min de luz natural y toma al despertar.';
+    } else {
+      const bt = bedTarget(); let toBed = null;
+      if (bt) { const [bh, bm] = bt.split(':').map(Number); const d = new Date(); d.setHours(bh, bm, 0, 0); toBed = (d.getTime() - now) / MIN; }
+      if (toBed != null && toBed <= 45 && toBed > -90 && h >= 16) {
+        i = '🛁'; k = 'Rutina de noche'; t = toBed > 0 ? 'Empieza la rutina: hora de dormir ' + bt : 'Ya es su hora de dormir (' + bt + ')';
+        p = 'Baño o limpieza, pijama o saco, toma con luz tenue, canción y a la cuna boca arriba con ruido blanco.' + (m != null && m < 3 ? ' Si pide comer seguido, son tomas en racimo: normal por la tarde.' : '');
+      } else if (st.k === 'good') {
+        const ss = sweetSpot(); i = '🧸'; c = 'ok'; k = 'Tiempo despierto · en rango';
+        t = ss ? 'Siesta ideal hacia las ' + fmtT(ss.at) : 'Momento de jugar';
+        p = (m != null && m < 1.4 ? 'Cara a cara, cantarle, contacto piel con piel; 1–3 min boca abajo sobre tu pecho.' : 'Tapete, juguetes de contraste, boca abajo unos minutos.') + (ss ? ss.own ? ' Calculado con sus últimas siestas largas.' : ' Según su edad; se afina con sus siestas largas.' : '');
+      } else if (st.k === 'mid') {
+        i = '🥱'; c = 'warn'; k = 'Busca señales de sueño'; t = 'Rutina corta y a la cuna';
+        p = 'Mirada perdida, bostezos, se talla los ojos: pañal, oscuridad, ruido blanco, envolver o saco y boca arriba.'; btns = btnSleep;
+      } else if (st.k === 'hi') {
+        i = '⏰'; c = 'bad'; k = 'Ventana superada'; t = 'Puede costarle más dormirse';
+        p = 'Calma, oscuridad y ruido blanco; ayudarlo en brazos está bien. La siguiente ventana, 15–20 min más corta.'; btns = btnSleep;
+      } else { i = '📝'; t = 'Registra su sueño y sus tomas'; p = 'Con un par de registros te digo qué toca en cada momento del día.'; }
+      if (due && now >= nf.due && !btns) btns = btnBreast;
+    }
+  }
+  return `<div class="now" style="--c:var(--${c})"><div class="ni" aria-hidden="true">${i}</div><div class="nt"><span class="nk">${esc(k)}</span><b>${esc(t)}</b><p>${esc(p)}</p>${btns ? `<div class="nb">${btns}</div>` : ''}</div></div>`;
+}
+function nightQuick() {
+  if (!isNightMode() || !birthMs()) return '';
+  const side = nextSide(), ab = activeOf('breast');
+  return `<div class="quick">${ab ? `<button style="--c:var(--c-breast)" data-a="bswitch"><span>⇄</span>Cambiar lado</button>` : `<button style="--c:var(--c-breast)" data-a="qbreast"><span>🤱</span>${side ? (side === 'L' ? 'Izquierdo' : 'Derecho') : 'Pecho'}</button>`}<button style="--c:var(--c-diaper)" data-a="qpee"><span>💧</span>Pipí</button><button style="--c:var(--c-poo)" data-a="qpoo"><span>💩</span>Pipí y popó</button></div>`;
+}
+function weekCard() {
+  const nights = [], days = [];
+  for (let i = 0; i < 14; i++) {
+    const k = addDays(todayKey(), -i), t0 = parseKey(k), a = t0 - 5 * 3600000, b = t0 + 6 * 3600000;
+    const sl = events().filter(e => e.type === 'sleep' && e.end && e.t >= a && e.t < b);
+    nights.push(sl.length ? Math.max(...sl.map(e => e.end - e.t)) / MIN : null);
+    if (i > 0) { const s = dayStats(k); days.push(s.feeds || s.sleepMin ? s : null); }
+  }
+  const avg = arr => { const v = arr.filter(x => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+  const L1 = avg(nights.slice(0, 7)), L0 = avg(nights.slice(7)), S1 = avg(days.slice(0, 7).map(s => s && s.sleepMin)), S0 = avg(days.slice(7).map(s => s && s.sleepMin)), F1 = avg(days.slice(0, 7).map(s => s && s.feeds)), F0 = avg(days.slice(7).map(s => s && s.feeds));
+  if (L1 == null && S1 == null) return '';
+  const delta = (a, b, fmt, goodUp) => a == null || b == null ? '<i>sin semana previa</i>' : Math.abs(a - b) < 0.05 ? '<i>igual</i>' : `<i class="${(a > b) === goodUp ? 'up' : 'down'}">${a > b ? '▲' : '▼'} ${fmt(Math.abs(a - b))}</i>`;
+  return `<div class="h2row"><h2>Esta semana vs la anterior</h2></div><div class="wk">
+  <div><span>Tramo más largo de noche</span><b>${L1 != null ? durTxt(L1) : '—'}</b>${delta(L1, L0, durTxt, true)}</div>
+  <div><span>Sueño por día</span><b>${S1 != null ? (S1 / 60).toFixed(1) + ' h' : '—'}</b>${delta(S1, S0, x => (x / 60).toFixed(1) + ' h', true)}</div>
+  <div><span>Tomas por día</span><b>${F1 != null ? F1.toFixed(1) : '—'}</b>${delta(F1, F0, x => x.toFixed(1), true)}</div></div>
+  <div class="small muted" style="font-weight:700">Promedios de los días con registros. Más tomas no es malo: en picos de crecimiento piden más.</div>`;
+}
+function nightCard() {
+  const v = nightPref();
+  return `<div class="card"><h3 style="font-size:16px;margin-bottom:6px">🌙 Modo noche (este teléfono)</h3><div class="small muted" style="font-weight:700;margin-bottom:10px">Colores cálidos y tenues que no deslumbran, botones grandes de registro rápido y solo lo esencial en Inicio.</div>
+  <div class="chips">${[['auto', 'Automático 21:00–6:00'], ['on', 'Siempre'], ['off', 'Nunca']].map(([k, l]) => `<button class="chip ${v === k ? 'on' : ''}" data-a="nightpref" data-v="${k}" aria-pressed="${v === k}">${l}</button>`).join('')}</div></div>`;
+}
+Object.assign(ACT, {
+  qbreast: () => { const s = nextSide() || 'L'; breastStart(s, Date.now()); toast('🤱 Lado ' + (s === 'L' ? 'izquierdo' : 'derecho') + ' · temporizador iniciado'); },
+  qsleep: () => startTimer('sleep', Date.now()),
+  qpee: () => saveEvent({ type: 'diaper', t: Date.now(), pee: true }),
+  qpoo: () => { const l = lastOf('diaper', e => e.poo); saveEvent({ type: 'diaper', t: Date.now(), pee: true, poo: true, color: l && !STOOL.find(s => s.id === l.color && s.alert) ? l.color : 'amarillo', texture: (l && l.texture) || 'Pastosa' }); },
+  nightpref: v => { LS.set('bb_night', v); render(); }
 });
 
 /* ============ respaldo ============ */

@@ -11,6 +11,10 @@ App de un solo archivo (`index.html`) para registrar la rutina y la salud del be
 - **Toca cualquier punto o franja** para ver su detalle (hora, duración, lados o ml, tiempo desde la anterior, quién lo registró) y editarlo.
 - **Botones principales en las esquinas del reloj:** Pecho, Biberón, Pañal y Sueño, con su último registro. Abajo: Extracción, Medicina, Síntoma y Nota.
 - **Funciones ocultas:** Barriga, Sólidos, Temperatura y Baño. Se vuelven a activar en **Ajustes → Funciones en Inicio** (por ejemplo, sólidos hacia los 6 meses). Lo registrado antes se conserva.
+- **Tarjeta «Ahora»:** un solo consejo según la hora y lo que está pasando (toma nocturna, despierto de noche, siesta en curso, siesta larga, buenos días con el resumen de anoche, en rango, buscar señales, ventana superada, rutina de noche), con el botón de la acción que toca.
+- **Punto ideal de siesta:** dentro de su ventana por edad, afinado con la mediana de sus siestas largas (45 min o más) de los últimos 5 días. Se marca en el reloj.
+- **Modo noche** (21:00–6:00 automático, o siempre / nunca en Ajustes): colores cálidos y tenues, botones grandes de un toque (pecho del lado que sigue, pipí, pipí y popó, con «Deshacer») y solo lo esencial en Inicio.
+- **Bitácora → Esta semana vs la anterior:** tramo más largo de noche, sueño por día y tomas por día.
 - Para instalarla aparte: abre la dirección v2 en el teléfono → **Agregar a pantalla de inicio** (aparece como «Bitácora v2»).
 
 ## Qué registra
