@@ -320,10 +320,10 @@ details.gmod>.gtxt{padding:0 14px 14px}
 .ds.d{fill:var(--c-nap)}
 .ds.old,.dbadge.old,.dem.old{opacity:.38}
 .dem{dominant-baseline:central;text-anchor:middle;pointer-events:none}
-.dbg{stroke-width:2.5;fill:var(--surface)}
+.dbg{stroke-width:3;fill:var(--surface)}
 .dbg.b{stroke:var(--c-breast)}.dbg.o{stroke:var(--c-bottle)}.dbg.p{stroke:var(--c-bath)}.dbg.c{stroke:var(--c-poo)}
 .dbg.dsel{stroke:var(--fg);stroke-width:3.5}
-.dcnt{fill:var(--fg);pointer-events:none}.dcntt{font:800 10px var(--f-body);fill:var(--surface);dominant-baseline:central;text-anchor:middle;pointer-events:none}
+.dcnt{fill:var(--fg);pointer-events:none}.dcntt{font:800 11.5px var(--f-body);fill:var(--surface);dominant-baseline:central;text-anchor:middle;pointer-events:none}
 .dbadge{cursor:pointer}
 .ds.live{fill:var(--c-sleep);stroke:var(--fg);stroke-width:2;stroke-dasharray:5 3;animation:dpulse 2s ease-in-out infinite}
 @keyframes dpulse{50%{opacity:.6}}
@@ -2031,7 +2031,7 @@ function dialHtml() {
   </div>
   ${nfTxt ? `<div class="dnf ${late ? 'hi' : ''}" data-a="dsel" data-v="_next" role="button" tabindex="0">${a.breast ? '🤱' : '⏰'} ${esc(nfTxt)}</div>` : ''}
   <div id="d-detail">${dialDetail()}</div>
-  <div class="dleg"><span>🤱 Pecho</span><span>🍼 Biberón</span><span>💧 Pipí</span><span>💩 Popó</span><span>🌙 Noche</span><span>💤 Siesta</span><span>⭐ Siesta ideal</span><span>⏰ Próxima toma</span><span><i style="background:var(--ok)"></i>Despierto bien · <i style="background:var(--warn)"></i>cansándose · <i style="background:var(--bad)"></i>pasado</span></div>
+  <div class="dleg"><span>🍼 Toma (pecho o biberón)</span><span>💧 Pipí</span><span>💩 Popó</span><span>🌙 Sueño: <i style="background:var(--c-night)"></i>noche <i style="background:var(--c-nap)"></i>siesta</span><span>⭐ Siesta ideal</span><span>⏰ Próxima toma</span><span><i style="background:var(--ok)"></i>Despierto bien · <i style="background:var(--warn)"></i>cansándose · <i style="background:var(--bad)"></i>pasado</span></div>
 </div>`;
 }
 function dialDetail() {
@@ -2055,7 +2055,7 @@ function dialDetail() {
 function drawDial() {
   const s = $('#d-ring'); if (!s) return; const W = s.clientWidth, H = s.clientHeight; if (!W || !H) return;
   const now = Date.now(), from = now - DAY, mid = parseKey(todayKey()), st = dState();
-  const cx = W / 2, cy = H / 2, R = Math.max(70, Math.min(W, H) * 0.27), r0 = R * 0.7, oF = R + 15, oD = R + 39;
+  const cx = W / 2, cy = H / 2, R = Math.max(66, Math.min(W, H) * 0.25), r0 = R * 0.7, oF = R + 19, oD = R + 47, bF = Math.max(12, R * 0.15), bD = Math.max(11, R * 0.14);
   const pt = (r, h) => { const a = h / 24 * Math.PI * 2 - Math.PI / 2; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
   const band = (ra, rb, t0, t1, attrs) => { // t en ms, puede cruzar la medianoche
     if (t1 - t0 < 60000) return ''; const h0 = gHour(t0); let h1 = h0 + (t1 - t0) / 3600000; h1 = Math.min(h1, h0 + 23.99);
@@ -2069,29 +2069,29 @@ function drawDial() {
   if (st.ls && st.k !== 'sleep') {
     o += band(r0 + 1, R - 1, Math.max(st.ls.end, from), now, `class="daw ${st.k}"`);
     if (st.ww) o += band(R - 6, R, st.ls.end + st.ww[0] * MIN, st.ls.end + st.ww[1] * MIN, 'class="dwin"');
-    const ss = sweetSpot(); if (ss) { const [x, y] = pt((R + r0) / 2, gHour(ss.at)); o += `<circle class="dsweet" cx="${x}" cy="${y}" r="10"/><text class="dem" x="${x}" y="${y}" font-size="13">⭐</text>`; }
+    const ss = sweetSpot(); if (ss) { const [x, y] = pt((R + r0) / 2, gHour(ss.at)); o += `<circle class="dsweet" cx="${x}" cy="${y}" r="13"/><text class="dem" x="${x}" y="${y}" font-size="17">⭐</text>`; }
   }
   items.filter(e => e.type === 'sleep').forEach(e => { const old = e.end <= mid; o += band(r0 + 1, R - 1, Math.max(e.t, from), Math.min(e.end, now), `class="ds ${sleepKind(e.t) === 'Siesta' ? 'd' : 'n'}${old ? ' old' : ''}${D.sel === e.id ? ' sel' : ''}" data-a="dsel" data-v="${esc(e.id)}"`); });
   if (st.k === 'sleep') o += band(r0 + 1, R - 1, Math.max(st.a.t, from), now, `class="ds live${D.sel === '_live' ? ' sel' : ''}" data-a="dsel" data-v="_live"`);
-  const slEmo = (t0, t1, em, old) => { if (t1 - t0 < 40 * MIN) return; const [x, y] = pt((R + r0) / 2, gHour(t0 + (t1 - t0) / 2)); o += `<text class="dem${old ? ' old' : ''}" x="${x}" y="${y}" font-size="${Math.round(Math.min(16, (R - r0) * 0.55))}">${em}</text>`; };
-  items.filter(e => e.type === 'sleep').forEach(e => slEmo(Math.max(e.t, from), Math.min(e.end, now), sleepKind(e.t) === 'Siesta' ? '💤' : '🌙', e.end <= mid));
-  if (st.k === 'sleep') slEmo(Math.max(st.a.t, from), now, '😴', false);
+  const slEmo = (t0, t1, old) => { if (t1 - t0 < 55 * MIN) return; const [x, y] = pt((R + r0) / 2, gHour(t0 + (t1 - t0) / 2)); o += `<text class="dem${old ? ' old' : ''}" x="${x}" y="${y}" font-size="${Math.round(Math.min(20, (R - r0) * 0.72))}">🌙</text>`; };
+  items.filter(e => e.type === 'sleep').forEach(e => slEmo(Math.max(e.t, from), Math.min(e.end, now), e.end <= mid));
+  if (st.k === 'sleep') slEmo(Math.max(st.a.t, from), now, false);
   const badges = (list, r, rad, emo, cls) => { // list: más antiguos primero
     const gap = (2 * rad + 2) / r * 12 / Math.PI, groups = []; // horas mínimas entre insignias para no encimarse
     list.forEach(e => { const g = groups[groups.length - 1], h = gHour(e.t); if (g && Math.abs(h - g.h) < gap && e.t - g.items[g.items.length - 1].t < 3 * 3600000) { g.items.push(e); } else groups.push({ h, items: [e] }); });
     groups.forEach(g => {
       const last = g.items[g.items.length - 1], ids = g.items.map(e => e.id), [x, y] = pt(r, gHour(last.t)), old = last.t < mid ? ' old' : '', on = ids.includes(D.sel) ? ' dsel' : '';
-      o += `<g class="dbadge${old}" data-a="dsel" data-v="${esc(ids.join(','))}"><circle class="dhit" cx="${x}" cy="${y}" r="${rad + 7}"/><circle class="dbg ${cls(g.items)}${on}" cx="${x}" cy="${y}" r="${rad}"/><text class="dem" x="${x}" y="${y}" font-size="${Math.round(rad * 1.25)}">${emo(g.items)}</text>`;
-      if (g.items.length > 1) { const [cx2, cy2] = [x + rad * 0.75, y - rad * 0.75]; o += `<circle class="dcnt" cx="${cx2}" cy="${cy2}" r="7"/><text class="dcntt" x="${cx2}" y="${cy2}">${g.items.length}</text>`; }
+      o += `<g class="dbadge${old}" data-a="dsel" data-v="${esc(ids.join(','))}"><circle class="dhit" cx="${x}" cy="${y}" r="${rad + 7}"/><circle class="dbg ${cls(g.items)}${on}" cx="${x}" cy="${y}" r="${rad}"/><text class="dem" x="${x}" y="${y}" font-size="${Math.round(rad * 1.3)}">${emo(g.items)}</text>`;
+      if (g.items.length > 1) { const [cx2, cy2] = [x + rad * 0.78, y - rad * 0.78]; o += `<circle class="dcnt" cx="${cx2}" cy="${cy2}" r="8.5"/><text class="dcntt" x="${cx2}" y="${cy2}">${g.items.length}</text>`; }
       o += `</g>`;
     });
   };
-  badges(items.filter(e => e.type === 'breast' || e.type === 'bottle').reverse(), oF, 11, g => g.some(e => e.type === 'breast') ? (g.some(e => e.type === 'bottle') ? '🤱' : '🤱') : '🍼', g => g.some(e => e.type === 'breast') ? 'b' : 'o');
-  badges(items.filter(e => e.type === 'diaper').reverse(), oD, 10, g => g.some(e => e.poo) ? '💩' : '💧', g => g.some(e => e.poo) ? 'c' : 'p');
+  badges(items.filter(e => e.type === 'breast' || e.type === 'bottle').reverse(), oF, bF, () => '🍼', () => 'o');
+  badges(items.filter(e => e.type === 'diaper').reverse(), oD, bD, g => g.some(e => e.poo) ? '💩' : '💧', g => g.some(e => e.poo) ? 'c' : 'p');
   const nf = activeOf('breast') ? null : nextFeed(now);
-  if (nf && nf.due && nf.due > now - 6 * 3600000 && nf.due < now + 20 * 3600000) { const [x, y] = pt(oF, gHour(nf.due)); o += `<g data-a="dsel" data-v="_next"><circle class="dhit" cx="${x}" cy="${y}" r="18"/><circle class="dnext${now >= nf.due ? ' late' : ''}${D.sel === '_next' ? ' dsel' : ''}" cx="${x}" cy="${y}" r="11"/><text class="dem" x="${x}" y="${y}" font-size="13">⏰</text></g>`; }
-  const [ax, ay] = pt(r0 - 10, gHour(now)), [bx, by] = pt(oD + 13, gHour(now)); o += `<line class="dnow" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}"/><circle class="dnowc" cx="${bx}" cy="${by}" r="3.5"/>`;
-  [0, 6, 12, 18].forEach(h => { const [x, y] = pt(oD + 23, h); o += `<text class="dlab" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle">${h} h</text>`; });
+  if (nf && nf.due && nf.due > now - 6 * 3600000 && nf.due < now + 20 * 3600000) { const [x, y] = pt(oF, gHour(nf.due)); o += `<g data-a="dsel" data-v="_next"><circle class="dhit" cx="${x}" cy="${y}" r="${bF + 7}"/><circle class="dnext${now >= nf.due ? ' late' : ''}${D.sel === '_next' ? ' dsel' : ''}" cx="${x}" cy="${y}" r="${bF}"/><text class="dem" x="${x}" y="${y}" font-size="${Math.round(bF * 1.2)}">⏰</text></g>`; }
+  const [ax, ay] = pt(r0 - 10, gHour(now)), [bx, by] = pt(oD + bD + 2, gHour(now)); o += `<line class="dnow" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}"/><circle class="dnowc" cx="${bx}" cy="${by}" r="3.5"/>`;
+  [0, 6, 12, 18].forEach(h => { const [x, y] = pt(oD + bD + 14, h); o += `<text class="dlab" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle">${h} h</text>`; });
   s.innerHTML = o;
   const tot = items.filter(e => e.type === 'sleep').reduce((a, e) => a + (Math.min(e.end, now) - Math.max(e.t, from)), 0) + (st.k === 'sleep' ? now - Math.max(st.a.t, from) : 0);
   s.setAttribute('aria-label', 'Últimas 24 horas: ' + durTxt(tot / MIN) + ' de sueño, ' + items.filter(e => e.type === 'breast' || e.type === 'bottle').length + ' tomas y ' + items.filter(e => e.type === 'diaper').length + ' pañales');
