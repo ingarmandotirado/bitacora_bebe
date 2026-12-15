@@ -389,6 +389,12 @@ html.night .now p{font-size:16px}
 .wk span{display:block;font-size:12px;color:var(--muted);font-weight:700;line-height:1.2}
 .wk i{font-style:normal;font-size:12px;font-weight:800;white-space:nowrap}
 .wk i.up{color:var(--ok)} .wk i.down{color:var(--warn)}
+button.sm{display:block;width:100%;text-align:left;cursor:pointer;transition:transform .1s}
+button.sm:active{transform:scale(.97)}
+.sm.on{border:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--surface))}
+.sm .sf{display:block;margin-top:6px;font-size:12px;font-weight:800;color:var(--c)}
+.hsum{font-size:13.5px;font-weight:700;color:var(--muted);background:var(--surface2);border-radius:12px;padding:10px 12px}
+.hgap{align-self:center;font-size:12px;font-weight:800;color:var(--c-breast);padding:0 10px;border-left:2px dashed color-mix(in srgb,var(--c-breast) 50%,transparent);margin:-2px 0}
 </style>
 
 <div class="wrap">
@@ -1121,13 +1127,12 @@ function renderHome() {
   ${rutinaCard()}
   <div class="h2row"><h2>Hoy</h2><button class="link" data-a="tab" data-v="bitacora">Ver bitácora →</button></div>
   <div class="sum">
-    <div class="sm" style="--c:var(--c-breast)"><div class="k"><i></i>Alimentación</div><div class="v">${st.feeds} <small>tomas</small></div><div class="d">🤱 ${st.breast} · ${durTxt(st.breastMin)} &nbsp; 🍼 ${st.bottles} · ${vol(st.ml)}${st.solids ? ' &nbsp; 🥣 ' + st.solids : ''}</div>${ageMonths() != null && ageMonths() < 2 ? `<div class="d">Referencia: 8–12 tomas en 24 h</div>` : ''}</div>
-    <div class="sm" style="--c:var(--c-diaper)"><div class="k"><i></i>Pañales</div><div class="v">💧${st.wet} <small>/ ${wt}+</small> &nbsp;💩${st.dirty}</div><div class="bar"><i style="width:${Math.min(100, st.wet / wt * 100)}%"></i></div></div>
-    <div class="sm" style="--c:var(--c-sleep)"><div class="k"><i></i>Sueño</div><div class="v">${(st.sleepMin / 60).toFixed(1)} <small>h${sr ? ' / ' + sr[0] + '–' + sr[1] + ' h' : ''}</small></div><div class="bar"><i style="width:${sr ? Math.min(100, st.sleepMin / 60 / sr[0] * 100) : 0}%"></i></div><div class="d">${st.naps} periodos de sueño</div></div>
-    ${isHidden('tummy') ? `<div class="sm" style="--c:var(--c-pump)"><div class="k"><i></i>Extracción</div><div class="v">${vol(st.pumpMl)}</div><div class="d">💊 ${st.meds} ${st.meds === 1 ? 'medicina' : 'medicinas'} hoy</div></div>` : `<div class="sm" style="--c:var(--c-tummy)"><div class="k"><i></i>Barriga</div><div class="v">${Math.round(st.tummyMin)} <small>/ ${tg} min</small></div><div class="bar"><i style="width:${Math.min(100, st.tummyMin / tg * 100)}%"></i></div><div class="d">Siempre despierto y vigilado</div></div>`}
+    ${hoyTile('feed', 'c-breast', `<div class="k"><i></i>Alimentación</div><div class="v">${st.feeds} <small>tomas</small></div><div class="d">🤱 ${st.breast} · ${durTxt(st.breastMin)} &nbsp; 🍼 ${st.bottles} · ${vol(st.ml)}${st.solids ? ' &nbsp; 🥣 ' + st.solids : ''}</div>${ageMonths() != null && ageMonths() < 2 ? `<div class="d">Referencia: 8–12 tomas en 24 h</div>` : ''}`)}
+    ${hoyTile('diaper', 'c-diaper', `<div class="k"><i></i>Pañales</div><div class="v">💧${st.wet} <small>/ ${wt}+</small> &nbsp;💩${st.dirty}</div><div class="bar"><i style="width:${Math.min(100, st.wet / wt * 100)}%"></i></div>`)}
+    ${hoyTile('sleep', 'c-sleep', `<div class="k"><i></i>Sueño</div><div class="v">${(st.sleepMin / 60).toFixed(1)} <small>h${sr ? ' / ' + sr[0] + '–' + sr[1] + ' h' : ''}</small></div><div class="bar"><i style="width:${sr ? Math.min(100, st.sleepMin / 60 / sr[0] * 100) : 0}%"></i></div><div class="d">${st.naps} periodos de sueño</div>`)}
+    ${isHidden('tummy') ? hoyTile('pump', 'c-pump', `<div class="k"><i></i>Extracción</div><div class="v">${vol(st.pumpMl)}</div><div class="d">💊 ${st.meds} ${st.meds === 1 ? 'medicina' : 'medicinas'} hoy</div>`) : hoyTile('tummy', 'c-tummy', `<div class="k"><i></i>Barriga</div><div class="v">${Math.round(st.tummyMin)} <small>/ ${tg} min</small></div><div class="bar"><i style="width:${Math.min(100, st.tummyMin / tg * 100)}%"></i></div><div class="d">Siempre despierto y vigilado</div>`)}
   </div>
-  <div class="h2row"><h2>Últimos registros</h2></div>
-  <div class="tl">${recent.length ? recent.map(evRow).join('') : `<div class="empty">Aquí aparecerán los registros. Toca un botón de arriba para guardar el primero.</div>`}</div>
+  ${hoyList(recent)}
   </div>`;
   dialMount();
   if (S.metaLoaded && !(S.meta.prefs || {}).hide && !D.init) { D.init = true; const hide = Object.assign({}, HIDE_DEF); S.meta.prefs = Object.assign({}, S.meta.prefs, { hide }); B.patchMeta('prefs', { hide }).catch(() => { }); }
@@ -2199,6 +2204,48 @@ Object.assign(ACT, {
   qpee: () => saveEvent({ type: 'diaper', t: Date.now(), pee: true }),
   qpoo: () => { const l = lastOf('diaper', e => e.poo); saveEvent({ type: 'diaper', t: Date.now(), pee: true, poo: true, color: l && !STOOL.find(s => s.id === l.color && s.alert) ? l.color : 'amarillo', texture: (l && l.texture) || 'Pastosa' }); },
   nightpref: v => { LS.set('bb_night', v); render(); }
+});
+
+/* ============ v2: filtrar «Hoy» por categoría ============ */
+let HF = '';
+const HOY = { feed: ['Tomas', ['breast', 'bottle', 'solid']], diaper: ['Pañales', ['diaper']], sleep: ['Sueños', ['sleep']], pump: ['Extracción y medicinas', ['pump', 'med']], tummy: ['Barriga', ['tummy']] };
+function hoyTile(k, c, inner) {
+  const on = HF === k;
+  return `<button class="sm${on ? ' on' : ''}" style="--c:var(--${c})" data-a="hoyf" data-v="${k}" aria-pressed="${on}">${inner}<span class="sf">${on ? 'Mostrando abajo ✓' : 'Ver las de hoy ›'}</span></button>`;
+}
+function hoyList(recent) {
+  if (!HF || !HOY[HF]) return `<div class="h2row"><h2>Últimos registros</h2></div>
+  <div class="tl">${recent.length ? recent.map(evRow).join('') : `<div class="empty">Aquí aparecerán los registros. Toca un botón de arriba para guardar el primero.</div>`}</div>`;
+  const [name, types] = HOY[HF], t0 = parseKey(todayKey()), now = Date.now();
+  const list = events().filter(e => types.includes(e.type) && (e.t >= t0 || (e.type === 'sleep' && (e.end || now) > t0)));
+  let sum = '';
+  if (HF === 'feed') {
+    const f = list.filter(e => e.type === 'breast' || e.type === 'bottle'), gaps = f.slice(0, -1).map((e, i) => (e.t - f[i + 1].t) / MIN);
+    const br = f.filter(e => e.type === 'breast'), bo = f.filter(e => e.type === 'bottle');
+    sum = [f.length > 1 ? 'Cada ' + durTxt(gaps.reduce((a, b) => a + b, 0) / gaps.length) + ' en promedio' : '', gaps.length ? 'la más espaciada: ' + durTxt(Math.max(...gaps)) : '',
+      br.length ? '🤱 ' + br.length + ' · ' + durTxt(br.reduce((a, e) => a + evMin(e), 0)) : '', bo.length ? '🍼 ' + bo.length + ' · ' + vol(bo.reduce((a, e) => a + (Number(e.ml) || 0), 0)) : ''].filter(Boolean).join(' · ');
+  } else if (HF === 'diaper') {
+    const w = list.filter(e => e.pee).length, d = list.filter(e => e.poo).length;
+    sum = '💧 ' + w + ' mojados · 💩 ' + d + ' con popó' + (list[0] ? ' · el último ' + agoTxt(list[0].t) : '');
+  } else if (HF === 'sleep') {
+    const mins = list.map(e => Math.max(0, Math.min(e.end || now, now) - Math.max(e.t, t0)) / MIN);
+    sum = mins.length ? 'Total desde las 0:00: ' + durTxt(mins.reduce((a, b) => a + b, 0)) + ' · el más largo: ' + durTxt(Math.max(...mins)) + ' · ' + list.filter(e => sleepKind(e.t) === 'Siesta').length + ' siestas' : '';
+  } else if (HF === 'pump') {
+    const p = list.filter(e => e.type === 'pump'), m = list.filter(e => e.type === 'med');
+    sum = '🫙 ' + p.length + ' extracciones · ' + vol(p.reduce((a, e) => a + (Number(e.ml) || 0), 0)) + (m.length ? ' · 💊 ' + [...new Set(m.map(e => e.name))].join(', ') : '');
+  } else if (HF === 'tummy') sum = durTxt(list.reduce((a, e) => a + evMin(e), 0)) + ' en total';
+  let rows = '';
+  list.forEach((e, i) => {
+    rows += evRow(e);
+    const nx = list[i + 1];
+    if (HF === 'feed' && nx && (e.type === 'breast' || e.type === 'bottle') && (nx.type === 'breast' || nx.type === 'bottle')) rows += `<div class="hgap">${durTxt((e.t - nx.t) / MIN)} entre tomas</div>`;
+  });
+  return `<div class="h2row" id="hoy-list"><h2>${name} de hoy · ${list.length}</h2><button class="link" data-a="hoyf" data-v="">Ver todo ✕</button></div>
+  ${sum ? `<div class="hsum">${esc(sum)}</div>` : ''}
+  <div class="tl">${rows || `<div class="empty">Aún no hay registros de esta categoría hoy.</div>`}</div>`;
+}
+Object.assign(ACT, {
+  hoyf: v => { HF = v && HF !== v ? v : ''; render(); if (HF) { const el = $('#hoy-list'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } }
 });
 
 /* ============ respaldo ============ */
