@@ -2301,5 +2301,13 @@ window.addEventListener('hashchange', route);
 S.view = VIEWS.includes((location.hash || '').slice(1)) ? location.hash.slice(1) : 'inicio';
 render();
 B.init();
+/* v2: enlaces directos del widget de Android: #abrir=diaper | sleep | toma (Inicio, en el reloj) */
+(function deepLink() {
+  const go = () => { const m = (location.hash || '').match(/^#abrir=(diaper|sleep|breast|bottle|toma)$/); if (!m) return;
+    try { history.replaceState(null, '', location.pathname + '#inicio'); } catch (e) { }
+    S.view = 'inicio'; render();
+    if (m[1] === 'toma') setTimeout(() => $('.dial')?.scrollIntoView({ block: 'center' }), 50); else setTimeout(() => openSheet(m[1]), 50); };
+  go(); window.addEventListener('hashchange', go);
+})();
 </script>
 </body></html>
