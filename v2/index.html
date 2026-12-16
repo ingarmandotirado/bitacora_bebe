@@ -287,6 +287,15 @@ details.gmod>.gtxt{padding:0 14px 14px}
 .gplan>div.on{background:color-mix(in srgb,var(--accent) 9%,transparent);border-radius:12px;padding:10px;border-top-color:transparent}
 .gplan h4{margin:0 0 4px}
 .gchk{list-style:none;padding:0;margin:0}
+.hbar{position:relative;font-size:13.5px;font-weight:700;color:var(--muted);padding-bottom:10px}
+.hbar b{color:var(--fg)}
+.hbar i{position:absolute;left:0;right:0;bottom:0;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--accent) var(--p),var(--surface2) var(--p))}
+.hwhen{display:block;color:var(--ok);font-weight:700;font-size:12.5px;margin-top:2px}
+#g-hitos .gbox{margin:0}
+.hlog{display:flex;flex-direction:column;gap:6px}
+.hlog>div{display:grid;grid-template-columns:24px 1fr;column-gap:8px;font-size:14px;align-items:start}
+.hlog b{font-weight:600}
+.hlog small{grid-column:2;color:var(--muted);font-weight:700;font-size:12.5px}
 .gchk label{display:flex;gap:12px;align-items:flex-start;padding:9px 0;min-height:44px;cursor:pointer;font-size:14.5px;font-weight:600}
 .gchk input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--accent);padding:0}
 .gexp>div{border-top:1px solid var(--line);padding:9px 0}
@@ -1759,6 +1768,8 @@ function gSkeleton() {
   <div class="gcalc"><label class="lbl" for="g-wake" style="flex:none">Despertó a las<input type="time" id="g-wake"></label><output id="g-out" for="g-wake" aria-live="polite"></output></div>
   <div class="small muted" style="font-weight:700" id="g-calcnote"></div>
 </div>
+<div class="h2row"><h2>Desarrollo: lo que va logrando</h2></div>
+<div class="card gcard" id="g-hitos"></div>
 <div class="h2row"><h2>Curso por módulos</h2></div>
 ${gMod('🗓️', 'Plan por etapas', 'Objetivo, qué hacer y qué esperar', `<div class="gplan" id="g-plan">${GPLAN.map((p, i) => `<div data-i="${i}"><h4>${p.w} · ${p.s}<span class="g-now small" style="color:var(--accent);font-weight:800"></span></h4><p><b>Objetivo:</b> ${p.o}</p><p><b>Qué hacer:</b> ${p.h}</p><p style="margin:0"><b>Qué esperar:</b> ${p.e}</p></div>`).join('')}</div><p class="small muted">Si nació prematuro, avanza según la edad corregida (la bitácora ya la calcula).</p>`)}
 ${gMod('🌙', '1 · Cómo duerme un recién nacido', 'Mucho, en tramos cortos y sin distinguir día y noche', `
@@ -1888,6 +1899,7 @@ function renderGuide() {
   gDraw(); gCalc(ww); gChecks(); $('#g-today').innerHTML = rutinaHtml();
   const pi = m == null ? -1 : GPLAN.findIndex(x => m < x.to);
   document.querySelectorAll('#g-plan>div').forEach((d, k) => { d.classList.toggle('on', k === pi); d.querySelector('.g-now').textContent = k === pi ? ' · etapa actual' : ''; });
+  const hh = hitosHtml(), he = $('#g-hitos'); if (he && he.dataset.h !== hh) { he.innerHTML = hh; he.dataset.h = hh; }
   const gp = $('#g-ped'); if (gp) gp.textContent = p.ped ? 'Pediatra: ' + p.ped : 'Agrega el teléfono del pediatra en su perfil.';
 }
 function gCalc(ww) {
@@ -1918,6 +1930,99 @@ document.addEventListener('change', e => {
   const id = e.target.dataset && e.target.dataset.g; if (!id) return; const v = e.target.checked;
   S.meta.prefs = deepMerge(clone(S.meta.prefs || {}), { guia: { [id]: v } }); S.rev++;
   B.patchMeta('prefs', { guia: { [id]: v } }).catch(() => { }); gChecks();
+});
+
+/* ============ v2: desarrollo e hitos (CDC 2022 «Aprenda los signos. Reaccione pronto»; 1 mes: AAP) ============ */
+const HAREAS = { mov: ['🦵', 'Cuerpo y cabeza'], man: ['✋', 'Manos'], soc: ['😊', 'Social y emociones'], com: ['🗣️', 'Comunicación'], cog: ['🧠', 'Aprende y explora'] };
+const HITOS = [
+  { m: 1, tab: '1 m', t: '1 mes', items: [
+    ['h1a', 'mov', 'Boca abajo, levanta la cabeza unos segundos y la gira de lado'], ['h1b', 'mov', 'Mueve brazos y piernas por igual de los dos lados'],
+    ['h1c', 'man', 'Aprieta tu dedo por reflejo; manos casi siempre en puño'], ['h1d', 'man', 'Se lleva las manos cerca de la cara o a la boca'],
+    ['h1e', 'soc', 'Se calma con tu voz o al cargarlo'], ['h1f', 'soc', 'Mira tu cara a 20–30 cm unos segundos'],
+    ['h1g', 'com', 'Se sobresalta o parpadea con ruidos fuertes'], ['h1h', 'cog', 'Sigue un poco con la mirada un objeto blanco y negro']],
+    tummy: '1–3 min, 2–3 veces al día; también cuenta sobre tu pecho. Levanta la cabeza un instante.',
+    help: ['Piel con piel y háblale de cerca, a 20–30 cm de tu cara.', 'Tarjetas o juguetes en blanco y negro.', 'Cámbialo de lado al cargarlo y al acostarlo (cabeza a un lado y al otro).'],
+    alert: ['Se ve muy flojo (como muñeco de trapo) o muy rígido.', 'No reacciona a ruidos fuertes.', 'Succión débil o se cansa mucho al comer.', 'Mueve mucho menos un brazo o una pierna.'] },
+  { m: 2, tab: '2 m', t: '2 meses', items: [
+    ['h2i', 'mov', 'Boca abajo, levanta la cabeza (unos 45°)'], ['h2j', 'mov', 'Mueve ambos brazos y ambas piernas'],
+    ['h2k', 'man', 'Abre las manos por momentos'],
+    ['h2a', 'soc', 'Se calma cuando le hablas o lo cargas'], ['h2b', 'soc', 'Te mira a la cara'], ['h2c', 'soc', 'Parece contento cuando te acercas'], ['h2d', 'soc', 'Sonríe cuando le hablas o le sonríes'],
+    ['h2e', 'com', 'Hace sonidos además del llanto'], ['h2f', 'com', 'Reacciona a ruidos fuertes'],
+    ['h2g', 'cog', 'Te sigue con la mirada cuando te mueves'], ['h2h', 'cog', 'Mira un juguete varios segundos']],
+    tummy: '3–5 min varias veces al día, hasta sumar 15–30 min. Cabeza a unos 45°.',
+    help: ['Boca abajo con un juguete o tu cara frente a él.', 'Imita sus sonidos y espera a que «conteste».', 'Responde a cada sonrisa; cuéntale lo que haces.'],
+    alert: ['No reacciona a ruidos fuertes.', 'No sigue las cosas con la mirada.', 'No sonríe a las personas.', 'No levanta la cabeza boca abajo.'] },
+  { m: 4, tab: '4 m', t: '4 meses', items: [
+    ['h4i', 'mov', 'Sostiene la cabeza firme, sin apoyo, cuando lo cargas'], ['h4j', 'mov', 'Boca abajo, se apoya en los antebrazos (cabeza a 90°)'],
+    ['h4k', 'man', 'Sostiene un juguete si se lo pones en la mano'], ['h4l', 'man', 'Mueve el brazo para golpear juguetes'], ['h4m', 'man', 'Se lleva las manos a la boca a propósito'], ['h4n', 'man', 'Junta las manos al centro del cuerpo'],
+    ['h4a', 'soc', 'Sonríe solo, para llamar tu atención'], ['h4b', 'soc', 'Se ríe bajito cuando juegas con él'], ['h4c', 'soc', 'Te mira, se mueve o hace sonidos para que le hagas caso'],
+    ['h4d', 'com', 'Hace «oooo», «aahh»'], ['h4e', 'com', 'Te responde con sonidos cuando le hablas'], ['h4f', 'com', 'Voltea la cabeza hacia tu voz'],
+    ['h4g', 'cog', 'Con hambre, abre la boca al ver el pecho o el biberón'], ['h4h', 'cog', 'Mira sus manos con interés']],
+    tummy: 'Ratos de 5–10 min, al menos 30 min en total al día (OMS). Se apoya en antebrazos y levanta el pecho.',
+    help: ['Juguetes colgando a su alcance para golpearlos.', 'Sonajas ligeras en la mano.', 'Conversaciones por turnos y un espejo irrompible.'],
+    alert: ['No sostiene la cabeza firme.', 'No hace sonidos («oooo», «aahh»).', 'No se lleva las cosas a la boca.', 'No empuja con las piernas cuando sus pies tocan una superficie.', 'Le cuesta mover uno o ambos ojos.'] },
+  { m: 6, tab: '6 m', t: '6 meses', items: [
+    ['h6i', 'mov', 'Se voltea de boca abajo a boca arriba'], ['h6j', 'mov', 'Boca abajo, se empuja con los brazos estirados'], ['h6k', 'mov', 'Se apoya en sus manos para sostenerse sentado'],
+    ['h6l', 'man', 'Estira la mano para agarrar el juguete que quiere'],
+    ['h6a', 'soc', 'Reconoce a las personas conocidas'], ['h6b', 'soc', 'Le gusta verse en el espejo'], ['h6c', 'soc', 'Se ríe a carcajadas'],
+    ['h6d', 'com', 'Toma turnos haciendo sonidos contigo'], ['h6e', 'com', 'Hace trompetillas'], ['h6f', 'com', 'Hace chillidos'],
+    ['h6g', 'cog', 'Se mete cosas a la boca para explorarlas'], ['h6h', 'cog', 'Cierra los labios para decir que ya no quiere comer']],
+    tummy: 'Juega boca abajo largos ratos, gira y se estira por juguetes.',
+    help: ['Juguetes un poco fuera de su alcance, para que se estire.', 'Mucho tiempo en el piso, en una cobija.', 'Cuentos con imágenes y nombrar todo lo que ve.'],
+    alert: ['No intenta alcanzar las cosas.', 'No muestra cariño por quienes lo cuidan.', 'No hace sonidos de vocales ni se ríe.', 'No se voltea en ninguna dirección.', 'Se ve muy rígido o muy flojo.'] },
+  { m: 9, tab: '9 m', t: '9 meses', items: [
+    ['h9j', 'mov', 'Se sienta solo, sin apoyo'], ['h9k', 'mov', 'Llega a sentarse por sí mismo'],
+    ['h9l', 'man', 'Pasa cosas de una mano a la otra'], ['h9m', 'man', 'Arrastra comida hacia él con los dedos'],
+    ['h9a', 'soc', 'Se pone tímido o con miedo ante extraños'], ['h9b', 'soc', 'Pone distintas caras: feliz, triste, enojado, sorprendido'], ['h9c', 'soc', 'Voltea cuando lo llamas por su nombre'], ['h9d', 'soc', 'Reacciona cuando te vas: te mira, te busca o llora'], ['h9e', 'soc', 'Ríe cuando juegas a «¿dónde está? ¡Aquí está!»'],
+    ['h9f', 'com', 'Dice «mamama», «bababa»'], ['h9g', 'com', 'Levanta los brazos para que lo cargues'],
+    ['h9h', 'cog', 'Busca algo que se cayó de su vista'], ['h9i', 'cog', 'Golpea dos cosas entre sí']],
+    tummy: 'Gatea o se arrastra; ya no hace falta contar minutos boca abajo.',
+    help: ['Esconde un juguete bajo una cobija y deja que lo encuentre.', 'Juegos de causa y efecto (golpear, meter y sacar).', 'Nombra sus emociones; piso seguro para gatear.'],
+    alert: ['No se sostiene en sus piernas con apoyo.', 'No se sienta con ayuda.', 'No balbucea («mama», «baba»).', 'No responde a su nombre ni mira a donde señalas.', 'No pasa juguetes de una mano a la otra.'] },
+  { m: 12, tab: '12 m', t: '12 meses', items: [
+    ['h12g', 'mov', 'Se jala para ponerse de pie'], ['h12h', 'mov', 'Camina agarrado de los muebles'],
+    ['h12i', 'man', 'Toma cosas pequeñas con pulgar e índice (pinza)'], ['h12j', 'man', 'Bebe de un vaso sin tapa si se lo sostienes'],
+    ['h12a', 'soc', 'Juega contigo a las palmitas u otros juegos'],
+    ['h12b', 'com', 'Dice adiós con la mano'], ['h12c', 'com', 'Te llama «mamá», «papá» u otro nombre especial'], ['h12d', 'com', 'Entiende «no»: se detiene un momento'],
+    ['h12e', 'cog', 'Mete algo en un recipiente, como un bloque en un vaso'], ['h12f', 'cog', 'Busca lo que ve que escondes']],
+    tummy: 'Se mueve libremente: gatea, se para y da pasos con apoyo.',
+    help: ['Nombra todo y léele a diario.', 'Imita gestos: adiós, aplaudir, señalar.', 'Que coma con los dedos; muebles firmes para pararse.'],
+    alert: ['No gatea ni se desplaza.', 'No se sostiene de pie con apoyo.', 'No busca lo que vio esconder.', 'No dice ninguna palabra como «mamá» o «papá».', 'No usa gestos (adiós, señalar) o pierde habilidades que ya tenía.'] }
+];
+let HS = null;   // etapa elegida; null = la de su edad corregida
+function hAuto() { const m = ageMonths(); if (m == null) return 0; const i = HITOS.findIndex(x => m < x.m + 0.5); return i < 0 ? HITOS.length - 1 : i; }
+function hCorrTxt() {
+  const d = corrDays(), real = ageDays(); if (d == null) return 'Agrega su fecha de nacimiento en el perfil para ubicar la etapa.';
+  const w = Math.max(0, Math.floor(d / 7)), m = Math.floor(Math.max(0, d) / 30.4375), pre = gaWeeks((S.meta.profile || {}).ga) < 37;
+  const ct = d < 0 ? 'aún antes de su fecha probable de parto' : m < 2 ? w + (w === 1 ? ' semana' : ' semanas') : m + ' meses';
+  return pre ? 'Edad corregida: ' + ct + ' (nació a las ' + (S.meta.profile || {}).ga + ' SDG; tiene ' + real + ' días de nacido). Por ser prematuro se usa la edad corregida hasta los 2 años.' : 'Edad: ' + ct + '.';
+}
+function hitosHtml() {
+  const done = (S.meta.prefs || {}).hitos || {}, auto = hAuto(), i = HS != null ? HS : auto, st = HITOS[i];
+  const total = st.items.length, n = st.items.filter(x => done[x[0]]).length, b = birthMs(), ga = gaWeeks((S.meta.profile || {}).ga), corr = ga < 37 ? Math.round((40 - ga) * 7) : 0;
+  const when = k => { const [y, mo, da] = k.split('-').map(Number), ms = new Date(y, mo - 1, da).getTime(); if (b == null) return fmtDs(ms); const cd = Math.floor((ms - b) / DAY) - corr; if (cd < 0) return fmtDs(ms); const n = cd < 61 ? Math.floor(cd / 7) : Math.floor(cd / 30.4375); return fmtDs(ms) + ' · ' + n + (cd < 61 ? ' sem.' : n === 1 ? ' mes' : ' meses') + (corr ? (n === 1 ? ' corregida' : ' corregidas').replace(/a$/, cd < 61 ? 'a' : 'o').replace(/as$/, cd < 61 ? 'as' : 'os') : ''); };
+  let out = `<div class="ghead"><h3 style="font-size:16px">🌱 ¿Qué va logrando?</h3><p class="small muted" style="margin:0;font-weight:700">${esc(hCorrTxt())}</p></div>
+  <div class="seg gseg" role="group" aria-label="Etapa de desarrollo">${HITOS.map((x, k) => `<button class="${k === i ? 'on' : ''}" data-a="hstage" data-v="${k}" aria-pressed="${k === i}">${x.tab}</button>`).join('')}</div>
+  <div class="hbar"><b>${n} de ${total}</b> logros de ${st.t}${k0(i, auto)}<i style="--p:${Math.round(n / total * 100)}%"></i></div>`;
+  for (const a of Object.keys(HAREAS)) {
+    const L = st.items.filter(x => x[1] === a); if (!L.length) continue;
+    out += `<div class="flabel" style="margin-top:4px">${HAREAS[a][0]} ${HAREAS[a][1]}</div><ul class="gchk">` + L.map(x => `<li><label><input type="checkbox" data-h="${x[0]}"${done[x[0]] ? ' checked' : ''}><span>${esc(x[2])}${done[x[0]] ? `<small class="hwhen">Lo logró el ${esc(when(done[x[0]]))}</small>` : ''}</span></label></li>`).join('') + '</ul>';
+  }
+  out += gBox('Boca abajo (tummy time)', `<p style="margin:0">${esc(st.tummy)}</p>`);
+  out += gBox('Cómo ayudarlo', '<ul style="margin:0">' + st.help.map(h => `<li>${esc(h)}</li>`).join('') + '</ul>');
+  out += gBox('Coméntalo con el pediatra si…', '<ul style="margin:0">' + st.alert.map(h => `<li>${esc(h)}</li>`).join('') + '<li>En cualquier edad: pierde algo que ya hacía.</li></ul>', 1);
+  const log = HITOS.flatMap(x => x.items).filter(x => done[x[0]]).sort((p, q) => done[p[0]] < done[q[0]] ? -1 : 1);
+  if (log.length) out += `<div class="flabel" style="margin-top:4px">📒 Sus logros (${log.length})</div><div class="hlog">${log.map(x => `<div><span>${HAREAS[x[1]][0]}</span><b>${esc(x[2])}</b><small>${esc(when(done[x[0]]))}</small></div>`).join('')}</div>`;
+  out += `<p class="small muted" style="margin:0;font-weight:600">Cada bebé tiene su ritmo. Desde los 2 meses son los hitos de los CDC (2022): lo que ya hace al menos el 75% de los bebés a esa edad, así que no lograr uno a tiempo no es diagnóstico, pero vale la pena comentarlo. Lo que marque uno lo ve el otro.</p>`;
+  return out;
+}
+function k0(i, auto) { return i === auto ? ' · su etapa' : i < auto ? ' · etapa anterior' : ' · lo que viene'; }
+Object.assign(ACT, { hstage: v => { const k = Number(v); HS = k === hAuto() ? null : k; render(); } });
+document.addEventListener('change', e => {
+  const id = e.target.dataset && e.target.dataset.h; if (!id) return; const v = e.target.checked ? todayKey() : null;
+  S.meta.prefs = deepMerge(clone(S.meta.prefs || {}), { hitos: { [id]: v } }); S.rev++;
+  B.patchMeta('prefs', { hitos: { [id]: v } }).catch(() => { });
+  if (v) toast('🌱 ¡Logro guardado!'); render();
 });
 
 /* ============ checklist diario de sueño (se reinicia cada día, compartido) ============ */
