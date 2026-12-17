@@ -785,7 +785,7 @@ const B = {
       const res = await this.call(ops.length ? { op: 'push', ops, since: this.ver } : { op: 'pull', since: this.ver });
       if (!res || !res.ok) throw new Error((res && res.error) || 'respuesta');
       if (ops.length) { this.outbox.splice(0, ops.length); LS.set('bb_outbox', this.outbox); }
-      this.applyPull(res); S.offline = false; S.lastSync = Date.now();
+      this.applyPull(res); S.offline = false; S.lastSync = Date.now(); S.metaLoaded = true;
     } catch (e) {
       if (!S.offline && S.loaded) toast('Sin conexión con la hoja. Lo que registres se enviará al volver.', { kind: 'warn' });
       S.offline = true;
