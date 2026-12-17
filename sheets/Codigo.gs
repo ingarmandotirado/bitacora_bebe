@@ -332,8 +332,48 @@ function revisar() {
     }
     if (h === 11) TIPS_.forEach(function (x) { if (a.cm >= x[0] && a.cm < x[0] + 2 / 30.4375) fire(x[1], x[2], x[3], 3); });
   }
-  // Suplementos diarios
+  // Medicinas de la receta (Salud → Medicinas en la v2) y citas
+  const meds = prefs.meds && typeof prefs.meds === 'object' ? prefs.meds : null;
+  const hasIron = !!meds && Object.keys(meds).some(function (k) { const x = meds[k]; return x && !x.off && x.how === 'toma' && /hierro|fer/i.test(x.n + ' ' + (x.alias || []).join(' ')); });
+  if (on.supp && meds) {
+    const today = dayKey_(now), hNow = hour_(now);
+    const list = Object.keys(meds).map(function (k) { const x = meds[k]; if (x && x.n) x.id = k; return x; })
+      .filter(function (x) { return x && x.n && !x.off && (!x.start || x.start <= today) && (!x.until || x.until >= today); });
+    const given = function (x) { const ns = [x.n].concat(x.alias || []).map(norm_); return events.some(function (e) { return e.type === 'med' && ns.indexOf(norm_(e.name)) >= 0 && dayKey_(e.t) === today; }); };
+    const dose = function (x) { return x.n + (x.dose ? ' (' + x.dose + ')' : ''); };
+    // A una hora fija: las que coinciden se juntan en un solo aviso; 2.º aviso si sigue sin marcarse
+    const waves = {};
+    list.filter(function (x) { return x.how === 'hora' && x.at && !given(x); }).forEach(function (x) {
+      const at = Utilities.parseDate(today + ' ' + x.at, tz_(), 'yyyy-MM-dd HH:mm').getTime();
+      [[at, 1], [at + (Number(x.re) || 90) * MIN, 2]].forEach(function (w) {
+        const key = 'rx' + w[1] + '-' + today + '-' + x.id;
+        if (inWin(w[0], 30) && !sent[key]) { sent[key] = now; (waves[w[1]] = waves[w[1]] || []).push(x); }
+      });
+    });
+    if (waves[1]) out.push(['💊 Toca: ' + waves[1].map(function (x) { return x.n; }).join(' + '), waves[1].map(dose).join(' · ') + '. Márcalo en Inicio al darlo.', 4]);
+    if (waves[2]) out.push(['💊 Pendiente: ' + waves[2].map(function (x) { return x.n; }).join(' + '), 'Sigue sin marcarse hoy: ' + waves[2].map(dose).join(' · ') + '.', 4]);
+    // 30 min antes de una toma (p. ej. hierro), de 7:00 a 21:00, solo si hoy no se ha dado
+    if (ses && !active.breast && hNow >= 7 && hNow < 21) {
+      const fp = feedPlan_(meta, now), lim = isNight_(ses.start + fp.day * MIN) ? fp.night : fp.day;
+      if (lim > 0) {
+        const due = ses.start + lim * MIN;
+        list.filter(function (x) { return x.how === 'toma' && !given(x); }).forEach(function (x) {
+          if (now >= due - 40 * MIN && now < due - 15 * MIN) fire('rxt-' + x.id + '-' + ses.id, '🩸 ' + x.n + ': dalo ahora', 'Su siguiente toma es a las ' + hhmm_(due) + ' (en ' + Math.round((due - now) / MIN) + ' min). Dale ' + (x.dose || 'su dosis') + ' ahora: 30 min antes de comer se absorbe mejor. Márcalo en Inicio.', 4);
+        });
+      }
+    }
+  }
   if (on.supp) {
+    const citas = (meta.health || {}).citas || {}, today = dayKey_(now), tomorrow = dayKey_(now + DAY), hNow = hour_(now);
+    Object.keys(citas).forEach(function (k) {
+      const c = citas[k]; if (!c || c.done || !c.date || !c.title) return;
+      const det = [c.time ? 'a las ' + c.time : '', c.who || '', c.approx ? 'fecha por confirmar' : ''].filter(String).join(' · ');
+      if (c.date === tomorrow && hNow === 19) fire('cit1-' + k + '-' + c.date, '📅 Mañana: ' + c.title, (det ? det + '. ' : '') + (c.note || 'Prepara la pañalera y la cartilla.'), 3);
+      if (c.date === today && hNow === 8) fire('cit0-' + k + '-' + c.date, '📅 Hoy: ' + c.title, (det ? det + '. ' : '') + 'Cuando termine, márcala como hecha en Salud → Consultas.', 4);
+    });
+  }
+  // Suplementos diarios (solo si no hay receta capturada en la app)
+  if (on.supp && !meds) {
     const supps = prefs.supps || ['Vitamina D'], hr = Number(prefs.suppHour) || 10, h = hour_(now), today = dayKey_(now);
     supps.forEach(function (name) {
       const given = events.some(function (e) { return e.type === 'med' && norm_(e.name) === norm_(name) && dayKey_(e.t) === today; });
@@ -347,7 +387,8 @@ function revisar() {
     events.filter(function (e) { return now - (e.at || e.t) < 40 * MIN; }).forEach(function (e) {
       if (e.type === 'temp' && Number(e.c) >= 38) fire('tmp-' + e.id, '🚨 Fiebre: ' + Number(e.c).toFixed(1) + ' °C', a && a.cm < 3 ? 'En menores de 3 meses: acude a urgencias o llama al pediatra ahora.' : 'Ofrece líquidos; llama al pediatra si pasa de 39 °C, dura más de 48 h o está decaído.', 5);
       if (e.type === 'temp' && Number(e.c) < 36) fire('tmpl-' + e.id, '🌡️ Temperatura baja: ' + Number(e.c).toFixed(1) + ' °C', 'Abrígalo, piel con piel, y vuelve a medir en 15 min. Si sigue bajo 36 °C, llama al pediatra.', 4);
-      if (e.type === 'diaper' && e.poo && STOOL_ALERT_[e.color]) fire('poo-' + e.id, '🚨 Revisa el color de la popó', 'Se registró popó ' + STOOL_ALERT_[e.color] + '. Muéstrale el pañal o una foto al pediatra hoy.', 5);
+      if (e.type === 'diaper' && e.poo && e.color === 'negro' && hasIron) fire('poo-' + e.id, '💩 Popó negra registrada', 'Con el hierro (Fer-in-Sol) puede ponerse verde muy oscura o negra y es esperable. Avisa al pediatra si es negra y pegajosa como chapopote, tiene sangre o lo ves decaído.', 3);
+      else if (e.type === 'diaper' && e.poo && STOOL_ALERT_[e.color]) fire('poo-' + e.id, '🚨 Revisa el color de la popó', 'Se registró popó ' + STOOL_ALERT_[e.color] + '. Muéstrale el pañal o una foto al pediatra hoy.', 5);
     });
     if (a && hour_(now) === 18) {
       const today = dayKey_(now);

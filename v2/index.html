@@ -287,6 +287,18 @@ details.gmod>.gtxt{padding:0 14px 14px}
 .gplan>div.on{background:color-mix(in srgb,var(--accent) 9%,transparent);border-radius:12px;padding:10px;border-top-color:transparent}
 .gplan h4{margin:0 0 4px}
 .gchk{list-style:none;padding:0;margin:0}
+.rxcard{display:flex;flex-direction:column;gap:10px}
+.rxh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.rxh h3{font-size:16px}
+.supp.prn{border-style:solid;border-color:var(--line);font-weight:700}
+.rxcita{text-align:left;background:color-mix(in srgb,var(--warn) 12%,var(--surface));border:1.5px solid color-mix(in srgb,var(--warn) 45%,transparent);border-radius:12px;padding:9px 12px;font-size:14px;font-weight:600;color:var(--fg)}
+.rxdots{display:flex;gap:4px;align-items:center;margin-top:5px}
+.rxdots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.rxdots i.y{background:var(--ok)}
+.rxdots i.t{background:none;border:1.5px dashed var(--muted)}
+.rxdots span{font-size:12px;color:var(--muted);font-weight:700;margin-left:4px}
+label.chk{display:flex;gap:10px;align-items:center;font-weight:700;font-size:14.5px}
+label.chk input{width:22px;height:22px;accent-color:var(--accent)}
 .hbar{position:relative;font-size:13.5px;font-weight:700;color:var(--muted);padding-bottom:10px}
 .hbar b{color:var(--fg)}
 .hbar i{position:absolute;left:0;right:0;bottom:0;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--accent) var(--p),var(--surface2) var(--p))}
@@ -1133,7 +1145,7 @@ function renderHome() {
   <div class="small4">${['pump', 'med', 'symptom', 'note', ...OPT.filter(t => !isHidden(t))].map(t => tileHtml(t, t === 'tummy' && isTummyOn ? 'En curso' : '', t === 'tummy' && isTummyOn)).join('')}</div>
   ${pumpCard()}
   <div class="dayonly" style="display:contents">
-  ${suppHtml}
+  ${rxCard() || suppHtml}
   ${rutinaCard()}
   <div class="h2row"><h2>Hoy</h2><button class="link" data-a="tab" data-v="bitacora">Ver bitácora →</button></div>
   <div class="sum">
@@ -1145,6 +1157,7 @@ function renderHome() {
   ${hoyList(recent)}
   </div>`;
   dialMount();
+  rxSeed();
   if (S.metaLoaded && !(S.meta.prefs || {}).hide && !D.init) { D.init = true; const hide = Object.assign({}, HIDE_DEF); S.meta.prefs = Object.assign({}, S.meta.prefs, { hide }); B.patchMeta('prefs', { hide }).catch(() => { }); }
 }
 function evRow(e) {
@@ -1191,8 +1204,8 @@ function vaxStatus(v, rec) {
 function renderHealth() {
   const t = S.saludTab;
   let body = '';
-  if (t === 'vacunas') body = renderVax(); else if (t === 'crecimiento') body = renderGrowth(); else body = renderVisits();
-  $('#v-salud').innerHTML = `<div class="seg" role="tablist"><button class="${t === 'vacunas' ? 'on' : ''}" data-a="stab" data-v="vacunas">💉 Vacunas</button><button class="${t === 'crecimiento' ? 'on' : ''}" data-a="stab" data-v="crecimiento">📈 Crecimiento</button><button class="${t === 'consultas' ? 'on' : ''}" data-a="stab" data-v="consultas">🩺 Consultas</button></div>${body}`;
+  if (t === 'vacunas') body = renderVax(); else if (t === 'crecimiento') body = renderGrowth(); else if (t === 'medicinas') body = renderMeds(); else body = renderVisits();
+  $('#v-salud').innerHTML = `<div class="seg" role="tablist"><button class="${t === 'vacunas' ? 'on' : ''}" data-a="stab" data-v="vacunas">💉 Vacunas</button><button class="${t === 'crecimiento' ? 'on' : ''}" data-a="stab" data-v="crecimiento">📈 Crecimiento</button><button class="${t === 'consultas' ? 'on' : ''}" data-a="stab" data-v="consultas">🩺 Consultas</button><button class="${t === 'medicinas' ? 'on' : ''}" data-a="stab" data-v="medicinas">💊 Medicinas</button></div>${body}`;
 }
 function ageLabel(m) { return m === 0 ? 'Al nacer' : m < 24 ? m + ' meses' : (m / 12) + ' años'; }
 function renderVax() {
@@ -1257,7 +1270,9 @@ function renderVisits() {
   const h = S.meta.health || {}; const checks = h.checks || {}; const b = birthMs(); const now = Date.now();
   const st = (item) => { const r = checks[item.id]; if (r && r.date) return ['ok', 'Hecho ' + fmtD(parseKey(r.date))]; if (b == null) return ['next', item.w || '']; const due = addMonths(b, item.m); if (now < due - 7 * DAY) return ['next', fmtD(due)]; if (now <= due + 21 * DAY) return ['due', 'Toca ya']; return ['late', 'Pendiente']; };
   const visits = Object.keys(h.visits || {}).filter(k => h.visits[k]).map(k => Object.assign({ id: k }, h.visits[k])).sort((a, c) => parseKey(c.date) - parseKey(a.date));
-  return `<button class="btn pri" data-a="visit-add">＋ Registrar consulta o estudio</button>
+  const cp = citasPend();
+  return `<div class="grp"><h3>📅 Próximas citas</h3>${cp.map(citaRow).join('') || '<div class="empty">Sin citas pendientes.</div>'}<button class="btn" data-a="cita-add">＋ Agendar cita</button></div>
+  <button class="btn pri" data-a="visit-add">＋ Registrar consulta o estudio</button>
   <div class="grp"><h3>Consultas y estudios</h3>${visits.length ? visits.map(v => `<button class="row" data-a="visit-edit" data-v="${esc(v.id)}"><div><div class="rt">${esc(v.title || v.kind)}</div><div class="rd">${fmtD(parseKey(v.date))} · ${esc(v.kind)}${v.notes ? ' · ' + esc(v.notes.slice(0, 80)) + (v.notes.length > 80 ? '…' : '') : ''}</div></div><span class="muted">›</span></button>`).join('') : '<div class="empty">Aquí quedan las consultas, laboratorios y lo que indicó el médico.</div>'}</div>
   <div class="grp"><h3>Tamizajes y cuidados al nacer</h3>${SCREEN.map(i => { const [c, t] = st(i); return `<button class="row" data-a="check" data-v="${i.id}"><div><div class="rt">${esc(i.n)}</div><div class="rd">${esc(i.w)}</div></div><span class="tag ${c}">${esc(t)}</span></button>`; }).join('')}</div>
   <div class="grp"><h3>Consultas de niño sano</h3>${VISITS.map(i => { const [c, t] = st(i); return `<button class="row" data-a="check" data-v="${i.id}"><div><div class="rt">${esc(i.n)}</div><div class="rd">Peso, talla, desarrollo y vacunas</div></div><span class="tag ${c}">${esc(t)}</span></button>`; }).join('')}</div>
@@ -1267,7 +1282,7 @@ function renderVisits() {
 function settingsPlans() {
   const prefs = S.meta.prefs || {}, fp = feedPlan(), fm = Number(prefs.feedMax) || 0, mode = prefs.pumpMode || 'establecer';
   const on = Object.assign({ feed: true, pump: true, sleep: true, supp: true, clinical: true, rutina: true }, prefs.notif || {});
-  const CATS = [['feed', '🍼 Tomas'], ['pump', '🫙 Extracción'], ['sleep', '😴 Ventana de sueño'], ['supp', '💊 Suplementos'], ['clinical', '🚨 Alertas de salud'], ['rutina', '🌙 Rutina de sueño']];
+  const CATS = [['feed', '🍼 Tomas'], ['pump', '🫙 Extracción'], ['sleep', '😴 Ventana de sueño'], ['supp', '💊 Medicinas y citas'], ['clinical', '🚨 Alertas de salud'], ['rutina', '🌙 Rutina de sueño']];
   let avisos;
   if (B.kind !== 'sheets') avisos = `<div class="small muted" style="font-weight:700">Los avisos al teléfono funcionan con la sincronización de Google Sheets (versión de GitHub).</div>`;
   else if (!S.ntfy) avisos = `<div class="small muted" style="font-weight:700">Falta actualizar el código de la hoja (Apps Script) para activar los avisos. ${S.offline ? 'Ahora mismo no hay conexión con la hoja.' : ''}</div>`;
@@ -1313,7 +1328,7 @@ function renderSettings() {
   ${settingsPlans()}
   <div class="card"><h3 style="font-size:16px;margin-bottom:6px">Unidad de biberón y extracción</h3><div class="small muted" style="font-weight:700;margin-bottom:10px">Solo cambia cómo se ve en este teléfono; tu pareja puede usar la otra. 1 oz = 29.6 ml.</div>${unitToggle()}</div>
   <div class="card"><h3 style="font-size:16px;margin-bottom:6px">Perfil del bebé</h3><div class="small muted" style="font-weight:700;margin-bottom:10px">${esc(p.name || 'José Gabriel')} · ${p.birth ? 'nació el ' + fmtD(birthMs()) : 'sin fecha de nacimiento'}${p.ga ? ' · ' + p.ga + ' SDG' : ''}${p.bw ? ' · ' + p.bw + ' kg al nacer' : ''}</div><button class="btn" data-a="profile">Editar perfil</button></div>
-  <div class="card"><h3 style="font-size:16px;margin-bottom:6px">Suplementos diarios</h3><div class="small muted" style="font-weight:700;margin-bottom:10px">Aparecen en Inicio para marcarlos con un toque. La AAP recomienda 400 UI de vitamina D al día a bebés con leche materna; el hierro, solo si lo indica su pediatra.</div><div class="chips">${['Vitamina D', 'Hierro', 'Probiótico', 'Multivitamínico'].map(n => `<button class="chip ${supps.includes(n) ? 'on' : ''}" style="--c:var(--c-med)" data-a="supp-toggle" data-v="${n}">${n}</button>`).join('')}</div></div>
+  ${rxPlan().length ? `<div class="card"><h3 style="font-size:16px;margin-bottom:6px">💊 Medicinas y suplementos</h3><div class="small muted" style="font-weight:700;margin-bottom:10px">Se manejan desde la receta: dosis, hora, hasta cuándo y avisos.</div><button class="btn" data-a="rxmanage">Abrir Salud → Medicinas</button></div>` : `<div class="card"><h3 style="font-size:16px;margin-bottom:6px">Suplementos diarios</h3><div class="small muted" style="font-weight:700;margin-bottom:10px">Aparecen en Inicio para marcarlos con un toque. La AAP recomienda 400 UI de vitamina D al día a bebés con leche materna; el hierro, solo si lo indica su pediatra.</div><div class="chips">${['Vitamina D', 'Hierro', 'Probiótico', 'Multivitamínico'].map(n => `<button class="chip ${supps.includes(n) ? 'on' : ''}" style="--c:var(--c-med)" data-a="supp-toggle" data-v="${n}">${n}</button>`).join('')}</div></div>`}
   <div class="card"><h3 style="font-size:16px;margin-bottom:6px">Respaldo</h3><div class="small muted" style="font-weight:700;margin-bottom:10px">Descarga todo en un archivo .json, o importa un respaldo (se combina con lo que ya existe).</div><div class="btns"><button class="btn" data-a="export">⬇️ Exportar</button><button class="btn" data-a="import">⬆️ Importar</button></div></div>
   <div class="small muted" style="font-weight:700;padding:0 4px">Esta bitácora ayuda a observar patrones; no sustituye la valoración de su pediatra. Referencias: Secretaría de Salud (Cartilla Nacional de Salud y NOM-031-SSA2), OMS (curvas de crecimiento) y AAP (sueño seguro, vitamina D, tiempo boca abajo).</div>`;
 }
@@ -1353,7 +1368,8 @@ const SHEETS = {
     init: () => { const l = lastOf('diaper', e => e.poo); return { kind: null, color: l && !STOOL.find(s => s.id === l.color && s.alert) ? l.color : 'amarillo', texture: (l && l.texture) || 'Pastosa' }; },
     render() {
       const k = F.kind;
-      return head('Pañal', '🧷', 'diaper') + wrapC('diaper', timeRow() + `
+      const cr = rxPlan().filter(x => x.how === 'panal' && rxOn(x));
+      return head('Pañal', '🧷', 'diaper') + wrapC('diaper', timeRow() + (cr.length ? `<div class="small muted" style="font-weight:700;margin-top:-6px">🧴 Recuerda: ${cr.map(x => esc(x.n)).join(', ')}</div>` : '') + `
       <div class="choices">
         <button class="choice" style="--c:var(--c-diaper)" data-a="diaper-pee"><span class="e">💧</span>Pipí<small>Se guarda al tocar</small></button>
         <button class="choice ${k === 'poo' ? 'on' : ''}" style="--c:var(--c-poo)" data-a="set" data-k="kind" data-v="poo"><span class="e">💩</span>Popó</button>
@@ -1362,6 +1378,7 @@ const SHEETS = {
       ${k ? `<div class="field"><div class="flabel">Color</div><div class="swatches">${STOOL.map(s => `<button class="sw ${F.color === s.id ? 'on' : ''}" data-a="set" data-k="color" data-v="${s.id}"><i style="background:${s.hex}"></i>${esc(s.n)}</button>`).join('')}</div></div>
       <div class="field"><div class="flabel">Consistencia</div>${chips('texture', TEXTURE)}</div>
       ${STOOL.find(s => s.id === F.color && s.alert) ? `<div class="alert ${STOOL.find(s => s.id === F.color).alert}"><div class="ai">⚠️</div><div><b>Color para revisar con el pediatra</b><span>${F.color === 'blanco' || F.color === 'palido' ? 'Compáralo con la tarjeta colorimétrica de su cartilla. Las heces pálidas o blancas requieren valoración el mismo día.' : 'Toma una foto del pañal para mostrarla en la consulta.'}</span></div></div>` : ''}
+      ${(F.color === 'negro' || F.color === 'meconio' || F.color === 'verde') && rxPlan().some(x => x.how === 'toma' && rxOn(x) && /hierro|fer/i.test(x.n + ' ' + (x.alias || []).join(' '))) ? `<div class="hint">🩸 Con el hierro (Fer-in-Sol) la popó puede ponerse verde muy oscura o negra y es esperable. Avisa al pediatra si es negra y pegajosa como chapopote, tiene sangre o lo ves decaído.</div>` : ''}
       ${saveBtn('Guardar ' + (k === 'both' ? 'pipí y popó' : 'popó'))}` : ''}`);
     },
     save() { commitOrDup({ type: 'diaper', t: F.t, pee: F.kind === 'both', poo: true, color: F.color, texture: F.texture }); }
@@ -1486,10 +1503,12 @@ const SHEETS = {
     init: (name) => ({ name: null, dose: '' }),
     render() {
       const recent = [...new Set(events().filter(e => e.type === 'med').map(e => e.name))].slice(0, 6);
-      const all = [...new Set([...recent, ...MEDS])];
-      const last = F.name ? lastOf('med', e => norm(e.name) === norm(F.name)) : null;
+      const plan = rxPlan().filter(x => rxOn(x) && x.how !== 'panal').map(x => x.n), rx = F.name ? rxFind(F.name) : null;
+      const all = [...new Set([...plan, ...recent.filter(n => !rxFind(n)), ...(plan.length ? [] : MEDS)])];
+      const last = rx ? rxLast(rx) : F.name ? lastOf('med', e => norm(e.name) === norm(F.name)) : null;
       return head('Medicina o suplemento', '💊', 'med') + wrapC('med', `
       <div class="field"><div class="flabel">¿Qué se le dio?</div><div class="chips">${all.map(n => `<button class="chip ${F.name === n ? 'on' : ''}" data-a="medpick" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div><input id="f-medname" placeholder="Otro (escribe el nombre)" value="${F.name && !all.includes(F.name) ? esc(F.name) : ''}"></div>
+      ${rx && (rx.ind || rx.dose) ? `<div class="hint"><b>Receta:</b> ${esc([rx.dose, rx.ind].filter(Boolean).join(' · '))}</div>` : ''}${rx && rx.warn ? `<div class="hint" style="background:color-mix(in srgb,var(--bad) 12%,var(--surface))">⚠️ ${esc(rx.warn)}</div>` : ''}
       ${last ? `<div class="hint">Última dosis de ${esc(F.name)}: ${fmtT(last.t)} (${agoTxt(last.t)})${last.dose ? ' · ' + esc(last.dose) : ''}${last.by ? ' · ' + esc(last.by) : ''}.</div>` : ''}
       <label class="lbl">Dosis (como la indicó el pediatra)<input id="f-dose" placeholder="Ej. 1 gota, 0.5 ml" value="${esc(F.dose)}"></label>
       ${timeRow()}${saveBtn('Guardar')}`);
@@ -1630,7 +1649,7 @@ const ACT = {
   tstop: () => tummyStop(),
   tcancel: () => { localActive('tummy', null); setActive('tummy', null); toast('Se canceló el tiempo de barriga'); },
   addfood: () => { const v = ($('#f-newfood').value || '').trim(); if (!v) return; const n = v.charAt(0).toUpperCase() + v.slice(1); if (!F.foods.includes(n)) F.foods = [...F.foods, n]; F.newFood = ''; renderSheet(); },
-  medpick: v => { F.name = v; const l = lastOf('med', e => norm(e.name) === norm(v)); F.dose = l && l.dose ? l.dose : (v === 'Vitamina D' ? '400 UI' : ''); renderSheet(); },
+  medpick: v => { F.name = v; const rx = rxFind(v), l = lastOf('med', e => norm(e.name) === norm(v)); F.dose = rx && rx.dose ? rx.dose : l && l.dose ? l.dose : (v === 'Vitamina D' ? '400 UI' : ''); renderSheet(); },
   supp: v => { const ts = parseKey(todayKey()); const g = events().find(e => e.type === 'med' && norm(e.name) === norm(v) && e.t >= ts); if (g) { toast(`${v} ya se dio hoy a las ${fmtT(g.t)}${g.by ? ' (' + g.by + ')' : ''}`, { kind: 'warn' }); return; } const l = lastOf('med', e => norm(e.name) === norm(v)); saveEvent({ type: 'med', t: Date.now(), name: v, dose: l && l.dose ? l.dose : (v === 'Vitamina D' ? '400 UI' : '') }); },
   'supp-toggle': v => { const cur = (S.meta.prefs && S.meta.prefs.supps) || ['Vitamina D']; const next = cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v]; S.meta.prefs = Object.assign({}, S.meta.prefs, { supps: next }); S.rev++; B.patchMeta('prefs', { supps: next }).catch(() => { }); render(); },
   'dup-no': () => { closeSheet(); toast('No se guardó el duplicado'); },
@@ -1711,6 +1730,7 @@ function syncInputs() {
   const d = $('#f-dose'); if (d) F.dose = d.value;
   const L = $('#f-L'); if (L) { F.msideL = Number(L.value); F.msideR = Number($('#f-R').value); }
   const mn = $('#f-medname'); if (mn && mn.value.trim()) F.name = mn.value.trim();
+  const rxn = $('#rx-n'); if (rxn) { F.n = rxn.value; F.dose = $('#rx-d').value; F.ind = $('#rx-ind').value; const at = $('#rx-at'); if (at) F.at = at.value; const ud = $('#rx-until'); if (ud) F.untilDate = ud.value; }
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) { if (e.target === bd) closeSheet(); return; }
@@ -2023,6 +2043,162 @@ document.addEventListener('change', e => {
   S.meta.prefs = deepMerge(clone(S.meta.prefs || {}), { hitos: { [id]: v } }); S.rev++;
   B.patchMeta('prefs', { hitos: { [id]: v } }).catch(() => { });
   if (v) toast('🌱 ¡Logro guardado!'); render();
+});
+
+/* ============ v2: plan de medicinas (receta) y próximas citas ============ */
+const RX_HOW = { hora: ['⏰', 'Todos los días a una hora'], toma: ['🍼', '30 min antes de una toma'], panal: ['🧷', 'En cada cambio de pañal'], prn: ['🆘', 'Solo si hace falta'] };
+// Receta de la consulta de 1 mes (16 dic 2026). Se carga una sola vez; luego se edita en Salud → Medicinas.
+const RX_SEED = {
+  m_carnotvit: { o: 1, n: 'Carnotvit D', dose: '1 gota', how: 'hora', at: '20:00', re: 90, until: '2027-11-14', alias: ['Vitamina D'], ind: 'Vitamina D, una vez al día. Va junto con BioGaia en la toma de la noche.' },
+  m_biogaia: { o: 2, n: 'BioGaia', dose: '5 gotas', how: 'hora', at: '20:00', re: 90, frasco: true, alias: ['Probiótico'], ind: 'Probiótico, una vez al día hasta terminar el frasco.' },
+  m_ferinsol: { o: 3, n: 'Fer-in-Sol', dose: '0.5 ml', how: 'toma', until: '2027-11-14', alias: ['Hierro'], ind: 'Hierro, una vez al día, 30 min antes de una toma: con el estómago vacío se absorbe mejor.', warn: 'Puede poner la popó verde muy oscura o negra: es esperable. Si es negra y pegajosa como chapopote, o con sangre, avisa al pediatra.' },
+  m_nutratopic: { o: 4, n: 'Nutratopic crema', dose: 'Cara y cuerpo', how: 'hora', at: '18:00', re: 150, ind: 'Diario, después del baño (entre 6 y 8 pm).' },
+  m_cicalfate: { o: 5, n: 'Cicalfate crema', dose: 'Capa delgada', how: 'panal', ind: 'En la zona del pañal, para prevenir rozaduras.' },
+  m_espaven: { o: 6, n: 'Espaven pediátrico', dose: '6 gotas', how: 'prn', ind: 'En caso de cólicos.' },
+  m_tempra: { o: 7, n: 'Tempra solución 100 mg/ml', dose: '8 gotas', how: 'prn', alias: ['Paracetamol', 'Tempra'], ind: 'Solo con temperatura de 38 °C o más.', warn: 'Es menor de 3 meses: con 38 °C o más llama al pediatra o acude a urgencias aunque le des Tempra.' },
+  m_sterimar: { o: 8, n: 'Sterimar spray infantil', dose: 'Aseo nasal', how: 'prn', ind: 'Si hay congestión o escurrimiento nasal.' },
+};
+const CITAS_SEED = {
+  c_tvis: { date: '2026-12-18', title: 'Tamiz visual', who: 'Dr. Manuel Truji…', check: 'toft', note: 'Indicado en la consulta de 1 mes, al cumplir 4 semanas.' },
+  c_tcad: { date: '2026-12-26', approx: true, title: 'Tamiz de cadera', who: 'Dr. Luis Lunare…', check: 'tcad', note: 'A finales de la semana del 21 dic (6 semanas). Confirma el día.' },
+  c_estim: { date: '', title: 'Estimulación temprana', who: 'Kibera neurofisioterapia', note: 'Indicada en la consulta de 1 mes. Agenda la primera sesión.' },
+  c_2m: { date: '2027-01-14', approx: true, title: 'Consulta de 2 meses', who: 'Dra. Amelie Fohrer', check: 'v2', note: 'Al cumplir 2 meses. Confirma día y hora.' },
+};
+const RX = { init: false };
+function rxSeed() {
+  if (RX.init || !S.metaLoaded || (S.meta.prefs || {}).rxSeed) return; RX.init = true;
+  const p = { rxSeed: '2026-12-16' }; if (!(S.meta.prefs || {}).meds) p.meds = Object.fromEntries(Object.entries(RX_SEED).map(([k, v]) => [k, Object.assign({ start: '2026-12-16' }, v)]));
+  S.meta.prefs = deepMerge(clone(S.meta.prefs || {}), p); B.patchMeta('prefs', p).catch(() => { });
+  if (!(S.meta.health || {}).citas) { S.meta.health = deepMerge(clone(S.meta.health || {}), { citas: CITAS_SEED }); B.patchMeta('health', { citas: CITAS_SEED }).catch(() => { }); }
+  S.rev++;
+}
+function rxPlan() { const m = (S.meta.prefs || {}).meds || {}; return Object.keys(m).filter(k => m[k] && m[k].n).map(k => Object.assign({ id: k }, m[k])).sort((a, b) => (a.o || 99) - (b.o || 99) || a.n.localeCompare(b.n)); }
+function rxOn(x, key = todayKey()) { return !x.off && (!x.start || x.start <= key) && (!x.until || x.until >= key); }
+const rxDaily = x => x.how === 'hora' || x.how === 'toma';
+function rxNames(x) { return [x.n, ...(x.alias || [])].map(norm); }
+function rxGiven(x, key = todayKey()) { const a = parseKey(key), b = a + DAY, ns = rxNames(x); return events().find(e => e.type === 'med' && e.t >= a && e.t < b && ns.includes(norm(e.name))); }
+function rxLast(x) { const ns = rxNames(x); return lastOf('med', e => ns.includes(norm(e.name))); }
+function rxFind(name) { const n = norm(name || ''); return rxPlan().find(x => rxNames(x).includes(n)); }
+function rxAt(hhmm, key = todayKey()) { const [h, m] = String(hhmm || '0:0').split(':').map(Number), d = new Date(parseKey(key)); d.setHours(h, m || 0, 0, 0); return d.getTime(); }
+// Hierro: la hora sugerida es 30 min antes de la siguiente toma calculada
+function rxToma() {
+  const nf = nextFeed(), now = Date.now(); if (!nf || !nf.due) return { short: 'antes de comer', txt: 'Dalo 30 min antes de su próxima toma.' };
+  if (nf.due - now >= 15 * MIN) { const at = nf.due - 30 * MIN; return at <= now ? { short: 'ahora', txt: 'Dalo ahora: su toma es en ' + Math.round((nf.due - now) / MIN) + ' min (' + fmtT(nf.due) + ').' } : { short: '~' + fmtT(at), txt: 'Dalo a las ' + fmtT(at) + ', 30 min antes de su toma de las ' + fmtT(nf.due) + '.' }; }
+  const at = nf.due + (nf.lim || 180) * MIN - 30 * MIN; return { short: '~' + fmtT(at), txt: 'Su toma ya está cerca: mejor después de ella, a las ' + fmtT(at) + ' (30 min antes de la siguiente).' };
+}
+function rxSchedTxt(x) {
+  if (x.how === 'hora') return 'Diario a las ' + (x.at || '—') + (x.re ? ' · 2.º aviso a las ' + fmtT(rxAt(x.at) + x.re * MIN) : '');
+  if (x.how === 'toma') return 'Diario, 30 min antes de una toma';
+  return RX_HOW[x.how] ? RX_HOW[x.how][1] : '';
+}
+function rxUntilTxt(x) { if (x.off) return 'Terminado el ' + fmtDs(parseKey(x.off)); if (x.frasco) return 'Hasta terminar el frasco'; if (x.until) return 'Hasta el ' + fmtD(parseKey(x.until)); return 'Sin fecha de término'; }
+/* --- citas --- */
+function citasList() { const c = (S.meta.health || {}).citas || {}; return Object.keys(c).filter(k => c[k] && c[k].title).map(k => Object.assign({ id: k }, c[k])); }
+function citaWhen(c) {
+  if (!c.date) return ['next', 'Por agendar'];
+  const d = Math.round((parseKey(c.date) - parseKey(todayKey())) / DAY);
+  if (d < 0) return ['late', '¿Ya fue?']; const t = d === 0 ? 'Hoy' : d === 1 ? 'Mañana' : 'En ' + d + ' días';
+  return [d <= 1 ? 'due' : 'next', t];
+}
+function citasPend() { return citasList().filter(c => !c.done).sort((a, b) => (a.date ? parseKey(a.date) : 9e15) - (b.date ? parseKey(b.date) : 9e15)); }
+function citaRow(c) { const [cls, t] = citaWhen(c); return `<button class="row" data-a="cita-edit" data-v="${esc(c.id)}"><div><div class="rt">${esc(c.title)}${c.who ? ' <span class="muted small">· ' + esc(c.who) + '</span>' : ''}</div><div class="rd">${c.date ? fmtD(parseKey(c.date)) + (c.time ? ' · ' + esc(c.time) : '') + (c.approx ? ' (por confirmar)' : '') : 'Sin fecha'}${c.note ? ' · ' + esc(c.note) : ''}</div></div><span class="tag ${cls}">${esc(t)}</span></button>`; }
+/* --- tarjeta de Inicio --- */
+function rxCard() {
+  const plan = rxPlan().filter(x => rxOn(x)); const soon = citasPend().filter(c => c.date && parseKey(c.date) - parseKey(todayKey()) <= DAY && parseKey(c.date) >= parseKey(todayKey()));
+  if (!plan.length && !soon.length) return null;
+  const sch = plan.filter(rxDaily).sort((a, b) => (a.how === 'toma' ? 0 : 1) - (b.how === 'toma' ? 0 : 1) || (a.at || '').localeCompare(b.at || '') || (a.o || 99) - (b.o || 99));
+  const prn = plan.filter(x => x.how === 'prn'), pan = plan.filter(x => x.how === 'panal');
+  const done = sch.filter(x => rxGiven(x)).length, iron = sch.find(x => x.how === 'toma' && !rxGiven(x)), tm = iron ? rxToma() : null;
+  const chip = x => { const g = rxGiven(x); return `<button class="supp ${g ? 'done' : ''}" data-a="rxgive" data-v="${esc(x.id)}">${g ? '✅' : '◻️'} ${esc(x.n)} <span class="muted" style="font-weight:700">${g ? fmtT(g.t) : x.how === 'toma' ? tm.short : esc(x.at || '')}</span></button>`; };
+  return `<div class="card rxcard">
+    ${soon.map(c => `<button class="rxcita" data-a="cita-edit" data-v="${esc(c.id)}">📅 <b>${citaWhen(c)[1]}: ${esc(c.title)}</b>${c.approx ? ' (por confirmar)' : ''}${c.time ? ' · ' + esc(c.time) : ''}${c.who ? ' · ' + esc(c.who) : ''}</button>`).join('')}
+    ${sch.length ? `<div class="rxh"><h3>💊 Medicinas de hoy</h3><span class="small muted" style="font-weight:800">${done} de ${sch.length}</span></div>
+    <div class="supps">${sch.map(chip).join('')}</div>
+    ${iron ? `<div class="small" style="font-weight:700">🩸 <b>${esc(iron.n)}:</b> ${esc(tm.txt)}</div>` : ''}` : ''}
+    ${pan.length ? `<div class="small muted" style="font-weight:700">🧴 ${pan.map(x => esc(x.n)).join(', ')}: en cada cambio de pañal.</div>` : ''}
+    ${prn.length ? `<div class="supps"><span class="small muted" style="font-weight:800">Si hace falta:</span>${prn.map(x => `<button class="supp prn" data-a="rxprn" data-v="${esc(x.id)}">${esc(x.n.replace(/ (solución|spray|pediátrico).*$/i, ''))}</button>`).join('')}</div>` : ''}
+    <button class="link" style="align-self:flex-start" data-a="rxmanage">Receta y agregar medicamentos →</button>
+  </div>`;
+}
+/* --- pestaña Salud → Medicinas --- */
+function renderMeds() {
+  const all = rxPlan(), on = all.filter(x => rxOn(x)), off = all.filter(x => !rxOn(x));
+  const dots = x => { const ks = []; for (let i = 6; i >= 0; i--) { const k = keyOf(parseKey(todayKey()) - i * DAY + 12 * 3600000); if (!x.start || x.start <= k) ks.push(k); } if (!ks.length) return ''; const n = ks.filter(k => rxGiven(x, k)).length; return `<div class="rxdots" aria-label="${n} de ${ks.length} días">${ks.map(k => `<i class="${rxGiven(x, k) ? 'y' : k === todayKey() ? 't' : 'n'}" title="${fmtDs(parseKey(k))}"></i>`).join('')}<span>${n} de ${ks.length} días</span></div>`; };
+  const row = x => { const g = rxDaily(x) && rxOn(x) ? rxGiven(x) : null, l = !rxDaily(x) && x.how !== 'panal' ? rxLast(x) : null;
+    const tag = !rxOn(x) ? ['next', x.off ? 'Terminado' : 'Programado'] : rxDaily(x) ? (g ? ['ok', 'Hoy ' + fmtT(g.t)] : ['due', 'Pendiente']) : l ? ['next', 'Última: ' + fmtDs(l.t)] : ['next', x.how === 'panal' ? 'Cada pañal' : 'Sin usar'];
+    return `<button class="row" data-a="rx-edit" data-v="${esc(x.id)}"><div><div class="rt">${esc(x.n)}${x.dose ? ' <span class="muted small">· ' + esc(x.dose) + '</span>' : ''}</div><div class="rd">${esc(rxSchedTxt(x))} · ${esc(rxUntilTxt(x))}</div>${x.ind ? `<div class="rd">${esc(x.ind)}</div>` : ''}${rxDaily(x) && rxOn(x) ? dots(x) : ''}</div><span class="tag ${tag[0]}">${esc(tag[1])}</span></button>`; };
+  const grp = (t, L) => L.length ? `<div class="grp"><h3>${t}</h3>${L.map(row).join('')}</div>` : '';
+  return `<button class="btn pri" data-a="rx-add">＋ Agregar medicamento</button>
+  ${all.length ? '' : '<div class="empty">Agrega lo que le recete el pediatra: dosis, a qué hora y hasta cuándo. La app avisa a los dos teléfonos y lo muestra en Inicio para marcarlo con un toque.</div>'}
+  ${grp('⏰ Todos los días', on.filter(rxDaily))}${grp('🧷 En cada cambio de pañal', on.filter(x => x.how === 'panal'))}${grp('🆘 Solo si hace falta', on.filter(x => x.how === 'prn'))}${grp('Terminados o por empezar', off)}
+  <div class="card small muted" style="font-weight:700">Los avisos llegan a los dos teléfonos (categoría 💊 Medicinas y citas en Ajustes → Avisos): a la hora indicada y un segundo aviso si aún no se marca. Los de «antes de una toma» avisan unos 30 min antes de la toma calculada, de 7:00 a 21:00, solo si ese día no se ha dado. Sigue siempre la dosis de la receta; ante cualquier duda, pregunta a su pediatra.</div>`;
+}
+/* --- hojas: medicamento del plan y cita --- */
+Object.assign(SHEETS, {
+  rx: {
+    init: () => ({ how: 'hora', at: '09:00', um: 'none', untilDate: '', n: '', dose: '', ind: '' }),
+    render() {
+      const r = F.id ? ((S.meta.prefs || {}).meds || {})[F.id] || {} : {}; const b = birthMs(), y1 = b ? keyOf(addMonths(b, 12)) : '';
+      return head(F.id ? 'Editar medicamento' : 'Nuevo medicamento', '💊', 'med') + wrapC('med', `
+      <label class="lbl">Nombre<input id="rx-n" value="${esc(F.n)}" placeholder="Ej. Fer-in-Sol"></label>
+      <label class="lbl">Dosis (como dice la receta)<input id="rx-d" value="${esc(F.dose)}" placeholder="Ej. 0.5 ml, 5 gotas"></label>
+      <div class="field"><div class="flabel">¿Cuándo se da?</div>${chips('how', Object.keys(RX_HOW).map(k => [k, RX_HOW[k][0] + ' ' + RX_HOW[k][1]]))}</div>
+      ${F.how === 'hora' ? `<label class="lbl">Hora<input type="time" id="rx-at" value="${esc(F.at || '09:00')}"></label><div class="small muted" style="font-weight:700;margin-top:-6px">Si no se marca, llega un segundo aviso ${F.re ? Math.round(F.re / 60 * 10) / 10 + ' h' : '1 ½ h'} después.</div>` : ''}
+      ${F.how === 'toma' ? '<div class="hint">Avisa unos 30 min antes de su siguiente toma calculada (7:00–21:00), solo si ese día no se ha dado.</div>' : ''}
+      <div class="field"><div class="flabel">¿Hasta cuándo?</div>${chips('um', [['none', 'Sin fecha'], ['y1', 'Hasta cumplir 1 año'], ['date', 'Hasta una fecha'], ['frasco', 'Hasta terminar el frasco']])}${F.um === 'date' ? `<input type="date" id="rx-until" style="margin-top:8px" value="${esc(F.untilDate || todayKey())}">` : ''}${F.um === 'y1' && y1 ? `<div class="small muted" style="font-weight:700;margin-top:6px">Hasta el ${fmtD(parseKey(y1))}</div>` : ''}</div>
+      <label class="lbl">Indicación o nota (opcional)<input id="rx-ind" value="${esc(F.ind)}" placeholder="Ej. en caso de cólicos, después del baño"></label>
+      ${F.id ? `<div class="btns">${r.off ? '<button class="btn" data-a="rx-off" data-v="0">↩️ Reactivar</button>' : `<button class="btn" data-a="rx-off" data-v="1">⏹ ${r.frasco ? 'Se terminó el frasco' : 'Terminar tratamiento'}</button>`}<button class="btn danger ${F.arm ? 'arm' : ''}" data-a="rx-del">${F.arm ? 'Toca otra vez para eliminar' : '🗑 Eliminar'}</button></div>` : ''}
+      ${saveBtn('Guardar', 'rx-save')}`);
+    }
+  },
+  cita: {
+    render() {
+      const c = F.id ? ((S.meta.health || {}).citas || {})[F.id] || {} : {};
+      return head(F.id ? 'Cita' : 'Agendar cita', '📅', 'vax') + wrapC('vax', `
+      <label class="lbl">¿Qué es?<input id="ct-title" value="${esc(c.title || '')}" placeholder="Ej. Tamiz de cadera"></label>
+      <label class="lbl">Con quién / dónde<input id="ct-who" value="${esc(c.who || '')}" placeholder="Ej. Dr. … , consultorio"></label>
+      <div class="grid2"><label class="lbl">Fecha<input type="date" id="ct-date" value="${esc(c.date || '')}"></label><label class="lbl">Hora<input type="time" id="ct-time" value="${esc(c.time || '')}"></label></div>
+      <label class="chk"><input type="checkbox" id="ct-approx"${c.approx ? ' checked' : ''}> Fecha por confirmar</label>
+      <label class="lbl">Notas<textarea id="ct-note" placeholder="Qué llevar, indicaciones…">${esc(c.note || '')}</textarea></label>
+      <div class="small muted" style="font-weight:700">Aviso la noche anterior (19:00) y el mismo día a las 8:00.</div>
+      ${F.id ? `<div class="btns"><button class="btn" data-a="cita-done">✅ Ya se hizo</button><button class="btn danger ${F.arm ? 'arm' : ''}" data-a="cita-del">${F.arm ? 'Toca otra vez para eliminar' : '🗑 Eliminar'}</button></div>` : ''}
+      ${saveBtn('Guardar', 'cita-save')}`);
+    }
+  }
+});
+function rxPatch(id, rec) { S.meta.prefs = deepMerge(clone(S.meta.prefs || {}), { meds: { [id]: rec } }); S.rev++; B.patchMeta('prefs', { meds: { [id]: rec } }).catch(() => { }); }
+function citaPatch(id, rec) { S.meta.health = deepMerge(clone(S.meta.health || {}), { citas: { [id]: rec } }); S.rev++; B.patchMeta('health', { citas: { [id]: rec } }).catch(() => { }); }
+Object.assign(ACT, {
+  rxgive: v => { const x = rxPlan().find(y => y.id === v); if (!x) return; const g = rxGiven(x); if (g) { toast(`${x.n} ya se dio hoy a las ${fmtT(g.t)}${g.by ? ' (' + g.by + ')' : ''}`, { kind: 'warn' }); return; } saveEvent({ type: 'med', t: Date.now(), name: x.n, dose: x.dose || '' }); },
+  rxprn: v => { const x = rxPlan().find(y => y.id === v); if (x) openSheet('med', { name: x.n, dose: x.dose || '' }); },
+  rxmanage: () => { S.saludTab = 'medicinas'; LS.set('bb_saludtab', 'medicinas'); location.hash = 'salud'; },
+  'rx-add': () => openSheet('rx'),
+  'rx-edit': v => { const r = ((S.meta.prefs || {}).meds || {})[v]; if (!r) return; const b = birthMs(), y1 = b ? keyOf(addMonths(b, 12)) : '';
+    openSheet('rx', { id: v, n: r.n || '', dose: r.dose || '', how: r.how || 'hora', at: r.at || '09:00', re: r.re, ind: r.ind || '', um: r.frasco ? 'frasco' : !r.until ? 'none' : r.until === y1 ? 'y1' : 'date', untilDate: r.until || '' }); },
+  'rx-save': () => {
+    const n = F.n.trim(); if (!n) { toast('Escribe el nombre del medicamento', { kind: 'warn' }); return; }
+    if (F.how === 'hora' && !F.at) { toast('Indica la hora', { kind: 'warn' }); return; }
+    const b = birthMs(), id = F.id || 'm_' + rid(), old = ((S.meta.prefs || {}).meds || {})[id] || {};
+    const until = F.um === 'y1' && b ? keyOf(addMonths(b, 12)) : F.um === 'date' ? (F.untilDate || null) : null;
+    const rec = { n, dose: F.dose.trim(), how: F.how, at: F.how === 'hora' ? F.at : null, re: F.how === 'hora' ? (F.re || 90) : null, until, frasco: F.um === 'frasco' || null, ind: F.ind.trim(), start: old.start || todayKey(), o: old.o || (rxPlan().reduce((m, x) => Math.max(m, x.o || 0), 0) + 1), by: S.me || '' };
+    rxPatch(id, rec); closeSheet(); render(); toast('💊 ' + n + ' guardado');
+  },
+  'rx-off': v => { const id = F.id; rxPatch(id, { off: v === '1' ? todayKey() : null }); closeSheet(); render(); toast(v === '1' ? 'Tratamiento terminado: ya no habrá avisos' : 'Reactivado'); },
+  'rx-del': () => { if (!F.arm) { F.arm = true; renderSheet(); return; } rxPatch(F.id, null); closeSheet(); render(); },
+  'cita-add': () => openSheet('cita'),
+  'cita-edit': v => openSheet('cita', { id: v }),
+  'cita-save': () => {
+    const title = $('#ct-title').value.trim(); if (!title) { toast('Escribe qué es la cita', { kind: 'warn' }); return; }
+    const id = F.id || 'c_' + rid(), old = ((S.meta.health || {}).citas || {})[id] || {};
+    citaPatch(id, { title, who: $('#ct-who').value.trim(), date: $('#ct-date').value || '', time: $('#ct-time').value || '', approx: $('#ct-approx').checked || null, note: $('#ct-note').value.trim(), check: old.check || null, by: S.me || '' });
+    closeSheet(); render(); toast('📅 Cita guardada');
+  },
+  'cita-done': () => {
+    const id = F.id, c = ((S.meta.health || {}).citas || {})[id] || {}, dd = $('#ct-date').value, d = dd && dd <= todayKey() ? dd : todayKey(); citaPatch(id, { done: d });
+    if (c.check) { const rec = { date: d, note: [c.who, $('#ct-note').value.trim()].filter(Boolean).join(' · '), by: S.me || '' }; S.meta.health = deepMerge(clone(S.meta.health || {}), { checks: { [c.check]: rec } }); B.patchMeta('health', { checks: { [c.check]: rec } }).catch(() => { }); }
+    closeSheet(); render(); toast('✅ ' + (c.title || 'Cita') + ' hecha');
+  },
+  'cita-del': () => { if (!F.arm) { F.arm = true; renderSheet(); return; } citaPatch(F.id, null); closeSheet(); render(); },
 });
 
 /* ============ checklist diario de sueño (se reinicia cada día, compartido) ============ */
