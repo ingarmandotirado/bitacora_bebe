@@ -392,6 +392,13 @@ label.chk input{width:22px;height:22px;accent-color:var(--accent)}
 /* v2.1: modo noche cálido y tenue, tarjeta «Ahora», registro rápido y resumen semanal */
 html:root.night{--bg:#0c0604;--surface:#170d08;--surface2:#24140c;--fg:#ffd2bd;--muted:#c08a72;--line:#3a2216;--accent:#ff8a5c;--ok:#6fbf83;--warn:#e8a13a;--bad:#ff6a55;--c-breast:#ff7f63;--c-bottle:#e39a45;--c-diaper:#d8b448;--c-poo:#ad7b55;--c-sleep:#a08ae6;--c-bath:#5b9bcc;--c-pump:#d9739c;--c-med:#a283d6;--c-sym:#d98a45;--c-note:#a08a80;--c-night:#6a52b8;--c-nap:#7fb6d9;color-scheme:dark}
 html.night .dayonly{display:none!important}
+.cl{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:var(--r);background:var(--surface);border:1.5px solid var(--line)}
+.cl .ch{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;color:var(--muted)}
+.cl .cav{width:28px;height:28px;border-radius:50%;background:#c96442;color:#fff;display:grid;place-items:center;font-size:15px;flex:none}
+.cl p{margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap}
+.cl .cq{font-size:13px;color:var(--muted);font-weight:700}
+.cl .cb{display:flex;gap:8px;flex-wrap:wrap}
+.cl .cb button{min-height:44px;padding:9px 12px;border-radius:12px;font-weight:800;font-size:14px;background:var(--surface2);color:var(--fg)}
 .now{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:var(--r);background:color-mix(in srgb,var(--c) 13%,var(--surface));border:2px solid color-mix(in srgb,var(--c) 50%,transparent)}
 .now .ni{font-size:28px;line-height:1;flex:none}
 .now .nt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
@@ -602,7 +609,7 @@ function ageTxt() {
 function dol() { const d = ageDays(); return d == null ? null : d + 1; } // día de vida
 function wakeWindow() { // minutos [min, max]
   const m = ageMonths(); if (m == null) return null;
-  if (m < 1) return [35, 60]; if (m < 3) return [60, 90]; if (m < 5) return [75, 120]; if (m < 7) return [120, 180];
+  if (m < 1) return [30, 60]; if (m < 3) return [60, 90]; if (m < 5) return [75, 120]; if (m < 7) return [120, 180];
   if (m < 10) return [150, 210]; if (m < 13) return [180, 240]; if (m < 19) return [240, 360]; return [300, 360];
 }
 function sleepRec() { const m = ageMonths(); if (m == null) return null; if (m < 4) return [14, 17]; if (m < 12) return [12, 16]; if (m < 24) return [11, 14]; return [10, 13]; }
@@ -782,7 +789,8 @@ const B = {
     this.busy = true; this.again = false;
     const ops = this.outbox.slice(0, 150);
     try {
-      const res = await this.call(ops.length ? { op: 'push', ops, since: this.ver } : { op: 'pull', since: this.ver });
+      const deep = !ops.length && Date.now() - (this.lastDeep || 0) > 4 * MIN; if (deep) this.lastDeep = Date.now(); // la nota de Claude se escribe directo en la hoja
+      const res = await this.call(ops.length ? { op: 'push', ops, since: this.ver } : { op: 'pull', since: deep ? Math.max(0, this.ver - 1) : this.ver });
       if (!res || !res.ok) throw new Error((res && res.error) || 'respuesta');
       if (ops.length) { this.outbox.splice(0, ops.length); LS.set('bb_outbox', this.outbox); }
       this.applyPull(res); S.offline = false; S.lastSync = Date.now(); S.metaLoaded = true;
@@ -1139,6 +1147,7 @@ function renderHome() {
   ${S.mode === 'cloud' && S.localPending ? `<div class="alert info"><div class="ai">📲</div><div><b>${S.localPending === 1 ? 'Hay 1 registro guardado' : 'Hay ' + S.localPending + ' registros guardados'} solo en este teléfono</b><span>Súbelos para que tu pareja también los vea.</span><div class="btns" style="margin-top:8px"><button class="btn pri" data-a="local-upload">Subir a la bitácora compartida</button><button class="btn" data-a="local-dismiss">Ignorar</button></div></div></div>` : ''}
   ${alertsHtml()}
   ${momentCard()}
+  ${claudeCard()}
   ${nightQuick()}
   ${timerCards()}
   ${dialHtml()}
@@ -1303,7 +1312,12 @@ function settingsPlans() {
     <div class="small muted" style="font-weight:700;margin-top:4px">Si ntfy falla, el aviso llega por correo a estas direcciones (sepáralas con coma). Si lo dejas vacío, se envía al correo dueño de la hoja.</div>
     <div style="display:flex;gap:8px;margin-top:8px"><input id="ntfy-emails" type="email" multiple autocapitalize="off" value="${esc(((S.meta.prefs || {}).emails || []).join(', '))}" placeholder="mama@gmail.com, papa@gmail.com"><button class="btn" style="width:auto" data-a="ntfy-emails">Guardar</button></div>
     <div class="small muted" style="font-weight:700;margin-top:8px">Los avisos no incluyen el nombre del bebé. El canal es privado mientras solo ustedes lo conozcan.</div>`;
-  return `<div class="card"><h3 style="font-size:16px;margin-bottom:6px">Plan de tomas</h3>
+  const nud = Number(prefs.ssNudge) || 0, wwz = wakeWindow(), ssz = sweetSpot(), fcz = feedForecast();
+  return `<div class="card"><h3 style="font-size:16px;margin-bottom:6px">Siesta ideal y toma probable</h3>
+    <div class="small" style="font-weight:700">${ssz ? (ssz.own ? 'Aguanta unos <b>' + Math.round(ssz.ownMin) + ' min</b> despierto antes de una buena siesta.' : 'Por ahora se calcula con su edad.') : 'La siesta ideal aparece cuando despierta de un sueño registrado.'}${fcz ? ' ' + (fcz.night ? 'De noche' : 'De día') + ' suele pedir cada <b>' + durTxt(fcz.med) + '</b>.' : ''}</div>
+    <div class="small muted" style="font-weight:700;margin:4px 0 10px">Funciona como SweetSpot de Huckleberry: parte de la ventana de su edad${wwz ? ' (' + wwz[0] + '–' + wwz[1] + ' min)' : ''} y la afina con sus siestas de 45 min o más de los últimos 6 días, con más peso a lo reciente; después de una siesta corta adelanta la siguiente. La toma probable usa sus intervalos de los últimos 4 días (sin los huecos de más de 5 h) y nunca pasa del máximo del plan. Si la siesta ideal siempre llega antes o después de que se duerma, ajústenla:</div>
+    <div class="chips">${[[-15, '15 min antes'], [0, 'Sin ajuste'], [15, '15 min después']].map(([v, l]) => `<button class="chip ${nud === v ? 'on' : ''}" data-a="ssnudge" data-v="${v}">${l}</button>`).join('')}</div></div>
+  <div class="card"><h3 style="font-size:16px;margin-bottom:6px">Plan de tomas</h3>
     <div class="small" style="font-weight:700">Máximo entre tomas ahora: <b>${durTxt(fp.day)}</b> de día${fp.night !== fp.day ? ' · ' + (fp.night ? durTxt(fp.night) : 'libre demanda') + ' de noche' : ''}.</div>
     <div class="small muted" style="font-weight:700;margin:4px 0 10px">${esc(fp.why)}</div>
     <div class="chips">${[[0, 'Automático'], [150, '2 h 30'], [180, '3 h'], [210, '3 h 30'], [240, '4 h']].map(([v, l]) => `<button class="chip ${fm === v ? 'on' : ''}" data-a="feedmax" data-v="${v}">${l}</button>`).join('')}</div></div>
@@ -1545,6 +1559,16 @@ const SHEETS = {
       ${saveBtn('Guardar cambios', 'edit-save')}`);
     }
   },
+  claude: {
+    render() {
+      const c = S.meta.claude || {}, qs = S.meta.preguntas || {}, ans = c.answers || {}, notes = (c.notes || []).slice(-3).reverse();
+      const ids = Object.keys(qs).filter(k => qs[k]).sort((a, b) => (qs[a].at || 0) - (qs[b].at || 0)).slice(-8);
+      return head('Preguntarle a Claude', '✳️', 'note') + `<div class="hint">Reviso la bitácora a las 6:30, 9:30, 12:30, 15:30, 18:30 y 21:30 y respondo aquí mismo. Para algo urgente (fiebre, le cuesta respirar, está muy decaído) llamen al pediatra o vayan a urgencias, sin esperar mi respuesta.</div>
+      ${ids.map(k => `<div class="hint"><b>${esc(qs[k].by || 'Ustedes')}:</b> ${esc(qs[k].q)}<br>${ans[k] ? '<b>Claude:</b> ' + esc(ans[k].text) : '<span class="muted">⏳ Pendiente: respondo en la siguiente revisión</span>'}</div>`).join('')}
+      <label class="lbl">Tu pregunta<textarea id="f-q" maxlength="600" placeholder="Ej. ¿Es normal que duerma tanto de día?"></textarea></label>${saveBtn('Enviar pregunta', 'claude-ask')}
+      ${notes.length ? `<div class="flabel">Notas anteriores</div>${notes.map(x => `<div class="hint"><b>${esc(fmtDs(x.at))} ${fmtT(x.at)}:</b> ${esc(x.text)}</div>`).join('')}` : ''}`;
+    }
+  },
   who: { render() { return head('¿Quién eres?', '👤', 'note') + `<div class="choices"><button class="choice" style="--c:var(--c-breast)" data-a="setme" data-v="Mamá"><span class="e">👩</span>Mamá</button><button class="choice" style="--c:var(--c-tummy)" data-a="setme" data-v="Papá"><span class="e">👨</span>Papá</button></div><label class="lbl">Otro cuidador (abuela, niñera…)<input id="f-who" placeholder="Nombre" value="${S.me && !['Mamá', 'Papá'].includes(S.me) ? esc(S.me) : ''}"></label>${saveBtn('Usar este nombre', 'setme-custom')}`; } },
   profile: {
     render() {
@@ -1718,6 +1742,13 @@ const ACT = {
     catch (e) { toast('Sin conexión con la hoja.', { kind: 'bad' }); }
   },
   'ntfy-emails': () => { const list = ($('#ntfy-emails').value || '').split(/[,;\s]+/).map(x => x.trim()).filter(x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)); S.meta.prefs = Object.assign({}, S.meta.prefs, { emails: list }); S.rev++; B.patchMeta('prefs', { emails: list }).catch(() => { }); render(); toast(list.length ? 'Correos de respaldo guardados' : 'Sin correos: se usará el del dueño de la hoja'); },
+  'claude-ask': () => {
+    const q = ($('#f-q').value || '').trim(); if (!q) { toast('Escribe tu pregunta', { kind: 'warn' }); return; }
+    const id = 'q' + rid(), rec = { q: q.slice(0, 600), by: S.me || '', at: Date.now() };
+    S.meta.preguntas = Object.assign({}, S.meta.preguntas, { [id]: rec }); S.rev++;
+    B.patchMeta('preguntas', { [id]: rec }).catch(() => { }); closeSheet(); render(); toast('Pregunta enviada. Te respondo en la siguiente revisión.');
+  },
+  ssnudge: v => { const n = Number(v) || 0; S.meta.prefs = Object.assign({}, S.meta.prefs, { ssNudge: n }); S.rev++; B.patchMeta('prefs', { ssNudge: n }).catch(() => { }); render(); toast(n ? 'Siesta ideal ' + Math.abs(n) + ' min ' + (n > 0 ? 'más tarde' : 'más temprano') : 'Siesta ideal sin ajuste'); },
   'ntfy-copy': () => copyText(S.ntfy || '', 'Canal copiado. Pégalo en ntfy.'),
   'ntfy-test': async () => { toast('Enviando aviso de prueba…'); try { const r = await B.call({ op: 'test' }); toast(r && r.sent ? 'Aviso enviado. Revisa ntfy en tu teléfono.' : r && r.mail ? 'ntfy no aceptó el aviso' + (r.code ? ' (' + r.code + ')' : '') + ', pero se envió por correo. Conecta tu cuenta de ntfy para recibirlo en la app.' : r && r.code === 429 ? 'ntfy rechazó el aviso por límite de mensajes (429). Avísale a Claude.' : 'La hoja no pudo enviar el aviso' + (r && (r.code || r.detail) ? ' (' + (r.code || '') + ' ' + String(r.detail || '').slice(0, 120) + ')' : '') + '. Avísale a Claude con una captura.', { kind: r && r.sent ? '' : 'bad', ms: 12000 }); } catch (e) { toast('Sin conexión con la hoja.', { kind: 'bad' }); } },
   'local-dismiss': () => { LS.set('bb_uploaded', true); S.localPending = 0; render(); },
@@ -2295,10 +2326,11 @@ function dialHtml() {
   const nf = a.breast ? null : nextFeed(now);
   let k, big, sub;
   if (st.k === 'sleep') { k = 'Dormido'; big = dShort((now - st.a.t) / MIN); sub = 'desde ' + fmtT(st.a.t); }
-  else if (st.ls) { k = st.k === 'good' ? 'En rango' : st.k === 'mid' ? 'Busca señales' : st.k === 'hi' ? 'Ventana superada' : 'Despierto'; big = dShort(st.aw); const ss = sweetSpot(); sub = ss ? 'siesta ideal ' + fmtT(ss.at) : 'desde ' + fmtT(st.ls.end); }
+  else if (st.ls) { k = st.k === 'good' ? 'En rango' : st.k === 'mid' ? 'Busca señales' : st.k === 'hi' ? 'Ventana superada' : 'Despierto'; big = dShort(st.aw); const ss = sweetSpot(); sub = ss ? 'siesta ideal ' + fmtT(ss.from) + '–' + fmtT(ss.to) : 'desde ' + fmtT(st.ls.end); }
   else { k = 'Sin sueño registrado'; big = '—'; sub = 'Toca Sueño para empezar'; }
   const late = nf && nf.due && now >= nf.due;
-  const nfTxt = a.breast ? 'Lactando ahora' : nf && nf.due ? (late ? 'Toca comer desde ' + fmtT(nf.due) : 'Próxima toma ' + fmtT(nf.due)) : nf && !nf.lim ? 'Noche: libre demanda' : '';
+  const fc = a.breast || late ? null : feedForecast(now);
+  const nfTxt = a.breast ? 'Lactando ahora' : nf && nf.due ? (late ? 'Toca comer desde ' + fmtT(nf.due) : fc && fc.useful ? 'Toma probable ~' + fmtT(fc.at) + ' · máx. ' + fmtT(nf.due) : 'Próxima toma ' + fmtT(nf.due)) : nf && !nf.lim ? 'Noche: libre demanda' : '';
   const corner = (pos, type, on, label, sb) => { const t = TYPES[type]; return `<button class="dk ${pos} ${on ? 'on' : ''}" style="--c:var(--c-${t.c})" data-a="open" data-v="${type}" aria-label="${esc(label + (sb ? ', ' + sb : ''))}"><span class="ic" aria-hidden="true">${t.e}</span><span class="lb">${esc(label)}</span>${sb ? `<span class="sb">${esc(sb)}</span>` : ''}</button>`; };
   const ago = e => e ? agoTxt(e.t).replace('hace ', '') : 'sin registro';
   return `<div class="card dial">
@@ -2321,7 +2353,7 @@ function dialDetail() {
   const close = `<button class="x" data-a="dsel" data-v="" aria-label="Cerrar">✕</button>`;
   if (D.sel === '_next') {
     const nf = nextFeed(now); if (!nf || !nf.due) { D.sel = null; return dialDetail(); }
-    return `<div class="ddet" style="--c:var(--${now >= nf.due ? 'bad' : 'c-breast'})"><div class="ei">🍼</div><div class="dt"><b>${now >= nf.due ? 'Toca comer' : 'Próxima toma'} · ${fmtT(nf.due)}</b><span>Máximo ${durTxt(nf.lim)} entre tomas a su edad; la última empezó a las ${fmtT(nf.ses.start)}.</span></div>${close}</div>`;
+    return `<div class="ddet" style="--c:var(--${now >= nf.due ? 'bad' : 'c-breast'})"><div class="ei">🍼</div><div class="dt"><b>${now >= nf.due ? 'Toca comer' : 'Próxima toma'} · ${fmtT(nf.due)}</b><span>Máximo ${durTxt(nf.lim)} entre tomas a su edad; la última empezó a las ${fmtT(nf.ses.start)}.${(() => { const fc = feedForecast(now); return fc && now < nf.due ? ' ' + (fc.night ? 'De noche' : 'De día') + ' suele pedir cada ' + durTxt(fc.med) + ' (' + fc.n + ' tomas recientes), así que probablemente pida hacia las ' + fmtT(fc.at) + '.' : ''; })()}</span></div>${close}</div>`;
   }
   if (D.sel === '_live') {
     const a = activeOf('sleep'); if (!a) { D.sel = null; return dialDetail(); }
@@ -2395,15 +2427,70 @@ function applyNight() {
   const on = isNightMode(); document.documentElement.classList.toggle('night', on);
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', on ? '#0c0604' : '#5b5fc7');
 }
-/* Punto ideal de siesta (como SweetSpot): su rango por edad, afinado con sus siestas largas de los últimos 5 días */
+/* Punto ideal de siesta (como SweetSpot): parte de su ventana por edad y la afina con sus propias ventanas
+   antes de siestas de 45 min o más (últimos 6 días, más peso a lo reciente, primera ventana del día aparte);
+   después de una siesta corta adelanta la siguiente; ajuste manual en Ajustes. */
+function wmed(arr) { // mediana ponderada de [valor, peso]
+  if (!arr.length) return null;
+  const a = arr.slice().sort((x, y) => x[0] - y[0]), tot = a.reduce((s, x) => s + x[1], 0); let acc = 0;
+  for (const [v, w] of a) { acc += w; if (acc >= tot / 2) return v; }
+  return a[a.length - 1][0];
+}
+const recW = (t, now) => now - t < DAY ? 3 : now - t < 2 * DAY ? 2 : 1;
+const isNightSleep = e => { const h = new Date(e.t).getHours(); return h >= 19 || h < 6 || e.end - e.t >= 4 * 3600000; };
 function sweetSpot() {
   const st = dState(); if (!st.ls || st.k === 'sleep' || !st.ww) return null;
-  const now = Date.now(), sl = events().filter(e => e.type === 'sleep' && e.end && now - e.t < 5 * DAY).sort((a, b) => a.t - b.t), w = [];
-  sl.forEach((n, i) => { const hh = new Date(n.t).getHours(); if (i === 0 || hh < 7 || hh >= 19 || n.end - n.t < 45 * MIN) return; const prev = sl[i - 1]; const gap = (n.t - prev.end) / MIN; if (gap > 0 && gap < 6 * 60) w.push(gap); });
-  w.sort((a, b) => a - b);
-  const mid = (st.ww[0] + st.ww[1]) / 2, own = w.length >= 3 ? w[Math.floor(w.length / 2)] : null;
-  const target = own == null ? mid : Math.min(st.ww[1], Math.max(st.ww[0], own));
-  return { at: st.ls.end + target * MIN, own: own != null, n: w.length };
+  const now = Date.now(), ww = st.ww, nudge = Number((S.meta.prefs || {}).ssNudge) || 0;
+  const sl = events().filter(e => e.type === 'sleep' && e.end && e.end - e.t > 2 * MIN && e.end - e.t < 14 * 3600000 && now - e.t < 6 * DAY).sort((a, b) => a.t - b.t);
+  const smp = { first: [], day: [] };
+  for (let i = 1; i < sl.length; i++) {
+    const n = sl[i], prev = sl[i - 1], hh = new Date(n.t).getHours();
+    if (hh < 7 || hh >= 19 || n.end - n.t < 45 * MIN) continue;
+    const gap = (n.t - prev.end) / MIN; if (gap <= 0 || gap >= 300) continue;
+    smp[isNightSleep(prev) ? 'first' : 'day'].push([gap, recW(n.t, now)]);
+  }
+  const slot = isNightSleep(st.ls) ? 'first' : 'day', all = smp.first.concat(smp.day);
+  const pool = smp[slot].length >= 3 ? smp[slot] : all.length >= 3 ? all : null;
+  const own = pool ? wmed(pool) : null;
+  let target = own == null ? (ww[0] + ww[1]) / 2 : Math.min(ww[1], Math.max(ww[0], own));
+  const short = !isNightSleep(st.ls) && st.ls.end - st.ls.t < 30 * MIN;
+  if (short) target = Math.max(ww[0] - 10, target - 10);
+  if (nudge) target = Math.min(ww[1] + 30, Math.max(ww[0] - 15, target + nudge));
+  const at = st.ls.end + target * MIN, r5 = ms => Math.round(ms / (5 * MIN)) * 5 * MIN;
+  return { at, from: r5(at - 7 * MIN), to: r5(at + 7 * MIN), own: own != null, ownMin: own, n: pool ? pool.length : 0, target, short, nudge, slot };
+}
+function ssWhy(ss) {
+  if (!ss) return '';
+  const parts = [ss.own ? (ss.slot === 'first' ? 'Al despertar en la mañana' : 'Durante el día') + ' suele aguantar unos ' + Math.round(ss.ownMin) + ' min despierto antes de una buena siesta (' + ss.n + ' registros recientes)' : 'Calculado con su edad; se afina solo con sus siestas de 45 min o más'];
+  if (ss.short) parts.push('su última siesta fue corta, así que esta ventana va un poco más corta');
+  if (ss.nudge) parts.push('incluye su ajuste de ' + (ss.nudge > 0 ? '+' : '') + ss.nudge + ' min');
+  return parts.join('; ') + '.';
+}
+/* Toma probable: mediana de sus propios intervalos (inicio a inicio) de los últimos 4 días, de día y de noche por separado;
+   ignora huecos de más de 5 h (suelen ser tomas sin registrar) y nunca pasa del máximo del plan de tomas. */
+function feedForecast(now = Date.now()) {
+  const nf = nextFeed(now); if (!nf) return null;
+  const feeds = events().filter(e => (e.type === 'breast' || e.type === 'bottle') && now - e.t < 4 * DAY).sort((a, b) => a.t - b.t);
+  const starts = []; let last = -Infinity;
+  for (const e of feeds) { if (e.t - last >= 45 * MIN) starts.push(e.t); last = e.t; }
+  const smp = { day: [], night: [] };
+  for (let i = 1; i < starts.length; i++) { const m = (starts[i] - starts[i - 1]) / MIN; if (m <= 45 || m >= 300) continue; smp[isNight(starts[i - 1]) ? 'night' : 'day'].push([m, recW(starts[i], now)]); }
+  const night = isNight(nf.ses.start), pool = smp[night ? 'night' : 'day'];
+  if (pool.length < 4) return null;
+  const med = wmed(pool); let at = nf.ses.start + med * MIN; const capped = !!(nf.due && at > nf.due); if (capped) at = nf.due;
+  return { at, med, n: pool.length, night, capped, due: nf.due, lim: nf.lim, useful: !!(nf.due && nf.due - at >= 10 * MIN) };
+}
+/* Nota de Claude: la escribe Claude en sus revisiones (fila «claude» de la hoja); las preguntas van en «preguntas». */
+function claudeCard() {
+  if (B.kind !== 'sheets') return '';
+  const c = S.meta.claude || {}, n = c.note, qs = S.meta.preguntas || {}, ans = c.answers || {};
+  const ids = Object.keys(qs).filter(k => qs[k]).sort((a, b) => (qs[b].at || 0) - (qs[a].at || 0));
+  const pend = ids.filter(k => !ans[k]).length, lastA = ids.find(k => ans[k]);
+  return `<div class="cl"><div class="ch"><span class="cav" aria-hidden="true">✳</span><span>Nota de Claude${n && n.at ? ' · ' + esc(agoTxt(n.at)) : ''}</span></div>
+  ${n && n.text ? `<p>${esc(n.text)}</p>` : `<p class="muted">Reviso la bitácora varias veces al día y aquí les dejo lo que veo. La primera nota llega en la siguiente revisión.</p>`}
+  ${lastA && ans[lastA].at > ((n && n.at) || 0) - 6 * 3600000 ? `<div class="cq">Su pregunta: «${esc(qs[lastA].q)}»</div><p>${esc(ans[lastA].text)}</p>` : ''}
+  ${pend ? `<div class="cq">⏳ ${pend === 1 ? 'Tengo 1 pregunta suya pendiente' : 'Tengo ' + pend + ' preguntas suyas pendientes'}; respondo en la siguiente revisión.</div>` : ''}
+  <div class="cb"><button data-a="open" data-v="claude">💬 ${ids.length ? 'Preguntas y respuestas' : 'Preguntarle a Claude'}</button></div></div>`;
 }
 function lastNight() { // anoche: sueños que empezaron entre las 19:00 de ayer y las 6:00 de hoy
   const t0 = parseKey(todayKey()), a = t0 - 5 * 3600000, b = t0 + 6 * 3600000;
@@ -2417,7 +2504,8 @@ function momentCard() {
   if (!birthMs()) return '';
   const now = Date.now(), h = new Date().getHours(), m = ageMonths(), st = dState(), night = h >= 21 || h < 6;
   const ab = activeOf('breast'), nf = ab ? null : nextFeed(now), side = nextSide(), sideTxt = side ? 'Sigue el lado ' + (side === 'L' ? 'izquierdo' : 'derecho') + '. ' : '';
-  const due = nf && nf.due ? (now >= nf.due ? 'Ya toca comer (desde las ' + fmtT(nf.due) + '). ' : 'Próxima toma hacia las ' + fmtT(nf.due) + '. ') : '';
+  const fcx = nf && nf.due && now < nf.due ? feedForecast(now) : null;
+  const due = nf && nf.due ? (now >= nf.due ? 'Ya toca comer (desde las ' + fmtT(nf.due) + '). ' : fcx && fcx.useful ? 'Suele pedir hacia las ' + fmtT(fcx.at) + ' (a más tardar ' + fmtT(nf.due) + '). ' : 'Próxima toma hacia las ' + fmtT(nf.due) + '. ') : '';
   const btnBreast = side ? `<button data-a="qbreast">🤱 Empezar ${side === 'L' ? 'izquierdo' : 'derecho'}</button>` : `<button data-a="open" data-v="breast">🤱 Pecho</button>`;
   const btnSleep = `<button data-a="qsleep">😴 Se durmió</button>`;
   let c = 'c-sleep', i = '💡', k = 'Ahora', t = '', p = '', btns = '';
@@ -2450,8 +2538,8 @@ function momentCard() {
         p = 'Baño o limpieza, pijama o saco, toma con luz tenue, canción y a la cuna boca arriba con ruido blanco.' + (m != null && m < 3 ? ' Si pide comer seguido, son tomas en racimo: normal por la tarde.' : '');
       } else if (st.k === 'good') {
         const ss = sweetSpot(); i = '🧸'; c = 'ok'; k = 'Tiempo despierto · en rango';
-        t = ss ? 'Siesta ideal hacia las ' + fmtT(ss.at) : 'Momento de jugar';
-        p = (m != null && m < 1.4 ? 'Cara a cara, cantarle, contacto piel con piel; 1–3 min boca abajo sobre tu pecho.' : 'Tapete, juguetes de contraste, boca abajo unos minutos.') + (ss ? ss.own ? ' Calculado con sus últimas siestas largas.' : ' Según su edad; se afina con sus siestas largas.' : '');
+        t = ss ? 'Siesta ideal entre ' + fmtT(ss.from) + ' y ' + fmtT(ss.to) : 'Momento de jugar';
+        p = (m != null && m < 1.4 ? 'Cara a cara, cantarle, contacto piel con piel; 1–3 min boca abajo sobre tu pecho.' : 'Tapete, juguetes de contraste, boca abajo unos minutos.') + (ss ? ' ' + ssWhy(ss) : '') + (due ? ' ' + due.trim() : '');
       } else if (st.k === 'mid') {
         i = '🥱'; c = 'warn'; k = 'Busca señales de sueño'; t = 'Rutina corta y a la cuna';
         p = 'Mirada perdida, bostezos, se talla los ojos: pañal, oscuridad, ruido blanco, envolver o saco y boca arriba.'; btns = btnSleep;

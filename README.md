@@ -15,6 +15,8 @@ App de un solo archivo (`index.html`) para registrar la rutina y la salud del be
 - **Punto ideal de siesta:** dentro de su ventana por edad, afinado con la mediana de sus siestas largas (45 min o más) de los últimos 5 días. Se marca en el reloj.
 - **Modo noche** (21:00–6:00 automático, o siempre / nunca en Ajustes): colores cálidos y tenues, botones grandes de un toque (pecho del lado que sigue, pipí, pipí y popó, con «Deshacer») y solo lo esencial en Inicio.
 - **Bitácora → Esta semana vs la anterior:** tramo más largo de noche, sueño por día y tomas por día.
+- **Siesta ideal y toma probable (como SweetSpot de Huckleberry):** la siesta ideal parte de la ventana de su edad y se afina con sus propias ventanas antes de siestas de 45 min o más (últimos 6 días, más peso a lo reciente, la primera ventana de la mañana aparte); después de una siesta corta adelanta la siguiente y se muestra como rango (p. ej. 17:15–17:30). La toma probable usa la mediana de sus intervalos de los últimos 4 días, de día y de noche por separado, ignora huecos de más de 5 h (tomas sin registrar) y nunca pasa del máximo del plan de tomas. Ajuste manual de ±15 min en **Ajustes → Siesta ideal y toma probable**.
+- **Nota de Claude:** Claude revisa la hoja varias veces al día (6:30, 9:30, 12:30, 15:30, 18:30 y 21:30) y deja una nota con lo que ve; desde **💬 Preguntarle a Claude** se le pueden dejar preguntas, que responde en la siguiente revisión. La nota y las respuestas viven en las filas `claude` y `preguntas` de la pestaña *Datos*; la app las revisa cada 4 min. No sustituye al pediatra: lo urgente, al pediatra o a urgencias.
 - Para instalarla aparte: abre la dirección v2 en el teléfono → **Agregar a pantalla de inicio** (aparece como «Bitácora v2»).
 
 ## Qué registra
