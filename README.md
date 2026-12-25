@@ -7,10 +7,10 @@ App de un solo archivo (`index.html`) para registrar la rutina y la salud del be
 ## Versión 2
 **App v2:** https://ingarmandotirado.github.io/bitacora_bebe/v2/ (la versión anterior sigue en la dirección de arriba; las dos usan los mismos datos y la misma hoja).
 
-- **Inicio con reloj de 24 h:** muestra las últimas 24 horas en una dona. Noche y siesta en colores distintos, el rato despierto actual en verde, ámbar o rojo según su ventana de vigilia, la ventana de la siguiente siesta, tomas (pecho y biberón) y pañales (pipí y popó) alrededor. Lo de ayer aparece atenuado y la franja gris interior es la referencia de su etapa (pestaña Guía).
+- **Inicio con reloj de 24 h:** el aro muestra el sueño de las últimas 24 horas (noche y siesta en colores distintos) y el rato despierto actual en verde, ámbar o rojo según su ventana de vigilia. Las tomas van por fuera, los pañales por dentro y en el centro se lee el tiempo, la siesta ideal y la próxima toma. Lo de ayer aparece atenuado.
 - **Toca cualquier punto o franja** para ver su detalle (hora, duración, lados o ml, tiempo desde la anterior, quién lo registró) y editarlo.
-- **Botones principales en las esquinas del reloj:** Pecho, Biberón, Pañal y Sueño, con su último registro. Abajo: Extracción, Medicina, Síntoma y Nota.
-- **Funciones ocultas:** Barriga, Sólidos, Temperatura y Baño. Se vuelven a activar en **Ajustes → Botones en Inicio** (por ejemplo, sólidos hacia los 6 meses). Lo registrado antes se conserva.
+- **Fila de registro bajo el reloj:** Pecho, Biberón, Pañal y Sueño, con su último registro, y **Más** (Extracción, Medicina, Síntoma y Nota).
+- **Funciones ocultas:** Barriga, Sólidos, Temperatura y Baño. Se vuelven a activar en **Ajustes → Registros en «Más»** (por ejemplo, sólidos hacia los 6 meses). Lo registrado antes se conserva.
 - **Tarjeta «Ahora»:** un solo consejo según la hora y lo que está pasando (toma nocturna, despierto de noche, siesta en curso, siesta larga, buenos días con el resumen de anoche, en rango, buscar señales, ventana superada, rutina de noche), con el botón de la acción que toca.
 - **Punto ideal de siesta:** dentro de su ventana por edad, afinado con la mediana de sus siestas largas (45 min o más) de los últimos 5 días. Se marca en el reloj.
 - **Modo noche** (21:00–6:00 automático, o siempre / nunca en Ajustes): colores cálidos y tenues, botones grandes de un toque (pecho del lado que sigue, pipí, pipí y popó, con «Deshacer») y solo lo esencial en Inicio.

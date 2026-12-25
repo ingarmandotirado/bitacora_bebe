@@ -32,7 +32,7 @@ Están en `:root`, al inicio del `<style>` de `v2/index.html`. **Está prohibido
 | Componentes | `--ctl` 36 (alto que se ve) · `--touch` 44 (alto que se toca) · `--icon-s` 20 · `--icon-m` 32 · `--icon-l` 48 · `--tile-s` 56 · `--tile` 64 · `--appbar` 52 · `--bar` 56 · `--rail` 80. De noche: `--ctl` 44, `--touch` 48, `--tile-s` 72 |
 | Columnas | `--col-s` · `--col-tab` · `--col-m` · `--col-l` (ancho mínimo antes de pasar al siguiente renglón) |
 | Anchos | `--w-page` 600 · `--w-wide` 1120 · `--w-sheet` 560 |
-| Color base | `--bg` `--surface` `--surface2` `--fg` `--muted` `--line` `--accent` `--on` (texto sobre relleno) |
+| Color base | `--bg` `--surface` `--surface2` `--fg` `--muted` `--line` `--accent` `--on` (texto sobre relleno); `--icomax` aclara u oscurece los iconos para que lleguen a 3:1 |
 | Estado | `--ok` `--warn` `--bad` para rellenos; `--ok-t` `--warn-t` `--bad-t` para texto |
 | Categoría | `--c-breast`, `--c-bottle`, `--c-diaper`, `--c-sleep`… Cada tipo de registro conserva siempre su color; el componente lo recibe en `--c` |
 
@@ -62,7 +62,7 @@ La app se recorre por pantallas, no deslizando: **dos toques antes que una pági
 - Entrar desliza desde la derecha, regresar desde la izquierda, cambiar de pestaña solo aparece. Menos de 250 ms.
 - Hoja para **registrar o editar**; pantalla para **consultar o configurar**.
 - Los renglones de una lista van juntos en una sola superficie (`.li`), separados por una línea; no son tarjetas sueltas. Las tarjetas no llevan borde.
-- Iconos: de línea (Lucide, `ico()`) para navegar; emoji solo para los tipos de registro.
+- Iconos: siempre de línea, con `ico()` (24 de lado, trazo 2; Lucide, y Tabler para los de bebé). **Ningún emoji en pantalla**: traen sus propios colores y formas. Un icono va solo donde ayuda a reconocer (tipo de registro, estado, menú); si la opción ya se entiende con su texto, no lleva.
 - El encabezado no anuncia lo normal. Si se pierde la conexión o el teléfono no está conectado, aparece una franja (`.tira`) que lleva a Sincronización.
 - Instalada desde `manifest.webmanifest`, abre sin la barra del navegador.
 
@@ -81,9 +81,10 @@ La app se recorre por pantallas, no deslizando: **dos toques antes que una pági
 
 ## 6. Jerarquía
 
-Inicio: 1. Avisos graves, completos. 2. Qué hacer ahora. 3. Reloj y botones de registro. 4. Lo pendiente de hoy, un dato por casilla. Los resúmenes y la lista viven en Bitácora.
-- El reloj con sus cuatro botones cabe en la primera pantalla sin deslizar. De noche van antes los botones rápidos.
-- El reloj es un aro fino: la pista y el rato despierto miden 6; el sueño, 12, para que se distinga por grosor y no solo por color. El centro es para leer: estado, tiempo y siesta ideal, sin tocar el aro. Tomas y pañales van por fuera; si dos coinciden, el pañal pasa a una segunda vuelta y nunca tapa los botones de las esquinas.
+Inicio: 1. Avisos graves, completos. 2. Reloj. 3. Temporizador en curso y botones de registro. 4. Qué hacer ahora. 5. Lo pendiente de hoy, un dato por casilla. Los resúmenes y la lista viven en Bitácora.
+- El reloj con sus fila de botones cabe en la primera pantalla sin deslizar. De noche, los botones rápidos van entre los dos.
+- El reloj ocupa el ancho, solo y centrado, sin tarjeta. De fuera hacia dentro: tomas, aro de sueño, pañales y carátula. El aro despierto mide 6 y el sueño 12, para que se distinga por grosor y no solo por color. La carátula lleva cuatro líneas: estado, tiempo (`--fs-hero`), siesta y toma.
+- Los botones de registro van juntos abajo del reloj (`.dock`): cuatro frecuentes y «Más».
 - Un solo botón principal (relleno) por bloque.
 - Como máximo tres tamaños de letra por tarjeta. Primero se destaca con peso, después con tamaño.
 - Las explicaciones largas van plegadas en `details.more`.
@@ -114,7 +115,7 @@ Lista «How to unslop your UI, parte 1», de @gkurttech. El original solo da los
 | 9 | Estudia apps reales | Antes de una pantalla común, mira cómo la resuelven dos apps de bebés y anota qué se toma. | Ninguna | No |
 | 10 | Un solo esqueleto | `esqueleto()` es la única pantalla de carga: forma de Inicio, sin texto ni animación. Con datos guardados se muestran esos datos. Si falla, `sinDatos()` lo dice; nunca se piden datos que quizá ya existen. | Ninguna | Sí |
 
-**Mandamiento 9, lo tomado hasta hoy.** Huckleberry, según su ficha y reseñas, no por uso directo: registro de un toque, última toma y último pañal a la vista, modo noche y categorías que se apagan. Todo eso ya está en la app. De Nara, también por su ficha: interfaz limpia y tendencias aparte del registro; por eso Resumen y Semana son segmentos propios. El patrón de menú y detalle sale de la [guía de lista y detalle de Android](https://developer.android.com/develop/adaptive-apps/guides/list-detail): en pantalla chica se ve una cosa a la vez y regresar vuelve a la lista.
+**Mandamiento 9, lo tomado hasta hoy.** Huckleberry, según su ficha y reseñas, no por uso directo: registro de un toque, última toma y último pañal a la vista, modo noche y categorías que se apagan. Todo eso ya está en la app. De Nara, también por su ficha: interfaz limpia y tendencias aparte del registro; por eso Resumen y Semana son segmentos propios. El patrón de menú y detalle sale de la [guía de lista y detalle de Android](https://developer.android.com/develop/adaptive-apps/guides/list-detail): en pantalla chica se ve una cosa a la vez y regresar vuelve a la lista. [Napper](https://screensdesign.com/showcase/napper-baby-sleep-tracker), por una reseña y no por uso directo: el día completo en un reloj circular de 24 h como protagonista de la pantalla.
 
 **Fuentes.** Reglas: [Suede, unslop UI](https://skills.suedeai.ai/skills/suede-unslop-ui.html) · [Supercharge, señales de diseño genérico](https://supercharge.design/blog/60-signs-of-ai-slop-in-ui-design). 3: [ventanas anidadas](https://smart-interface-design-patterns.com/articles/the-case-against-nested-modals/). 4: [NN/g, las 3 C del texto](https://www.nngroup.com/articles/3-cs-microcopy/). 7: [web.dev, saltos de pantalla](https://web.dev/articles/optimize-cls). 8: [zona de toque](https://ishadeed.com/article/clickable-area/). 9: [Huckleberry](https://apps.apple.com/mx/app/id1169136078). 10: [NN/g, esqueletos](https://www.nngroup.com/articles/skeleton-screens/). El límite de 40 palabras es de este proyecto.
 

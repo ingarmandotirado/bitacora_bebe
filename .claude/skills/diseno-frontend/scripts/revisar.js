@@ -19,7 +19,7 @@ function revisarCodigo() {
   const CRUDO = /(?<![\w#.-])-?\d*\.?\d+(?:px|rem|em|pt)\b|#[0-9a-f]{3,8}\b|\b(?:rgb|hsl)a?\(/i;
   const VISUAL = /^(?:font|line-height|letter-spacing|padding|margin|gap|row-gap|column-gap|border|outline|width|height|min-|max-|flex|grid-template|top|left|right|bottom|inset|box-shadow|color|background|transform|columns)/;
   // dibujos SVG: sus medidas son unidades del dibujo, no de la pantalla
-  const SVG = /^(?:\.chart text|\.gfig|\.dlab|\.dcnt|\.dbg|\.dnext|\.dnow|\.dsweet|\.dtk|\.dref|\.ds\b)/;
+  const SVG = /^(?:\.chart text|\.gfig|\.dlab|\.dcntt|\.dg|\.dselc|\.dface|\.dnext|\.dnow|\.dsweet|\.dtk|\.dref|\.ds\b)/;
   const revisar = (decls, base, sel) => { for (const m of decls.matchAll(/([\w-]+)\s*:\s*([^;]+)/g)) {
     const [, prop, val] = m, donde = lineaDe(base + m.index); if (prop.startsWith('--') || !VISUAL.test(prop)) continue;
     const v = val.replace(/env\([^)]*\)/g, '').replace(/\b0(?:px)?\b(?![.\d])/g, '');
@@ -91,7 +91,7 @@ const sonda = ({ letraGrande }) => {
   const col = raiz === bd ? [] : [...document.querySelectorAll('section.view:not([hidden])')].flatMap(v => { const ps = [...v.querySelectorAll(':scope>.pane')]; return ps.length && getComputedStyle(ps[0]).display !== 'contents' ? ps : [...(getComputedStyle(v).display === 'flex' ? [v] : []), ...v.querySelectorAll('.ld-l,.ld-d,.pz:not([hidden])')].filter(e => getComputedStyle(e).display === 'flex'); });
   for (const c of col) { const h = hijos(c), x0 = Math.min(...h.map(e => e.getBoundingClientRect().left));
     h.forEach((e, i) => { const r = e.getBoundingClientRect(); if (r.left - x0 > 1) out.push(`Bloque desalineado a la izquierda: ${nom(e)} (+${Math.round(r.left - x0)}px)`); if (i) { const g = r.top - h[i - 1].getBoundingClientRect().bottom; if (g < 7.5 || g > 32.5) out.push(`Separación entre bloques fuera de 8–32: ${nom(h[i - 1])} → ${nom(e)} (${Math.round(g)}px)`); } }); }
-  raiz.querySelectorAll('.chips,.supps,.small4,.choices,.swatches,.sum,.quick,.filt,.pend').forEach(f => { const filas = {}; hijos(f).forEach(e => { const r = e.getBoundingClientRect(); (filas[Math.round(r.top)] ||= []).push([e, r.height]); });
+  raiz.querySelectorAll('.chips,.supps,.dock,.choices,.swatches,.sum,.quick,.filt,.pend').forEach(f => { const filas = {}; hijos(f).forEach(e => { const r = e.getBoundingClientRect(); (filas[Math.round(r.top)] ||= []).push([e, r.height]); });
     for (const k in filas) { const a = filas[k].map(x => x[1]); if (Math.max(...a) - Math.min(...a) > 1.5) out.push(`Fila con alturas disparejas en ${nom(f)}: ${nom(filas[k][0][0])}`); } });
   return out;
 };
@@ -111,10 +111,13 @@ async function revisarPantallas() {
     for (const r of rutas) { await ve(r); await mira(r); if (id === 'telefono' || RAICES.includes(r)) await foto(r); const raiz = RAICES.includes(r), cab = ancho < 600 || r.startsWith('inicio');
       if (!raiz && cab && !await p.locator('#top .atras').count()) falla('Pantalla sin botón de regresar: ' + r, id);
       if (id === 'telefono' && !LARGAS.test(r)) { await p.setViewportSize({ width: 390, height: 760 }); const a = await p.evaluate(() => document.documentElement.scrollHeight); if (a > 760) falla(`Pantalla que no cabe sin deslizar: ${r} (${a} de 760)`, id); await p.setViewportSize({ width: ancho, height: alto }); }
-      if (r === 'inicio') (await p.evaluate(() => { drawDial(); const t = document.querySelector('.dtrack'), c = t.getBoundingClientRect(), x = c.x + c.width / 2, y = c.y + c.height / 2, ri = t.getAttribute('r') - 13, caja = e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }, out = [];
+      if (r === 'inicio') (await p.evaluate(() => { drawDial(); const t = document.querySelector('.dtrack'), c = t.getBoundingClientRect(), x = c.x + c.width / 2, y = c.y + c.height / 2, ri = +t.dataset.r + 2, caja = e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }, out = [];
         document.querySelectorAll('.dc>div>*').forEach(e => { const q = caja(e); if (Math.max(...[[q.left, q.top], [q.right, q.top], [q.left, q.bottom], [q.right, q.bottom]].map(a => Math.hypot(a[0] - x, a[1] - y))) > ri) out.push('Texto que toca el aro del reloj: ' + e.textContent); });
-        document.querySelectorAll('#d-ring .dbg,#d-ring .dnext').forEach(b => { const k = b.getBoundingClientRect(), r = k.width / 2, bx = k.x + r, by = k.y + r; document.querySelectorAll('.dk>span').forEach(e => { const q = caja(e); if (Math.hypot(Math.max(q.left - bx, 0, bx - q.right), Math.max(q.top - by, 0, by - q.bottom)) < r - 3) out.push('Registro del reloj encima de: ' + e.textContent); }); }); return out; })).forEach(m => falla(m, id));
-      if (r === 'inicio' && ancho < 600 && !zoom && await p.evaluate(() => { scrollTo(0, 0); return document.querySelector('.dk.bl').getBoundingClientRect().bottom > innerHeight - document.querySelector('.tabs').offsetHeight; })) falla('El reloj con sus cuatro botones no cabe sin deslizar', id); }
+        const m = [...document.querySelectorAll('#d-ring .dbadge .dg')].map(e => e.getBoundingClientRect()), borde = document.querySelector('.dial').getBoundingClientRect(), pie = document.querySelector('.dock').getBoundingClientRect();
+        if (m.some(b => b.bottom > pie.top || b.top < borde.top || b.left < borde.left - 8 || b.right > borde.right + 8)) out.push('Registro del reloj fuera de su lugar');
+        const em = [...document.querySelectorAll('main,.tabs,.top')].map(e => e.innerText).join(' ').match(/[\u{1F000}-\u{1FAFF}\u2600-\u2712\u2716-\u27BF]/u); if (em) out.push('Emoji usado como icono (usa ico()): ' + em[0]);
+        return out; })).forEach(m => falla(m, id));
+      if (r === 'inicio' && ancho < 600 && !zoom && await p.evaluate(() => { scrollTo(0, 0); return document.querySelector('.dock').getBoundingClientRect().bottom > innerHeight - document.querySelector('.tabs').offsetHeight; })) falla('El reloj con sus cuatro botones no cabe sin deslizar', id); }
     if (id === 'telefono') { // regresar: del teléfono y de la app
       const en = async (r, paso) => { await p.waitForTimeout(120); const x = await p.evaluate(() => [S.view + (S.sub ? '/' + S.sub : ''), !!F]); if (x[0] !== r || x[1]) falla(`Regresar no funciona (${paso}): quedó en ${x}`, id); };
       await ve('inicio'); await ve('salud'); await p.click('#v-salud [data-v="salud/vacunas"]'); await p.click('.row[data-a=vax]'); await p.waitForTimeout(80); await p.goBack(); await en('salud/vacunas', 'cierra la hoja'); await p.goBack(); await en('salud', 'vuelve al menú');

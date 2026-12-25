@@ -36,7 +36,7 @@ Usa un bebé ficticio (`scripts/demo.js`); nunca metas registros reales, el repo
    - Alineación: bordes izquierdos en una misma línea; botones de una fila con la misma altura.
    - Espacio: más aire entre grupos que dentro de cada grupo; nada pegado ni amontonado.
    - Jerarquía: lo primero que se ve es lo más importante; un solo botón principal por bloque.
-   - Teléfono: el reloj con sus cuatro botones cabe sin deslizar; ningún texto cortado ni encimado.
+   - Teléfono: el reloj con su fila de botones cabe sin deslizar; ningún texto cortado ni encimado.
    - Letra: todo en la misma familia redonda.
 3. **Critica y borra más** (mandamiento 5): recorre cada texto, icono y borde y quita lo que no cambie lo que hace un papá. Nunca quites avisos de seguridad; si lo que sobra es una función o una cifra, pregunta.
 4. Corrige lo que encuentres y vuelve al paso 1. No entregues con un problema visible pendiente sin decirlo.

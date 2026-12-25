@@ -9,7 +9,7 @@
 :root{
   --bg:#f2f4fa; --surface:#ffffff; --surface2:#e8ecf6; --fg:#1c2140; --muted:#5b6385; --line:#d9deec;
   --accent:#5b5fc7; --ok:#22915a; --warn:#c98100; --bad:#d13b3b;
-  --ok-t:#15693f; --warn-t:#7a4e00; --bad-t:#b02a2a; --on:#ffffff; --textmax:.46; /* texto de estado, texto sobre relleno */
+  --ok-t:#15693f; --warn-t:#7a4e00; --bad-t:#b02a2a; --on:#ffffff; --textmax:.46; --icomax:.6; /* texto de estado, texto sobre relleno */
   --c-breast:#ee6f62; --c-bottle:#ef9f2f; --c-diaper:#e2b524; --c-poo:#9a6840; --c-sleep:#5b5fc7; --c-night:#2e3192; --c-nap:#8fd0f7;
   --c-tummy:#22a08a; --c-solid:#5fa636; --c-pump:#de6b98; --c-temp:#dc4b45; --c-med:#8a59d4;
   --c-sym:#d47b22; --c-bath:#2f93d6; --c-note:#69738f; --c-vax:#1f8f7a; --c-growth:#3b82c4;
@@ -31,7 +31,7 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0e1121; --surface:#171b31; --surface2:#21264a; --fg:#e8ebfa; --muted:#9aa2c6; --line:#2b3158;
   --accent:#8d90f2; --ok:#46c27f; --warn:#f0a72a; --bad:#ff6b6b;
-  --ok-t:#46c27f; --warn-t:#f0a72a; --bad-t:#ff8080; --on:#11142a; --textmax:1;
+  --ok-t:#46c27f; --warn-t:#f0a72a; --bad-t:#ff8080; --on:#11142a; --textmax:1; --icomax:1;
   --c-breast:#ff8a7d; --c-bottle:#ffb44f; --c-diaper:#f0c94a; --c-poo:#c48f62; --c-sleep:#8d90f2; --c-night:#5154d6; --c-nap:#9fe0ff;
   --c-tummy:#3fc4ab; --c-solid:#84c95a; --c-pump:#f08ab3; --c-temp:#ff6f68; --c-med:#ad86f0;
   --c-sym:#f29b47; --c-bath:#5ab3ef; --c-note:#9aa3bf; --c-vax:#3fbfa6; --c-growth:#6aa9e6;
@@ -40,7 +40,7 @@
 :root[data-theme="dark"]{
   --bg:#0e1121; --surface:#171b31; --surface2:#21264a; --fg:#e8ebfa; --muted:#9aa2c6; --line:#2b3158;
   --accent:#8d90f2; --ok:#46c27f; --warn:#f0a72a; --bad:#ff6b6b;
-  --ok-t:#46c27f; --warn-t:#f0a72a; --bad-t:#ff8080; --on:#11142a; --textmax:1;
+  --ok-t:#46c27f; --warn-t:#f0a72a; --bad-t:#ff8080; --on:#11142a; --textmax:1; --icomax:1;
   --c-breast:#ff8a7d; --c-bottle:#ffb44f; --c-diaper:#f0c94a; --c-poo:#c48f62; --c-sleep:#8d90f2; --c-night:#5154d6; --c-nap:#9fe0ff;
   --c-tummy:#3fc4ab; --c-solid:#84c95a; --c-pump:#f08ab3; --c-temp:#ff6f68; --c-med:#ad86f0;
   --c-sym:#f29b47; --c-bath:#5ab3ef; --c-note:#9aa3bf; --c-vax:#3fbfa6; --c-growth:#6aa9e6;
@@ -104,16 +104,7 @@ section.view{display:flex;flex-direction:column;gap:var(--sp-12)}
 .tbtns button.stop{background:var(--c);color:var(--on);border-color:transparent}
 
 /* big buttons */
-.small4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-8)}
-.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-8);border-radius:var(--r-16);background:color-mix(in srgb,var(--c) 15%,var(--surface));border:var(--bw-2) solid color-mix(in srgb,var(--c) 42%,transparent);padding:var(--sp-16) var(--sp-8);min-height:var(--tile);transition:transform .08s}
-.tile:active{transform:scale(.96)}
-.tile .ic{width:var(--icon-l);height:var(--icon-l);border-radius:var(--r-full);background:var(--c);display:grid;place-items:center;font-size:var(--fs-clock);}
-.tile .lb{font-weight:var(--fw-strong);font-size:var(--fs-text)}
-.tile .sb{font-size:var(--fs-label);color:var(--muted);font-weight:var(--fw-text);text-align:center;line-height:var(--lh-tight)}
-.tile.on{background:var(--c);color:var(--on)} .tile.on .sb{color:var(--on);opacity:.9} .tile.on .ic{background:color-mix(in srgb,var(--surface) 30%,transparent);box-shadow:none}
-.small4 .tile{min-height:var(--tile-s);padding:var(--sp-8) var(--sp-4) var(--sp-4);gap:var(--sp-2);border-radius:var(--r-12);border:0}
-.small4 .tile .ic{width:var(--icon-m);height:var(--icon-m);font-size:var(--fs-text)}
-.small4 .tile .lb{font-size:var(--fs-label)}
+
 
 .pcard{display:grid;grid-template-columns:auto 1fr auto;gap:var(--sp-12);align-items:center;width:100%;text-align:left;padding:var(--sp-12);border-radius:var(--r-16);background:color-mix(in srgb,var(--c) 12%,var(--surface));border:var(--bw-2) solid color-mix(in srgb,var(--c) 40%,transparent)}
 .pcard .pi{width:var(--icon-m);height:var(--icon-m);border-radius:var(--r-full);background:var(--c);display:grid;place-items:center;font-size:var(--fs-text)}
@@ -321,27 +312,21 @@ label.chk input{width:var(--icon-s);height:var(--icon-s);accent-color:var(--acce
 .gck{width:var(--icon-s);height:var(--icon-s);flex:none;border-radius:var(--r-full);border:var(--bw-2) solid var(--line);display:grid;place-items:center;font-style:normal;font-size:var(--fs-body);font-weight:var(--fw-strong);color:transparent;margin-top:var(--sp-2)}
 .gck.on{background:var(--ok);border-color:var(--ok);color:var(--on)}
 /* v2: reloj de 24 h en Inicio con los botones principales en las esquinas */
-.dial{padding:var(--sp-8);display:flex;flex-direction:column;gap:var(--sp-8)}
-.dwrap{position:relative;width:100%;aspect-ratio:6/5;min-height:calc(var(--tile) * 4.5)}
-.dpie{display:flex;align-items:center;gap:var(--sp-8);min-height:var(--ctl)}
-.dpie::before{content:"";width:var(--ctl)}
-.dpie .dnf{margin:auto}
-.dpie .duda{position:relative;width:var(--ctl);height:var(--ctl);margin-left:auto;display:grid;place-items:center;border-radius:var(--r-full);color:var(--muted)}
-.dpie .duda::after{content:"";position:absolute;inset:calc((var(--ctl) - var(--touch)) / 2)}
-.dwrap svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dial{display:flex;flex-direction:column;gap:var(--sp-8)}
+.dwrap{position:relative;width:100%;aspect-ratio:6/5;max-height:calc(var(--tile) * 6)}
+.duda{position:absolute;top:0;right:0;width:var(--ctl);height:var(--ctl);display:grid;place-items:center;border-radius:var(--r-full);color:var(--muted);z-index:2}
+.duda::after{content:"";position:absolute;inset:calc((var(--ctl) - var(--touch)) / 2)}
+#d-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .dtrack{fill:none;stroke:var(--surface2)}
-.dtk{fill:var(--muted);opacity:.5}
-.dlab{font:800 12px var(--font);fill:var(--muted)}
-.dref{fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;opacity:.3}
+.dface{fill:var(--surface)}
+.dlab{font:700 12px var(--font);fill:var(--muted)}
 .ds{fill:var(--cs);stroke:var(--cs);stroke-width:6;stroke-linejoin:round;pointer-events:none}
 .ds.n{--cs:var(--c-night)}
 .ds.d{--cs:var(--c-nap)}
 .ds.old,.dbadge.old{opacity:.38}
-.dem{dominant-baseline:central;text-anchor:middle;pointer-events:none}
-.dbg{stroke-width:2;fill:var(--surface)}
-.dbg.b{stroke:var(--c-breast)}.dbg.o{stroke:var(--c-bottle)}.dbg.p{stroke:var(--c-bath)}.dbg.c{stroke:var(--c-poo)}
-.dbg.dsel{stroke:var(--fg);stroke-width:3}
-.dcnt{fill:var(--fg);pointer-events:none}.dcntt{font:800 11.5px var(--font);fill:var(--surface);dominant-baseline:central;text-anchor:middle;pointer-events:none}
+.dg{fill:none;stroke:oklch(from var(--c) min(l,var(--icomax)) c h);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.dselc{fill:var(--surface);stroke:var(--fg);stroke-width:2;pointer-events:none}
+.dcntt{font:700 11px var(--font);fill:var(--fg);dominant-baseline:central;text-anchor:middle;pointer-events:none}
 .dbadge{cursor:pointer}
 .ds.live{--cs:var(--c-sleep);animation:dpulse 2s ease-in-out infinite}
 @keyframes dpulse{50%{opacity:.6}}
@@ -352,27 +337,30 @@ label.chk input{width:var(--icon-s);height:var(--icon-s);accent-color:var(--acce
 .daw.hi{fill:var(--bad)}
 .daw.none{fill:var(--muted)}
 .dwin{fill:var(--warn)}
-.dsweet{fill:var(--surface);stroke:var(--warn);stroke-width:2;pointer-events:none}
+.dsweet{fill:var(--surface);stroke:var(--c-sleep);stroke-width:2;pointer-events:none}
 .dhit{fill:transparent;cursor:pointer}
 .dnext{fill:var(--surface);stroke:var(--fg);stroke-width:2;stroke-dasharray:3 2.5;cursor:pointer;opacity:.85}
 .dnext.late{stroke:var(--bad);fill:color-mix(in srgb,var(--bad) 18%,var(--surface))}
-.dnow{stroke:var(--fg);stroke-width:2.5;stroke-linecap:round;pointer-events:none}
-.dnowc{fill:var(--fg);pointer-events:none}
+.dnow,.dnowb{stroke:var(--fg);stroke-width:3;stroke-linecap:round;pointer-events:none}
+.dnowb{stroke:var(--surface);stroke-width:7}
 .dc{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 .dc>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--sp-2);max-width:var(--hueco,100%)}
-.dc .k{font-size:var(--fs-label);font-weight:var(--fw-strong);line-height:var(--lh-tight)}
+.dc .k{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);font-size:var(--fs-body);font-weight:var(--fw-strong);line-height:var(--lh-tight)}
 .dc .k.good{color:var(--ok-t)}.dc .k.mid{color:var(--warn-t)}.dc .k.hi{color:var(--bad-t)}.dc .k.sleep{color:var(--c-sleep)}.dc .k.none{color:var(--muted)}
-.dc b{font:var(--fw-strong) var(--fs-clock)/var(--lh-tight) var(--font);white-space:nowrap}
-.dc small{font-size:var(--fs-label);font-weight:var(--fw-text);color:var(--muted);line-height:var(--lh-tight)}
-.dc strong{font:var(--fw-strong) var(--fs-body)/var(--lh-tight) var(--font);white-space:nowrap}
-.dnf{align-self:center;font-weight:var(--fw-strong);font-size:var(--fs-body);padding:var(--sp-4) var(--sp-12);border-radius:var(--r-full);background:color-mix(in srgb,var(--c-breast) 14%,var(--surface));cursor:pointer}
-.dnf.hi{background:color-mix(in srgb,var(--bad) 16%,var(--surface));color:var(--bad-t)}
-.dk{position:absolute;display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);width:20%;padding:0;z-index:2}
-.dk.tl{top:0;left:0}.dk.tr{top:0;right:0}.dk.bl{bottom:0;left:0}.dk.br{bottom:0;right:0}
-.dk .ic{width:var(--icon-l);height:var(--icon-l);border-radius:var(--r-full);background:color-mix(in srgb,var(--c) 20%,var(--surface));border:var(--bw-2) solid var(--c);display:grid;place-items:center;font-size:var(--fs-number);transition:transform .1s}
+.dc b{font:var(--fw-strong) var(--fs-hero)/var(--lh-tight) var(--font);white-space:nowrap}
+.dc b small{font-size:var(--fs-title)}
+.dc button{position:relative;pointer-events:auto;padding:0}
+.dc button::after{content:"";position:absolute;inset:calc(var(--sp-12) * -1) 0;height:var(--touch)}
+.dd{font-size:var(--fs-label);color:var(--muted);line-height:var(--lh-text);white-space:nowrap}
+.dd strong{font-size:var(--fs-body);color:var(--fg);font-variant-numeric:tabular-nums}
+.dd.hi,.dd.hi strong{color:var(--bad-t)}
+.dock{display:grid;grid-template-columns:repeat(auto-fit,minmax(var(--col-s),1fr));gap:var(--sp-8) 0;padding:var(--sp-12) var(--sp-4)}
+.dk{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding:0;min-width:0;text-align:center}
+.dk .ic{width:var(--icon-l);height:var(--icon-l);border-radius:var(--r-full);background:color-mix(in srgb,var(--c) 15%,var(--surface));display:grid;place-items:center;margin-bottom:var(--sp-2);transition:transform .1s}
+.dk .ico{width:var(--sp-24);height:var(--sp-24)}
 .dk:active .ic{transform:scale(.92)}
 .dk .lb{font:var(--fw-strong) var(--fs-body)/var(--lh-tight) var(--font)}
-.dk .sb{font-size:var(--fs-label);color:var(--muted);font-weight:var(--fw-text);line-height:var(--lh-tight);white-space:nowrap}
+.dk .sb{font-size:var(--fs-label);color:var(--muted);font-weight:var(--fw-text);line-height:var(--lh-tight)}
 .dk.on .ic{background:var(--c);box-shadow:0 0 0 var(--sp-4) color-mix(in srgb,var(--c) 28%,transparent)}
 .dk.on .lb{color:var(--c)}
 .ddet{display:flex;align-items:center;gap:var(--sp-12);padding:var(--sp-12) var(--sp-12);border-radius:var(--r-16);background:color-mix(in srgb,var(--c,var(--accent)) 12%,var(--surface));border:var(--bw-1) solid color-mix(in srgb,var(--c,var(--accent)) 45%,transparent)}
@@ -384,7 +372,7 @@ label.chk input{width:var(--icon-s);height:var(--icon-s);accent-color:var(--acce
 .ddet .x{width:var(--touch);height:var(--touch);border-radius:var(--r-full);font-weight:var(--fw-strong);flex:none}
 @media (prefers-reduced-motion:reduce){.ds.live{animation:none}}
 /* v2.1: modo noche cálido y tenue, tarjeta «Ahora», registro rápido y resumen semanal */
-html:root.night{--ctl:44px;--touch:48px;--tile-s:72px;--bg:#0c0604;--surface:#170d08;--surface2:#24140c;--fg:#ffd2bd;--muted:#c08a72;--line:#3a2216;--accent:#ff8a5c;--ok:#6fbf83;--warn:#e8a13a;--bad:#ff6a55;--ok-t:#6fbf83;--warn-t:#e8a13a;--bad-t:#ff7d6a;--on:#1a0c06;--textmax:1;--c-breast:#ff7f63;--c-bottle:#e39a45;--c-diaper:#d8b448;--c-poo:#ad7b55;--c-sleep:#a08ae6;--c-bath:#5b9bcc;--c-pump:#d9739c;--c-med:#a283d6;--c-sym:#d98a45;--c-note:#a08a80;--c-night:#6a52b8;--c-nap:#7fb6d9;color-scheme:dark}
+html:root.night{--ctl:44px;--touch:48px;--tile-s:72px;--bg:#0c0604;--surface:#170d08;--surface2:#24140c;--fg:#ffd2bd;--muted:#c08a72;--line:#3a2216;--accent:#ff8a5c;--ok:#6fbf83;--warn:#e8a13a;--bad:#ff6a55;--ok-t:#6fbf83;--warn-t:#e8a13a;--bad-t:#ff7d6a;--on:#1a0c06;--textmax:1;--icomax:1;--c-breast:#ff7f63;--c-bottle:#e39a45;--c-diaper:#d8b448;--c-poo:#ad7b55;--c-sleep:#a08ae6;--c-bath:#5b9bcc;--c-pump:#d9739c;--c-med:#a283d6;--c-sym:#d98a45;--c-note:#a08a80;--c-night:#6a52b8;--c-nap:#7fb6d9;color-scheme:dark}
 html.night .dayonly{display:none!important}
 .cl{display:flex;flex-direction:column;gap:var(--sp-8);padding:var(--sp-16);border-radius:var(--r-16);background:var(--surface)}
 .cl .ch{display:flex;align-items:center;gap:var(--sp-8);font-weight:var(--fw-strong);font-size:var(--fs-body);color:var(--muted)}
@@ -419,17 +407,17 @@ html.night .now p{font-size:var(--fs-text)}
 .wk i.up{color:var(--ok-t)} .wk i.down{color:var(--warn-t)}
 .hgap{text-align:center;font-size:var(--fs-label);font-weight:var(--fw-text);color:var(--muted);padding:var(--sp-2) var(--sp-12)}
 /* v2.2: reglas de Apple HIG, Material 3 y Fluent 2 — espacios de 4 en 4, 8 tamaños de letra, toque de 44 o más, contraste 4.5:1 */
-.chip.on,.save .btn,.choice.on,.now .nb button:not(.sec),.pcard .pgo,.tbtns button.stop,.tile.on,.btn.pri,.btn.danger.arm,.toast.bad,.avatar,.gck.on{color:var(--on)}
-.choice.on small,.tile.on .sb{color:inherit;opacity:1}
+.chip.on,.save .btn,.choice.on,.now .nb button:not(.sec),.pcard .pgo,.tbtns button.stop,.btn.pri,.btn.danger.arm,.toast.bad,.avatar,.gck.on{color:var(--on)}
+.choice.on small{color:inherit;opacity:1}
 @supports (color:oklch(from red l c h)){
-.chip.on,.save .btn,.choice.on,.now .nb button:not(.sec),.pcard .pgo,.tbtns button.stop,.tile.on{background:oklch(from var(--c,var(--accent)) min(l,.54 + max(0,l - .64) * 1000) c h);color:oklch(from var(--c,var(--accent)) clamp(.2,(.64 - l) * 1000,1) calc(min(c,max(0,l - .64) * 1000) * .35) h)}
+.chip.on,.save .btn,.choice.on,.now .nb button:not(.sec),.pcard .pgo,.tbtns button.stop{background:oklch(from var(--c,var(--accent)) min(l,.54 + max(0,l - .64) * 1000) c h);color:oklch(from var(--c,var(--accent)) clamp(.2,(.64 - l) * 1000,1) calc(min(c,max(0,l - .64) * 1000) * .35) h)}
 .btn.pri,.avatar{background:oklch(from var(--accent) min(l,.54 + max(0,l - .64) * 1000) c h);color:oklch(from var(--accent) clamp(.2,(.64 - l) * 1000,1) calc(min(c,max(0,l - .64) * 1000) * .35) h)}
 .now .nk,.dk.on .lb{color:oklch(from var(--c,var(--c-breast)) min(l,var(--textmax)) c h)}
 }
 .toast.warn button,.toast.bad button{color:inherit}
 .small.muted,.cl .cq,.hint,.ev .ed,.row .rd,.sm .d,.pcard .s{font-weight:var(--fw-text)!important}
 /* el control se ve de --ctl y se toca en --touch */
-.pill,.dnf,.link,.sh .x,.ddet .x,.chip,.seg button,.tbtns button,.now .nb button,.supp,.sw,.cl .cb button,.pcard .pgo,.toast button{position:relative}
+.pill,.link,.sh .x,.ddet .x,.chip,.seg button,.tbtns button,.now .nb button,.supp,.sw,.cl .cb button,.pcard .pgo,.toast button{position:relative}
 .chip::after,.seg button::after,.tbtns button::after,.now .nb button::after,.supp::after,.sw::after,.cl .cb button::after,.toast button::after{content:"";position:absolute;inset:calc((var(--ctl) - var(--touch)) / 2 - var(--bw-1)) 0}
 .pill::after,.dnf::after,.link::after,.sh .x::after,.ddet .x::after{content:"";position:absolute;left:0;right:0;top:50%;height:var(--touch);transform:translateY(-50%)}
 .sh .x,.ddet .x{width:var(--touch);height:var(--touch)}
@@ -457,10 +445,8 @@ details.more>summary::-webkit-details-marker{display:none}
 details.more>summary::after{content:"▾"}
 details.more[open]>summary::after{transform:rotate(180deg)}
 details.more>summary:focus-visible{outline:var(--bw-2) solid var(--accent);outline-offset:var(--bw-2);border-radius:var(--r-8)}
-.dk .sb{white-space:normal}
 .dnf,.btn{text-align:center}
-.small4 .tile{padding-inline:0}
-@media (max-width:360px){.small4 .tile .lb,.seg button{font-size:var(--fs-label)}}
+@media (max-width:360px){.seg button{font-size:var(--fs-label)}}
 .supps:not(.c3) .supp{display:block}
 .supps:not(.c3) .supp .muted{display:block;padding-left:var(--sp-24);margin-top:var(--sp-2);white-space:nowrap}
 .chips.hora{grid-template-columns:repeat(auto-fit,minmax(var(--col-s),1fr))}
@@ -475,20 +461,31 @@ input:not([type=checkbox]):not([type=radio]){min-height:var(--touch)}
 /* única pantalla de carga: misma forma que Inicio, sin animación */
 .esq{display:flex;flex-direction:column;gap:var(--sp-12)}
 .esq i{display:block;min-height:var(--tile);border-radius:var(--r-16);background:var(--surface2)}
-.esq>i:first-child{min-height:var(--tile-s)}
-.esq>i:nth-child(2){min-height:calc(var(--tile) * 6)}
+.esq>i:first-child{width:68%;min-height:0;aspect-ratio:1;margin:var(--sp-24) auto;border-radius:var(--r-full)}
+.esq>i:nth-child(2){min-height:calc(var(--tile) + var(--touch))}
+.esq{gap:var(--sp-8)}
 .chk,.rxcita{min-height:var(--touch)}
 /* ajustes de la revisión visual */
-.seg,.small4{display:grid;grid-template-columns:repeat(auto-fit,minmax(var(--col-tab),1fr))}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(var(--col-tab),1fr))}
 .seg button{padding-inline:var(--sp-2);min-width:0}
 .seg.n6{grid-template-columns:repeat(6,minmax(0,1fr))}
 .seg.n6{gap:0}
 .link{padding:0;text-align:left}
 .grab{flex:none}
 .choice .e{padding:var(--sp-4) var(--sp-8);border-radius:var(--r-full)}
-.choice.on .e{background:color-mix(in srgb,var(--surface) 80%,transparent)}
 
 /* ===== pantallas: menú corto → tema ===== */
+/* icono de línea en su lugar: color del tipo, fondo tenue */
+.sh .ic{background:color-mix(in srgb,var(--c) 16%,var(--surface))}
+.ticon,.pcard .pi{background:var(--surface)}
+.sh .ic,.ticon,.pcard .pi,.ev .ei,.ddet .ei,.now .ni,.pt .pi,.choice .e,.quick button span,.dk .ic,.ley i{color:oklch(from var(--c) min(l,var(--icomax)) c h)}
+.choice.on .e,.dk.on .ic{color:inherit}.dk.on .ic{color:var(--on)}
+.now .ni,.pt .pi,.alert .ai,.choice .e,.quick button span,.ddet .ei{display:flex}
+.alert.bad .ai{color:var(--bad-t)}.alert.warn .ai,.avi .ico{color:var(--warn-t)}.alert.info .ai{color:var(--accent)}
+.choice .ico,.ticon .ico{width:var(--sp-24);height:var(--sp-24)}
+.btn .ico,.tbtns .ico,.cb .ico,.supp .ico,.rxcita .ico,.pl .tx .ico,.par .ico{width:var(--sp-16);height:var(--sp-16);vertical-align:-.15em;margin-right:var(--sp-4)}
+.pl .tx .ico,.supp .ico,.hlog .ico{color:var(--accent)}
+.par{white-space:nowrap}.par:first-child .ico{color:var(--c-bath)}.par .ico{color:var(--c-poo)}
 .ico{width:var(--icon-s);height:var(--icon-s);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .li{background:var(--surface);border-radius:var(--r-16);overflow:hidden}
 .li>*+*{border-top:var(--bw-1) solid var(--line)}
@@ -633,13 +630,99 @@ document.addEventListener('toggle', e => { const k = e.target.dataset && e.targe
 let F = null; // formulario de la hoja abierta
 
 /* ============ catálogos clínicos ============ */
+/* iconos de línea, todos de 24 y trazo 2: Lucide (licencia ISC, © Lucide Icons and Contributors); biberón, pañal, popó y malestar son de Tabler (licencia MIT, © Paweł Kuna); «pecho» es dibujo propio */
+const IC = {
+  'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  'baby': '<path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5"/><path d="M15 12h.01"/><path d="M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1"/><path d="M9 12h.01"/>',
+  'bell': '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+  'book-open': '<path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/>',
+  'calendar-days': '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/>',
+  'circle-help': '<circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/>',
+  'clock-3': '<circle cx="12" cy="12" r="10"/><path d="M12 6v6h4"/>',
+  'cloud': '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9"/>',
+  'droplets': '<path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05"/><path d="M12.56 6.6A11 11 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/>',
+  'graduation-cap': '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+  'heart-pulse': '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/><path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>',
+  'house': '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  'house-plus': '<path d="M12.35 21H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 .71-1.53l7-6a2 2 0 0 1 2.58 0l7 6A2 2 0 0 1 21 10v2.35"/><path d="M14.8 12.4a1 1 0 0 0-.8-.4h-4a1 1 0 0 0-1 1v8"/><path d="M15 18h6"/><path d="M18 15v6"/>',
+  'info': '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  'key-round': '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
+  'layout-grid': '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+  'library': '<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>',
+  'list-checks': '<path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/>',
+  'mail': '<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/>',
+  'milk': '<path d="M8 2h8"/><path d="M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2"/><path d="M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0"/>',
+  'moon': '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>',
+  'notebook-tabs': '<path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M15 2v20"/><path d="M15 7h5"/><path d="M15 12h5"/><path d="M15 17h5"/>',
+  'pill': '<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7"/><path d="m8.5 8.5 7 7"/>',
+  'route': '<path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="5" r="3"/>',
+  'scale': '<path d="M12 3v18"/><path d="m19 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"/><path d="m5 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M7 21h10"/>',
+  'settings': '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
+  'siren': '<path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/><path d="M21 12h1"/><path d="M18.5 4.5 18 5"/><path d="M2 12h1"/><path d="M12 2v1"/><path d="m4.929 4.929.707.707"/><path d="M12 12v6"/>',
+  'smartphone': '<rect x="6" y="2" width="12" height="20" rx="2" ry="2"/><path d="M12 18h.01"/>',
+  'sparkles': '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>',
+  'stethoscope': '<path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/>',
+  'syringe': '<path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/>',
+  'test-tube': '<path d="M14.5 2v17.5c0 1.4-1.1 2.5-2.5 2.5s-2.5-1.1-2.5-2.5V2"/><path d="M8.5 2h7"/><path d="M14.5 16h-5"/>',
+  'timer': '<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>',
+  'trending-up': '<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>',
+  'user': '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  'activity': '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
+  'alarm-clock': '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/><path d="M6.38 18.7 4 21"/><path d="M17.64 18.67 20 21"/>',
+  'arrow-right': '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  'arrow-left-right': '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
+  'asterisk': '<path d="M12 5v14"/><path d="m18.065 8.496-12.125 7"/><path d="m5.94 8.504 12.125 7"/>',
+  'bath': '<path d="M10 4 8 6"/><path d="M17 19v2"/><path d="M2 12h20"/><path d="M7 19v2"/><path d="M9 5 7.621 3.621A2.121 2.121 0 0 0 4 5v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>',
+  'bed': '<path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/>',
+  'brain': '<path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294"/><path d="M17.996 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.465"/><path d="M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.465"/><path d="M6.004 5.125a4 4 0 0 0-2.526 5.77"/>',
+  'cake': '<path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3"/><path d="M12 8v3"/><path d="M17 8v3"/><path d="M7 4h.01"/><path d="M12 4h.01"/><path d="M17 4h.01"/>',
+  'check': '<path d="M20 6 9 17l-5-5"/>',
+  'circle': '<circle cx="12" cy="12" r="10"/>',
+  'circle-check': '<circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/>',
+  'droplet': '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7"/>',
+  'eye': '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
+  'footprints': '<path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0"/><path d="M16 17h4"/><path d="M4 13h4"/>',
+  'frown': '<path d="M15 10V9"/><path d="M9 10V9"/><path d="M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="12" r="10"/>',
+  'hand': '<path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+  'history': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+  'hourglass': '<path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>',
+  'lightbulb': '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+  'life-buoy': '<circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/><circle cx="12" cy="12" r="4"/>',
+  'meh': '<path d="M15 10V9"/><path d="M8 16h8"/><path d="M9 10V9"/><circle cx="12" cy="12" r="10"/>',
+  'message-circle': '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/>',
+  'notebook-pen': '<path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/>',
+  'pause': '<rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/>',
+  'play': '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
+  'plus': '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  'rotate-ccw': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  'ruler': '<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/>',
+  'smile': '<path d="M15 10V9"/><path d="M16.472 15a6 6 0 0 1-8.943 0"/><path d="M9 10V9"/><circle cx="12" cy="12" r="10"/>',
+  'soap-dispenser-droplet': '<path d="M10.5 2v4"/><path d="M14 2H7a2 2 0 0 0-2 2"/><path d="M19.29 14.76A6.67 6.67 0 0 1 17 11a6.6 6.6 0 0 1-2.29 3.76c-1.15.92-1.71 2.04-1.71 3.19 0 2.22 1.8 4.05 4 4.05s4-1.83 4-4.05c0-1.16-.57-2.26-1.71-3.19"/><path d="M9.607 21H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h7V7a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/>',
+  'soup': '<path d="M11.248 3c.273.1.808.53.747 1.36-.05.83-.938 1.2-.989 2.02-.06.78.333 1.24.727 1.62"/><path d="M16.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.725 1.62"/><path d="M19.5 12 22 6"/><path d="M4 12a1 1 0 0 0-.99 1.133A9 9 0 0 0 12 21a9 9 0 0 0 8.99-7.867A1 1 0 0 0 20 12z"/><path d="M6.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.735 1.62"/><path d="M7 21h10"/>',
+  'sprout': '<path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3"/><path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4"/><path d="M5 21h14"/>',
+  'square': '<rect width="18" height="18" x="3" y="3" rx="2"/>',
+  'sun': '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+  'thermometer': '<path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0"/>',
+  'trash-2': '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  'triangle-alert': '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  'upload': '<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',
+  'wifi-off': '<path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/>',
+  'thumbs-up': '<path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88"/><path d="M7 10v12"/>',
+  'thumbs-down': '<path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88"/><path d="M17 14V2"/>',
+  'biberon': '<path d="M5 10h14"/><path d="M12 2v2"/><path d="M12 4a5 5 0 0 1 5 5v11a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-11a5 5 0 0 1 5 -5"/>',
+  'panal': '<path d="M3 8.323c0 -.579 0 -.868 .044 -1.11a2.7 2.7 0 0 1 2.17 -2.169c.239 -.044 .529 -.044 1.109 -.044h11.353c.579 0 .868 0 1.11 .044a2.7 2.7 0 0 1 2.169 2.17c.044 .24 .044 .53 .044 1.11v2.676a9 9 0 0 1 -18 0l.001 -2.677"/><path d="M17 9h4"/><path d="M3 9h4"/><path d="M14.25 19.7v-1.4a6.3 6.3 0 0 1 6.3 -6.3"/><path d="M9.75 19.7v-1.4a6.3 6.3 0 0 0 -6.3 -6.3"/>',
+  'popo': '<path d="M10 12h.01"/><path d="M14 12h.01"/><path d="M10 16a3.5 3.5 0 0 0 4 0"/><path d="M11 4c2 0 3.5 1.5 3.5 4l.164 0a2.5 2.5 0 0 1 2.196 3.32a3 3 0 0 1 1.615 3.063a3 3 0 0 1 -1.299 5.607l-.176 0h-10a3 3 0 0 1 -1.474 -5.613a3 3 0 0 1 1.615 -3.062a2.5 2.5 0 0 1 2.195 -3.32l.164 0c1.5 0 2.5 -2 1.5 -4l0 .005"/>',
+  'malestar': '<path d="M12 21a9 9 0 1 1 0 -18a9 9 0 0 1 0 18"/><path d="M9 10h-.01"/><path d="M15 10h-.01"/><path d="M8 16l1 -1l1.5 1l1.5 -1l1.5 1l1.5 -1l1 1"/>',
+  'pecho': '<circle cx="9.5" cy="5" r="3"/><path d="M3.5 21v-4.5A6 6 0 0 1 9.5 11c2.2 0 3.6.8 4.6 2"/><circle cx="16.5" cy="14" r="2.5"/><path d="M8.5 16.5c.6 2.8 2.7 4.5 6 4.5h4a2 2 0 0 0 2-2"/>',
+};
+const ico = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
 const TYPES = {
-  breast: { n: 'Pecho', e: '🤱', c: 'breast' }, bottle: { n: 'Biberón', e: '🍼', c: 'bottle' },
-  diaper: { n: 'Pañal', e: '🧷', c: 'diaper' }, sleep: { n: 'Sueño', e: '😴', c: 'sleep' },
-  tummy: { n: 'Barriga', e: '🐢', c: 'tummy' }, solid: { n: 'Sólidos', e: '🥣', c: 'solid' },
-  pump: { n: 'Extracción', e: '🫙', c: 'pump' }, temp: { n: 'Temperatura', e: '🌡️', c: 'temp' },
-  med: { n: 'Medicina', e: '💊', c: 'med' }, symptom: { n: 'Síntoma', e: '🤒', c: 'sym' },
-  bath: { n: 'Baño', e: '🛁', c: 'bath' }, note: { n: 'Nota', e: '📝', c: 'note' },
+  breast: { n: 'Pecho', e: 'pecho', c: 'breast' }, bottle: { n: 'Biberón', e: 'biberon', c: 'bottle' },
+  diaper: { n: 'Pañal', e: 'panal', c: 'diaper' }, sleep: { n: 'Sueño', e: 'moon', c: 'sleep' },
+  tummy: { n: 'Barriga', e: 'baby', c: 'tummy' }, solid: { n: 'Sólidos', e: 'soup', c: 'solid' },
+  pump: { n: 'Extracción', e: 'milk', c: 'pump' }, temp: { n: 'Temperatura', e: 'thermometer', c: 'temp' },
+  med: { n: 'Medicina', e: 'pill', c: 'med' }, symptom: { n: 'Síntoma', e: 'malestar', c: 'sym' },
+  bath: { n: 'Baño', e: 'bath', c: 'bath' }, note: { n: 'Nota', e: 'notebook-pen', c: 'note' },
 };
 const STOOL = [
   { id: 'amarillo', n: 'Amarillo mostaza', hex: '#e3b23c' },
@@ -813,7 +896,7 @@ function pumpInfo() { // [cuándo, por qué, estado]
 }
 function pumpCard() {
   const p = pumpInfo(); if (!p) return '';
-  return `<button class="pcard ${p[2]}" style="--c:var(--c-pump)" data-a="open" data-v="pump"><div class="pi">🫙</div><div style="min-width:0"><div class="k">Próxima extracción</div><div class="v">${p[0]}</div><div class="s">${esc(p[1])}</div></div><div class="pgo">Registrar</div></button>`;
+  return `<button class="pcard ${p[2]}" style="--c:var(--c-pump)" data-a="open" data-v="pump"><div class="pi">${ico('milk')}</div><div style="min-width:0"><div class="k">Próxima extracción</div><div class="v">${p[0]}</div><div class="s">${esc(p[1])}</div></div><div class="pgo">Registrar</div></button>`;
 }
 function copyText(text, okMsg) {
   const done = () => toast(okMsg);
@@ -888,7 +971,7 @@ function titleOf(e) {
   if (e.type === 'sleep') return sleepKind(e.t);
   return TYPES[e.type] ? TYPES[e.type].n : e.type;
 }
-function iconOf(e) { if (e.type === 'diaper') return e.poo ? '💩' : '💧'; return TYPES[e.type] ? TYPES[e.type].e : '•'; }
+function iconOf(e) { if (e.type === 'diaper') return e.poo ? 'popo' : 'droplet'; return TYPES[e.type] ? TYPES[e.type].e : 'circle'; }
 function colorOf(e) { if (e.type === 'diaper' && e.poo) return 'poo'; return TYPES[e.type] ? TYPES[e.type].c : 'note'; }
 const sideName = s => s === 'L' ? 'izquierdo' : s === 'R' ? 'derecho' : 'ambos';
 const sleepKind = t => { const h = new Date(t).getHours(); return (h >= 19 || h < 6) ? 'Sueño nocturno' : 'Siesta'; };
@@ -965,9 +1048,9 @@ const B = {
       }
       for (const name in res.meta || {}) S.meta[name] = res.meta[name];
       const a = S.meta.active || {};
-      if (S.loaded) for (const k of ['breast', 'sleep', 'tummy']) if (a[k] && (!prevActive[k] || prevActive[k].t !== a[k].t) && a[k].by && a[k].by !== S.me) toast(`${a[k].by} inició: ${k === 'breast' ? '🤱 Lactancia' : k === 'sleep' ? '😴 Durmiendo' : '🐢 Tiempo de barriga'}`, { kind: 'info' });
+      if (S.loaded) for (const k of ['breast', 'sleep', 'tummy']) if (a[k] && (!prevActive[k] || prevActive[k].t !== a[k].t) && a[k].by && a[k].by !== S.me) toast(`${a[k].by} inició: ${k === 'breast' ? 'Lactancia' : k === 'sleep' ? 'Durmiendo' : 'Tiempo de barriga'}`, { kind: 'info' });
       for (const op of this.outbox) this.applyLocal(op); // lo que aún no llega a la hoja se conserva
-      fresh.slice(0, 3).forEach(e => toast(`${e.by} registró ${iconOf(e)} ${titleOf(e)} · ${fmtT(e.t)}`, { kind: 'info' }));
+      fresh.slice(0, 3).forEach(e => toast(`${e.by} registró ${titleOf(e)} · ${fmtT(e.t)}`, { kind: 'info' }));
     }
     S.loaded = true; S.rev++;
     LS.set('bb_cache', { u: this.cfg.u, ver: this.ver, days: S.days, meta: S.meta });
@@ -1012,14 +1095,14 @@ const B = {
         for (const id in evs) { const e = evs[id]; if (!e) continue; if (!S.seen.has(id)) { S.seen.add(id); if (S.loaded && e.by && e.by !== S.me && Date.now() - (e.at || e.t) < 3 * MIN) fresh.push(Object.assign({ id }, e)); } }
       }
       S.loaded = true; S.rev++; render();
-      fresh.slice(0, 3).forEach(e => toast(`${e.by} registró ${iconOf(e)} ${titleOf(e)} · ${fmtT(e.t)}`, { kind: 'info' }));
+      fresh.slice(0, 3).forEach(e => toast(`${e.by} registró ${titleOf(e)} · ${fmtT(e.t)}`, { kind: 'info' }));
     }, err => { S.offline = true; render(); toast(err && err.code === 'permission-denied' ? 'Tu correo no está autorizado en las reglas de Firebase. Revisa la lista de correos.' : 'No se pudo conectar con la bitácora compartida (' + (err && err.code) + ').', { kind: 'bad', ms: 8000 }); });
     this.db.collection('meta').onSnapshot(snap => {
       const prevActive = S.meta.active || {};
       for (const d of snap.docs) S.meta[d.id] = d.data() || {};
       const a = S.meta.active || {};
       if (S.metaLoaded) for (const k of ['breast', 'sleep', 'tummy']) {
-        if (a[k] && (!prevActive[k] || prevActive[k].t !== a[k].t) && a[k].by && a[k].by !== S.me) toast(`${a[k].by} inició: ${k === 'breast' ? '🤱 Lactancia' : k === 'sleep' ? '😴 Durmiendo' : '🐢 Tiempo de barriga'}`, { kind: 'info' });
+        if (a[k] && (!prevActive[k] || prevActive[k].t !== a[k].t) && a[k].by && a[k].by !== S.me) toast(`${a[k].by} inició: ${k === 'breast' ? 'Lactancia' : k === 'sleep' ? 'Durmiendo' : 'Tiempo de barriga'}`, { kind: 'info' });
       }
       S.metaLoaded = true; S.rev++; render(); if (F) refreshSheetIfTimer();
     }, () => { });
@@ -1162,7 +1245,7 @@ function commit(ev, opts = {}) {
   const { id, ...body } = ev;
   B.patchDay(key, { events: { [id]: body } }).then(() => { }, () => { });
   if (!opts.keepSheet) closeSheet();
-  toast(`${iconOf(ev)} ${titleOf(ev)} · ${fmtT(ev.t)} guardado`, { action: 'Deshacer', fn: () => removeEvent(key, id, true) });
+  toast(`${titleOf(ev)} · ${fmtT(ev.t)} guardado`, { action: 'Deshacer', fn: () => removeEvent(key, id, true) });
   if (opts.after) opts.after(ev);
 }
 function removeEvent(key, id, silent) { B.patchDay(key, { events: { [id]: null } }).then(() => { }, () => { }); if (!silent) toast('Registro eliminado'); else toast('Se deshizo el registro'); }
@@ -1172,9 +1255,9 @@ function showDup(ev, d, opts) {
   const isMed = ev.type === 'med';
   F = Object.assign(F || {}, { dupEv: ev, dupOpts: opts, type: F ? F.type : ev.type });
   sheetEl.innerHTML = `<div class="grab"></div>
-  <div class="sh" style="--c:var(--${isMed ? 'bad' : 'warn'})"><div class="ic">⚠️</div><h2>¿Ya se había registrado?</h2><button class="x" data-a="close" aria-label="Cerrar">✕</button></div>
-  <div class="alert ${isMed ? 'bad' : 'warn'}"><div class="ai">${iconOf(d)}</div><div><b>${esc(who)} ${esc(titleOf(d).toLowerCase())}</b><span>${esc(describe(d))} · a las ${fmtT(d.t)} (${d.t <= Date.now() ? 'hace ' + durTxt(mins) : 'en ' + durTxt(mins)})</span></div></div>
-  ${isMed ? `<div class="hint">Antes de repetir una dosis, confirma el intervalo indicado por su pediatra.</div>` : `<div class="hint">Tu registro sería: ${iconOf(ev)} ${esc(titleOf(ev))} · ${esc(describe(ev))} · ${fmtT(ev.t)}</div>`}
+  <div class="sh" style="--c:var(--${isMed ? 'bad' : 'warn'})"><div class="ic">${ico('triangle-alert')}</div><h2>¿Ya se había registrado?</h2><button class="x" data-a="close" aria-label="Cerrar">✕</button></div>
+  <div class="alert ${isMed ? 'bad' : 'warn'}"><div class="ai">${ico(iconOf(d))}</div><div><b>${esc(who)} ${esc(titleOf(d).toLowerCase())}</b><span>${esc(describe(d))} · a las ${fmtT(d.t)} (${d.t <= Date.now() ? 'hace ' + durTxt(mins) : 'en ' + durTxt(mins)})</span></div></div>
+  ${isMed ? `<div class="hint">Antes de repetir una dosis, confirma el intervalo indicado por su pediatra.</div>` : `<div class="hint">Tu registro sería: ${esc(titleOf(ev))} · ${esc(describe(ev))} · ${fmtT(ev.t)}</div>`}
   <div class="btns"><button class="btn" data-a="dup-no">Es el mismo, no guardar</button><button class="btn pri" data-a="dup-yes">Es otro, guardar</button></div>`;
   openBackdrop();
 }
@@ -1218,8 +1301,8 @@ function render() {
   if (nada && S.offline && usaDatos && v !== 'inicio') { $('#v-' + v).innerHTML = sinDatos(); return; }
   if (v === 'inicio') renderHome(); else if (v === 'bitacora') renderLog(); else if (v === 'salud') renderHealth(); else if (v === 'guia') renderGuide(); else renderSettings();
 }
-const esqueleto = () => `<div class="esq" role="status" aria-label="Cargando la bitácora"><i></i><i></i><div class="small4"><i></i><i></i><i></i><i></i></div><i></i></div>`;
-const sinDatos = () => `<div class="alert warn"><div class="ai">📶</div><div><b>No se pudieron cargar los registros</b><span>Revisa la conexión. Lo que anotes se enviará al volver.</span><div class="btns" style="margin-top:var(--sp-8)"><button class="btn" data-a="recargar">Reintentar</button></div></div></div>`;
+const esqueleto = () => `<div class="esq" role="status" aria-label="Cargando la bitácora"><i></i><i></i><i></i><i></i></div>`;
+const sinDatos = () => `<div class="alert warn"><div class="ai">${ico('wifi-off')}</div><div><b>No se pudieron cargar los registros</b><span>Revisa la conexión. Lo que anotes se enviará al volver.</span><div class="btns" style="margin-top:var(--sp-8)"><button class="btn" data-a="recargar">Reintentar</button></div></div></div>`;
 function renderTop() {
   const p = S.meta.profile || {}, listo = S.loaded || S.mode === 'signin', name = listo ? p.name || 'José Gabriel' : p.name || 'Bitácora';
   const ini = name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
@@ -1230,20 +1313,18 @@ function renderTop() {
       : `<div class="baby" data-a="profile" role="button" tabindex="0" style="cursor:pointer"><div class="avatar">${esc(ini)}</div><div style="min-width:0"><h1>${esc(name)}</h1><p>${listo ? esc(ageTxt().replace(/ semanas?( y )?/g, ' sem ')) : S.offline ? 'Sin conexión' : 'Cargando…'}</p></div></div><button class="pill" data-a="who">${esc(S.me || '¿Quién eres?')}</button>`)
     + (tira ? `<button class="tira" data-a="ir" data-v="ajustes/sincronizacion">${tira}</button>` : '');
 }
-function tileHtml(type, sub, on, big) {
-  const t = TYPES[type];
-  return `<button class="tile ${on ? 'on' : ''}" style="--c:var(--c-${t.c})" data-a="open" data-v="${type}"><div class="ic">${t.e}</div><div class="lb">${on && type === 'sleep' ? 'Despertó' : t.n}</div>${sub ? `<div class="sb">${sub}</div>` : ''}</button>`;
+function masTipos() { return ['pump', 'med', 'symptom', 'note', ...OPT.filter(t => !isHidden(t))]; 
 }
 function timerCards() {
   const a = S.meta.active || {}; let out = ''; const now = Date.now();
   if (a.breast) {
     const b = a.breast;
-    out += `<div class="tcard" style="--c:var(--c-breast)"><div class="ticon">🤱</div><div class="tt">Lactando · lado ${sideName(b.side)}${b.paused ? ' (en pausa)' : ''}</div><div class="tclock" data-tick="breast">${clock(breastTotal(b, now))}</div>
+    out += `<div class="tcard" style="--c:var(--c-breast)"><div class="ticon">${ico('pecho')}</div><div class="tt">Lactando · lado ${sideName(b.side)}${b.paused ? ' (en pausa)' : ''}</div><div class="tclock" data-tick="breast">${clock(breastTotal(b, now))}</div>
     <div class="tsub" data-tick="breast-sub">Izq ${clock(sideMs(b, 'L', now))} · Der ${clock(sideMs(b, 'R', now))} · inició ${esc(b.by || '')} a las ${fmtT(b.t)}</div>
-    <div class="tbtns"><button data-a="bswitch">⇄ ${b.side === 'L' ? 'Derecho' : 'Izquierdo'}</button><button data-a="bpause">${b.paused ? '▶ Seguir' : '⏸ Pausa'}</button><button class="stop" data-a="bstop">Terminar</button></div></div>`;
+    <div class="tbtns"><button data-a="bswitch">${ico('arrow-left-right')}${b.side === 'L' ? 'Derecho' : 'Izquierdo'}</button><button data-a="bpause">${b.paused ? ico('play') + 'Seguir' : ico('pause') + 'Pausa'}</button><button class="stop" data-a="bstop">Terminar</button></div></div>`;
   }
   if (a.tummy) {
-    out += `<div class="tcard" style="--c:var(--c-tummy)"><div class="ticon">🐢</div><div class="tt">Tiempo de barriga</div><div class="tclock" data-since="${a.tummy.t}">${clock(now - a.tummy.t)}</div>
+    out += `<div class="tcard" style="--c:var(--c-tummy)"><div class="ticon">${ico('baby')}</div><div class="tt">Tiempo de barriga</div><div class="tclock" data-since="${a.tummy.t}">${clock(now - a.tummy.t)}</div>
     <div class="tsub">Desde las ${fmtT(a.tummy.t)} · ${esc(a.tummy.by || '')}</div><div class="tbtns"><button data-a="tcancel">Cancelar</button><button class="stop" data-a="tstop">Terminar</button></div></div>`;
   }
   return out;
@@ -1253,22 +1334,22 @@ function alertsHtml(todos) { // en Inicio, lo grave completo y lo demás en un r
   const t24 = E.filter(e => e.type === 'temp' && now - e.t < DAY);
   const hot = t24.find(e => Number(e.c) >= 38);
   if (hot) out.push(m != null && m < 3
-    ? ['bad', '🚨', 'Fiebre en menor de 3 meses', `${Number(hot.c).toFixed(1)} °C a las ${fmtT(hot.t)}. Acude a urgencias o llama al pediatra ahora, aunque se vea bien.`]
-    : ['warn', '🌡️', 'Fiebre registrada', `${Number(hot.c).toFixed(1)} °C a las ${fmtT(hot.t)}. Vigila hidratación y llama al pediatra si dura más de 48 h, pasa de 39 °C o lo notas decaído.`]);
+    ? ['bad', 'siren', 'Fiebre en menor de 3 meses', `${Number(hot.c).toFixed(1)} °C a las ${fmtT(hot.t)}. Acude a urgencias o llama al pediatra ahora, aunque se vea bien.`]
+    : ['warn', 'thermometer', 'Fiebre registrada', `${Number(hot.c).toFixed(1)} °C a las ${fmtT(hot.t)}. Vigila hidratación y llama al pediatra si dura más de 48 h, pasa de 39 °C o lo notas decaído.`]);
   const badPoo = E.find(e => e.type === 'diaper' && e.poo && now - e.t < 2 * DAY && STOOL.find(s => s.id === e.color && s.alert));
-  if (badPoo) { const c = STOOL.find(s => s.id === badPoo.color); out.push([c.alert, '💩', 'Color de popó para revisar: ' + c.n.toLowerCase(), c.id === 'blanco' || c.id === 'palido' ? 'Las heces pálidas, blancas o grises pueden indicar un problema del hígado (atresia de vías biliares). Muéstrale la foto o el pañal al pediatra hoy.' : 'Coméntalo con el pediatra. Si hay sangre abundante o el bebé está decaído, acude a urgencias.']); }
-  const ab = activeOf('breast'); if (ab && breastTotal(ab) > 60 * MIN) out.push(['info', '⏱️', 'La toma lleva más de 1 hora', '¿Se quedó corriendo el temporizador? Toca Terminar o edita el registro.']);
+  if (badPoo) { const c = STOOL.find(s => s.id === badPoo.color); out.push([c.alert, 'popo', 'Color de popó para revisar: ' + c.n.toLowerCase(), c.id === 'blanco' || c.id === 'palido' ? 'Las heces pálidas, blancas o grises pueden indicar un problema del hígado (atresia de vías biliares). Muéstrale la foto o el pañal al pediatra hoy.' : 'Coméntalo con el pediatra. Si hay sangre abundante o el bebé está decaído, acude a urgencias.']); }
+  const ab = activeOf('breast'); if (ab && breastTotal(ab) > 60 * MIN) out.push(['info', 'timer', 'La toma lleva más de 1 hora', '¿Se quedó corriendo el temporizador? Toca Terminar o edita el registro.']);
   const d = dol(); const hour = new Date().getHours();
-  if (d != null && d >= 1 && hour >= 18) { const st = dayStats(todayKey()); const tg = wetTarget(); if (st.wet < Math.ceil(tg * 0.6)) out.push(['warn', '💧', 'Pocos pañales mojados hoy', `${st.wet} de ${tg}+ esperados a esta edad. Si sigue así o la orina es muy oscura, consulta al pediatra.`]); }
-  const nf = nextFeed(now); if (nf && nf.due && !activeOf('breast') && now > nf.due && now - nf.due < 6 * 3600000) out.push(['warn', '🍼', 'Toca comer: van ' + durTxt((now - nf.ses.start) / MIN) + ' desde la última toma', (activeOf('sleep') && nf.fp.wake ? 'Despiértalo para comer. ' : '') + 'A su edad el máximo es ' + durTxt(nf.lim) + ' entre tomas. Si ya comió, regístralo.', 'toma']);
-  const caja = ([k, i, t, s]) => `<div class="alert ${k}"><div class="ai">${i}</div><div><b>${esc(t)}</b><span>${esc(s)}</span></div></div>`;
+  if (d != null && d >= 1 && hour >= 18) { const st = dayStats(todayKey()); const tg = wetTarget(); if (st.wet < Math.ceil(tg * 0.6)) out.push(['warn', 'droplet', 'Pocos pañales mojados hoy', `${st.wet} de ${tg}+ esperados a esta edad. Si sigue así o la orina es muy oscura, consulta al pediatra.`]); }
+  const nf = nextFeed(now); if (nf && nf.due && !activeOf('breast') && now > nf.due && now - nf.due < 6 * 3600000) out.push(['warn', 'biberon', 'Toca comer: van ' + durTxt((now - nf.ses.start) / MIN) + ' desde la última toma', (activeOf('sleep') && nf.fp.wake ? 'Despiértalo para comer. ' : '') + 'A su edad el máximo es ' + durTxt(nf.lim) + ' entre tomas. Si ya comió, regístralo.', 'toma']);
+  const caja = ([k, i, t, s]) => `<div class="alert ${k}"><div class="ai">${ico(i)}</div><div><b>${esc(t)}</b><span>${esc(s)}</span></div></div>`;
   if (todos) return out.map(caja).join('');
   const leves = out.filter(x => x[0] !== 'bad' && x[4] !== 'toma'); // la toma ya sale bajo el reloj
-  return out.filter(x => x[0] === 'bad').map(caja).join('') + (leves.length ? `<button class="avi" data-a="ir" data-v="inicio/avisos"><span aria-hidden="true">${leves[0][1]}</span><span class="tx">${esc(leves[0][2])}</span>${leves.length > 1 ? `<span class="rs">y ${leves.length - 1} más</span>` : ''}</button>` : '');
+  return out.filter(x => x[0] === 'bad').map(caja).join('') + (leves.length ? `<button class="avi" data-a="ir" data-v="inicio/avisos">${ico(leves[0][1])}<span class="tx">${esc(leves[0][2])}</span>${leves.length > 1 ? `<span class="rs">y ${leves.length - 1} más</span>` : ''}</button>` : '');
 }
 function evRow(e, k = todayKey()) {
   const day = e._day !== k ? fmtDs(e.t) : k !== todayKey() ? ' ' : '';
-  return `<button class="ev" style="--c:var(--c-${colorOf(e)})" data-a="edit" data-id="${esc(e.id)}" data-day="${esc(e._day)}"><div class="ei">${iconOf(e)}</div><div style="min-width:0"><div class="et">${esc(titleOf(e))}${e.by ? `<span class="who">${esc(e.by)}</span>` : ''}</div><div class="ed">${esc(detalle(e))}${e.note ? (detalle(e) ? ' · ' : '') + '“' + esc(e.note) + '”' : ''}${e.text ? '“' + esc(e.text) + '”' : ''}</div></div><div class="eh">${fmtT(e.t)}<small>${day || agoTxt(e.t).replace('hace ', '')}</small></div></button>`;
+  return `<button class="ev" style="--c:var(--c-${colorOf(e)})" data-a="edit" data-id="${esc(e.id)}" data-day="${esc(e._day)}"><div class="ei">${ico(iconOf(e))}</div><div style="min-width:0"><div class="et">${esc(titleOf(e))}${e.by ? `<span class="who">${esc(e.by)}</span>` : ''}</div><div class="ed">${esc(detalle(e))}${e.note ? (detalle(e) ? ' · ' : '') + '“' + esc(e.note) + '”' : ''}${e.text ? '“' + esc(e.text) + '”' : ''}</div></div><div class="eh">${fmtT(e.t)}<small>${day || agoTxt(e.t).replace('hace ', '')}</small></div></button>`;
 }
 
 /* ---- Salud ---- */
@@ -1345,7 +1426,7 @@ function openSheet(type, init = {}) {
 function renderSheet() { if (!F) return; const sc = sheetEl.scrollTop; sheetEl.innerHTML = '<div class="grab"></div>' + SHEETS[F.type].render(); sheetEl.scrollTop = sc; }
 function refreshSheetIfTimer() { if (F && ['breast', 'sleep', 'tummy'].includes(F.type) && !F.dupEv) renderSheet(); }
 const mas = (k, titulo, texto) => `<details class="more" data-k="${k}" ${OPEN[k] ? 'open' : ''}><summary>${titulo}</summary><div class="small muted">${texto}</div></details>`;
-function head(title, emoji, c) { return `<div class="sh" style="--c:var(--c-${c})"><div class="ic">${emoji}</div><h2>${esc(title)}</h2><button class="x" data-a="close" aria-label="Cerrar">✕</button></div>`; }
+function head(title, icono, c) { return `<div class="sh" style="--c:var(--c-${c})"><div class="ic">${ico(icono)}</div><h2>${esc(title)}</h2><button class="x" data-a="close" aria-label="Cerrar">✕</button></div>`; }
 function timeRow(label = '¿A qué hora?', opts = [0, 5, 15, 30, 60]) {
   return `<div class="field"><div class="flabel">${label}</div><div class="chips hora">${opts.map(v => `<button class="chip ${F.tMode === String(v) ? 'on' : ''}" data-a="ago" data-v="${v}">${v === 0 ? 'Ahora' : v < 60 ? '−' + v + ' min' : '−' + v / 60 + ' h'}</button>`).join('')}<input type="time" class="tinput ${F.tMode === 'custom' ? 'on' : ''}" id="f-time" value="${fmtT(F.t)}" aria-label="Hora exacta"></div></div>`;
 }
@@ -1371,16 +1452,16 @@ const SHEETS = {
     render() {
       const k = F.kind;
       const cr = rxPlan().filter(x => x.how === 'panal' && rxOn(x));
-      return head('Pañal', '🧷', 'diaper') + wrapC('diaper', timeRow() + (cr.length ? `<div class="small muted" style="font-weight:var(--fw-text);margin-top:calc(var(--sp-8) * -1)">🧴 Recuerda: ${cr.map(x => esc(x.n)).join(', ')}</div>` : '') + `
+      return head('Pañal', 'panal', 'diaper') + wrapC('diaper', timeRow() + (cr.length ? `<div class="small muted" style="font-weight:var(--fw-text);margin-top:calc(var(--sp-8) * -1)">Recuerda: ${cr.map(x => esc(x.n)).join(', ')}</div>` : '') + `
       <div class="choices">
-        <button class="choice" style="--c:var(--c-diaper)" data-a="diaper-pee"><span class="e">💧</span>Pipí<small>Se guarda al tocar</small></button>
-        <button class="choice ${k === 'poo' ? 'on' : ''}" style="--c:var(--c-poo)" data-a="set" data-k="kind" data-v="poo"><span class="e">💩</span>Popó</button>
-        <button class="choice ${k === 'both' ? 'on' : ''}" style="--c:var(--c-poo)" data-a="set" data-k="kind" data-v="both"><span class="e">💧💩</span>Ambos</button>
+        <button class="choice" style="--c:var(--c-diaper)" data-a="diaper-pee"><span class="e">${ico('droplet')}</span>Pipí<small>Se guarda al tocar</small></button>
+        <button class="choice ${k === 'poo' ? 'on' : ''}" style="--c:var(--c-poo)" data-a="set" data-k="kind" data-v="poo"><span class="e">${ico('popo')}</span>Popó</button>
+        <button class="choice ${k === 'both' ? 'on' : ''}" style="--c:var(--c-poo)" data-a="set" data-k="kind" data-v="both"><span class="e">${ico('droplet')}${ico('popo')}</span>Ambos</button>
       </div>
       ${k ? `<div class="field"><div class="flabel">Color</div><div class="swatches">${STOOL.map(s => `<button class="sw ${F.color === s.id ? 'on' : ''}" data-a="set" data-k="color" data-v="${s.id}"><i style="background:${s.hex}"></i>${esc(s.n)}</button>`).join('')}</div></div>
       <div class="field"><div class="flabel">Consistencia</div>${chips('texture', TEXTURE)}</div>
-      ${STOOL.find(s => s.id === F.color && s.alert) ? `<div class="alert ${STOOL.find(s => s.id === F.color).alert}"><div class="ai">⚠️</div><div><b>Color para revisar con el pediatra</b><span>${F.color === 'blanco' || F.color === 'palido' ? 'Compáralo con la tarjeta colorimétrica de su cartilla. Las heces pálidas o blancas requieren valoración el mismo día.' : 'Toma una foto del pañal para mostrarla en la consulta.'}</span></div></div>` : ''}
-      ${(F.color === 'negro' || F.color === 'meconio' || F.color === 'verde') && rxPlan().some(x => x.how === 'toma' && rxOn(x) && /hierro|fer/i.test(x.n + ' ' + (x.alias || []).join(' '))) ? `<div class="hint">🩸 Con el hierro, la popó verde muy oscura o negra es esperable. Avisa al pediatra si es negra y pegajosa como chapopote, tiene sangre o lo ves decaído.</div>` : ''}
+      ${STOOL.find(s => s.id === F.color && s.alert) ? `<div class="alert ${STOOL.find(s => s.id === F.color).alert}"><div class="ai">${ico('triangle-alert')}</div><div><b>Color para revisar con el pediatra</b><span>${F.color === 'blanco' || F.color === 'palido' ? 'Compáralo con la tarjeta colorimétrica de su cartilla. Las heces pálidas o blancas requieren valoración el mismo día.' : 'Toma una foto del pañal para mostrarla en la consulta.'}</span></div></div>` : ''}
+      ${(F.color === 'negro' || F.color === 'meconio' || F.color === 'verde') && rxPlan().some(x => x.how === 'toma' && rxOn(x) && /hierro|fer/i.test(x.n + ' ' + (x.alias || []).join(' '))) ? `<div class="hint">Con el hierro, la popó verde muy oscura o negra es esperable. Avisa al pediatra si es negra y pegajosa como chapopote, tiene sangre o lo ves decaído.</div>` : ''}
       ${saveBtn('Guardar ' + (k === 'both' ? 'pipí y popó' : 'popó'))}` : ''}`);
     },
     save() { commitOrDup({ type: 'diaper', t: F.t, pee: F.kind === 'both', poo: true, color: F.color, texture: F.texture }); }
@@ -1389,14 +1470,14 @@ const SHEETS = {
     init: () => { const lb = lastOf('breast'); const f = lb ? (lb.first || lb.side) : null; return { side: f === 'L' ? 'R' : f === 'R' ? 'L' : null, msideL: 10, msideR: 0, mside: f === 'L' ? 'R' : 'L' }; },
     render() {
       const b = activeOf('breast');
-      if (b) return head('Lactancia en curso', '🤱', 'breast') + timerCards().split('<div class="tcard"').filter(x => x.includes('Lactando')).map(x => '<div class="tcard"' + x).join('');
+      if (b) return head('Lactancia en curso', 'pecho', 'breast') + timerCards().split('<div class="tcard"').filter(x => x.includes('Lactando')).map(x => '<div class="tcard"' + x).join('');
       const lb = lastOf('breast'); const sug = F.side;
-      return head('Pecho', '🤱', 'breast') + wrapC('breast', `
+      return head('Pecho', 'pecho', 'breast') + wrapC('breast', `
       ${lb ? `<div class="hint">Última toma ${agoTxt(lb.t)} (${fmtT(lb.t)}): ${esc(describe(lb))}.${sug ? ' Ofrece primero el lado <b>' + sideName(sug) + '</b>.' : ''}</div>` : ''}
       ${timeRow('¿Cuándo empezó?', [0, 5, 10, 15])}
       <div class="choices">
-        <button class="choice" style="--c:var(--c-breast)" data-a="bstart" data-v="L">${sug === 'L' ? '<span class="badge">Sugerido</span>' : ''}<span class="e">⬅️</span>Izquierdo<small>Iniciar temporizador</small></button>
-        <button class="choice" style="--c:var(--c-breast)" data-a="bstart" data-v="R">${sug === 'R' ? '<span class="badge">Sugerido</span>' : ''}<span class="e">➡️</span>Derecho<small>Iniciar temporizador</small></button>
+        <button class="choice" style="--c:var(--c-breast)" data-a="bstart" data-v="L">${sug === 'L' ? '<span class="badge">Sugerido</span>' : ''}<span class="e">${ico('arrow-left')}</span>Izquierdo<small>Iniciar temporizador</small></button>
+        <button class="choice" style="--c:var(--c-breast)" data-a="bstart" data-v="R">${sug === 'R' ? '<span class="badge">Sugerido</span>' : ''}<span class="e">${ico('arrow-right')}</span>Derecho<small>Iniciar temporizador</small></button>
       </div>
       <div class="field"><div class="flabel">¿Ya terminó? Registro rápido</div>
         <div class="grid2"><label class="lbl">Izquierdo (min)<select id="f-L">${[0, 3, 5, 7, 10, 12, 15, 20, 25, 30, 40].map(v => `<option ${F.msideL === v ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
@@ -1410,8 +1491,8 @@ const SHEETS = {
     init: () => { const l = lastOf('bottle'); const ref = bottleRef(); return { milk: (l && l.milk) || 'materna', ml: (l && l.ml) || (ref ? ref[0] : 60) }; },
     render() {
       const ref = bottleRef();
-      return head('Biberón', '🍼', 'bottle') + wrapC('bottle', `
-      <div class="choices"><button class="choice ${F.milk === 'materna' ? 'on' : ''}" data-a="set" data-k="milk" data-v="materna"><span class="e">🤱</span>Leche materna</button><button class="choice ${F.milk === 'formula' ? 'on' : ''}" data-a="set" data-k="milk" data-v="formula"><span class="e">🥛</span>Fórmula</button></div>
+      return head('Biberón', 'biberon', 'bottle') + wrapC('bottle', `
+      <div class="choices"><button class="choice ${F.milk === 'materna' ? 'on' : ''}" data-a="set" data-k="milk" data-v="materna"><span class="e">${ico('pecho')}</span>Leche materna</button><button class="choice ${F.milk === 'formula' ? 'on' : ''}" data-a="set" data-k="milk" data-v="formula"><span class="e">${ico('biberon')}</span>Fórmula</button></div>
       ${volumeBox(8)}
       ${ref ? `<div class="hint">A esta edad: ${volRange(ref[0], ref[1])} por toma. Guíate por sus señales de hambre y saciedad.</div>` : ''}
       ${timeRow()}${saveBtn('Guardar ' + vol(F.ml))}`);
@@ -1422,23 +1503,23 @@ const SHEETS = {
     init: () => ({ quality: null, place: (lastOf('sleep') || {}).place || 'Cuna / moisés', manual: false }),
     render() {
       const a = activeOf('sleep');
-      if (a) return head('Despertó', '☀️', 'sleep') + wrapC('sleep', `
+      if (a) return head('Despertó', 'sun', 'sleep') + wrapC('sleep', `
         <div class="hint">Durmiendo desde las <b>${fmtT(a.t)}</b> · <span data-since="${a.t}">${clock(Date.now() - a.t)}</span></div>
         ${timeRow('¿A qué hora despertó?', [0, 5, 10, 15, 30])}
-        <div class="field"><div class="flabel">¿Cómo durmió?</div>${chips('quality', [['Tranquilo', '😊 Tranquilo'], ['Regular', '😐 Regular'], ['Inquieto', '😣 Inquieto']])}</div>
+        <div class="field"><div class="flabel">¿Cómo durmió?</div>${chips('quality', [['Tranquilo', 'Tranquilo'], ['Regular', 'Regular'], ['Inquieto', 'Inquieto']])}</div>
         <div class="field"><div class="flabel">¿Dónde?</div>${chips('place', PLACES)}</div>
         <div class="btns"><button class="btn" data-a="sleep-cancel">No se durmió (borrar)</button></div>
         ${saveBtn('Guardar sueño')}`);
-      if (F.manual) return head('Sueño pasado', '😴', 'sleep') + wrapC('sleep', `
+      if (F.manual) return head('Sueño pasado', 'moon', 'sleep') + wrapC('sleep', `
         <div class="grid2"><label class="lbl">Se durmió<input type="time" id="f-s1" value="${fmtT(Date.now() - 90 * MIN)}"></label><label class="lbl">Despertó<input type="time" id="f-s2" value="${fmtT(Date.now())}"></label></div>
-        <div class="field"><div class="flabel">¿Cómo durmió?</div>${chips('quality', [['Tranquilo', '😊 Tranquilo'], ['Regular', '😐 Regular'], ['Inquieto', '😣 Inquieto']])}</div>
+        <div class="field"><div class="flabel">¿Cómo durmió?</div>${chips('quality', [['Tranquilo', 'Tranquilo'], ['Regular', 'Regular'], ['Inquieto', 'Inquieto']])}</div>
         <div class="field"><div class="flabel">¿Dónde?</div>${chips('place', PLACES)}</div>${saveBtn('Guardar sueño', 'sleep-manual')}`);
       const ww = wakeWindow(); const ls = lastOf('sleep');
-      return head('Dormir', '😴', 'sleep') + wrapC('sleep', `
+      return head('Dormir', 'moon', 'sleep') + wrapC('sleep', `
         ${ls && ls.end ? `<div class="hint">Despierto desde las ${fmtT(ls.end)} (${durTxt((Date.now() - ls.end) / MIN)}).${ww ? ' Ventana de vigilia a esta edad: ' + ww[0] + '–' + ww[1] + ' min.' : ''}</div>` : ''}
-        <div class="hint">🛏️ Boca arriba, en su cuna firme y vacía: sin almohadas, cobijas sueltas, peluches ni gorro.</div>
+        <div class="hint">Boca arriba, en su cuna firme y vacía: sin almohadas, cobijas sueltas, peluches ni gorro.</div>
         ${timeRow('¿Cuándo se durmió?', [0, 5, 10, 15, 30])}
-        <div class="choices"><button class="choice" data-a="sleep-start"><span class="e">🌙</span>Se durmió<small>Inicia el temporizador</small></button><button class="choice" data-a="set" data-k="manual" data-v="1" data-bool="1"><span class="e">🕘</span>Registrar uno pasado<small>Inicio y fin</small></button></div>`);
+        <div class="choices"><button class="choice" data-a="sleep-start"><span class="e">${ico('moon')}</span>Se durmió<small>Inicia el temporizador</small></button><button class="choice" data-a="set" data-k="manual" data-v="1" data-bool="1"><span class="e">${ico('history')}</span>Registrar uno pasado<small>Inicio y fin</small></button></div>`);
     },
     save() {
       const a = activeOf('sleep'); if (!a) { closeSheet(); return; }
@@ -1450,10 +1531,10 @@ const SHEETS = {
     init: () => ({ min: 5 }),
     render() {
       const a = activeOf('tummy'); const st = dayStats(todayKey()); const g = tummyGoal();
-      if (a) return head('Tiempo de barriga', '🐢', 'tummy') + timerCards().split('<div class="tcard"').filter(x => x.includes('Tiempo de barriga')).map(x => '<div class="tcard"' + x).join('');
-      return head('Tiempo de barriga', '🐢', 'tummy') + wrapC('tummy', `
+      if (a) return head('Tiempo de barriga', 'baby', 'tummy') + timerCards().split('<div class="tcard"').filter(x => x.includes('Tiempo de barriga')).map(x => '<div class="tcard"' + x).join('');
+      return head('Tiempo de barriga', 'baby', 'tummy') + wrapC('tummy', `
       <div class="hint">Hoy: ${Math.round(st.tummyMin)} de ${g} min. Siempre despierto y con un adulto viéndolo; sesiones cortas.</div>
-      <div class="choices"><button class="choice" data-a="tstart"><span class="e">▶️</span>Iniciar<small>Temporizador</small></button></div>
+      <div class="choices"><button class="choice" data-a="tstart"><span class="e">${ico('play')}</span>Iniciar<small>Temporizador</small></button></div>
       <div class="field"><div class="flabel">O registra minutos</div>${chips('min', [[1, '1'], [2, '2'], [3, '3'], [5, '5'], [10, '10'], [15, '15'], [20, '20']].map(([v, l]) => [v, l + ' min']))}</div>
       ${timeRow()}${saveBtn('Guardar ' + F.min + ' min')}`);
     },
@@ -1465,21 +1546,21 @@ const SHEETS = {
       const known = new Set(events().filter(e => e.type === 'solid').flatMap(e => e.foods || []));
       const recents = [...known].slice(0, 8); const all = [...new Set([...recents, ...FOODS, ...F.foods])];
       const m = ageMonths();
-      return head('Sólidos', '🥣', 'solid') + wrapC('solid', `
-      ${m != null && m < 6 ? `<div class="alert warn"><div class="ai">ℹ️</div><div><b>Aún no cumple 6 meses</b><span>OMS y AAP recomiendan iniciar alimentos alrededor de los 6 meses, cuando se sienta con apoyo y muestra interés. Consulta a su pediatra.</span></div></div>` : ''}
+      return head('Sólidos', 'soup', 'solid') + wrapC('solid', `
+      ${m != null && m < 6 ? `<div class="alert warn"><div class="ai">${ico('info')}</div><div><b>Aún no cumple 6 meses</b><span>OMS y AAP recomiendan iniciar alimentos alrededor de los 6 meses, cuando se sienta con apoyo y muestra interés. Consulta a su pediatra.</span></div></div>` : ''}
       <div class="field"><div class="flabel">¿Qué comió?</div><div class="chips">${all.map(f => `<button class="chip ${F.foods.includes(f) ? 'on' : ''}" data-a="mset" data-k="foods" data-v="${esc(f)}">${esc(f)}${!known.has(f) ? '' : ''}</button>`).join('')}</div>
       <div style="display:flex;gap:var(--sp-8)"><input id="f-newfood" placeholder="Otro alimento" value="${esc(F.newFood)}"><button class="chip" data-a="addfood">Agregar</button></div></div>
       <div class="field"><div class="flabel">Cantidad</div>${chips('amount', ['Probó', 'Poco', 'La mitad', 'Todo'])}</div>
-      <div class="field"><div class="flabel">Reacción</div>${chips('reaction', [['Le gustó', '😋 Le gustó'], ['Neutral', '😐 Neutral'], ['Rechazó', '🙅 Rechazó'], ['Posible alergia', '⚠️ Posible alergia']])}</div>
+      <div class="field"><div class="flabel">Reacción</div>${chips('reaction', [['Le gustó', 'Le gustó'], ['Neutral', 'Neutral'], ['Rechazó', 'Rechazó'], ['Posible alergia', 'Posible alergia']])}</div>
       ${F.foods.filter(f => !known.has(f)).length ? `<div class="hint">Nuevo: ${esc(F.foods.filter(f => !known.has(f)).join(', '))}. Introduce un alimento nuevo a la vez y espera 2–3 días para identificar reacciones.</div>` : ''}
-      ${F.reaction === 'Posible alergia' ? `<div class="alert bad"><div class="ai">🚨</div><div><b>Vigila la reacción</b><span>Ronchas, hinchazón de labios o cara, vómito repetido o dificultad para respirar: acude a urgencias de inmediato.</span></div></div>` : ''}
+      ${F.reaction === 'Posible alergia' ? `<div class="alert bad"><div class="ai">${ico('siren')}</div><div><b>Vigila la reacción</b><span>Ronchas, hinchazón de labios o cara, vómito repetido o dificultad para respirar: acude a urgencias de inmediato.</span></div></div>` : ''}
       ${timeRow()}${saveBtn('Guardar')}`);
     },
     save() { if (!F.foods.length) { toast('Elige al menos un alimento', { kind: 'warn' }); return; } const known = new Set(events().filter(e => e.type === 'solid').flatMap(e => e.foods || [])); commitOrDup({ type: 'solid', t: F.t, foods: F.foods, amount: F.amount, reaction: F.reaction, newFoods: F.foods.filter(f => !known.has(f)) }); }
   },
   pump: {
     init: () => { const l = lastOf('pump'); return { ml: (l && l.ml) || 60, side: (l && l.side) || 'B' }; },
-    render() { const mode = (S.meta.prefs || {}).pumpMode || 'establecer'; const pi = pumpInfo(); return head('Extracción de leche', '🫙', 'pump') + wrapC('pump', `${pi ? `<div class="small">Próxima: <b>${pi[0]}</b> · ${esc(pi[1])}</div>` : ''}${mas('plan', 'Plan: ' + esc(PUMP_MODES[mode][0]), esc(PUMP_MODES[mode][1]))}<div class="field"><div class="flabel">Lado</div>${chips('side', [['L', 'Izquierdo'], ['R', 'Derecho'], ['B', 'Ambos']])}</div>${volumeBox(6)}${timeRow()}<div class="hint">Leche extraída: hasta 4 h a temperatura ambiente, 4 días en refrigerador y 6 meses en congelador.</div>${saveBtn('Guardar ' + vol(F.ml))}`); },
+    render() { const mode = (S.meta.prefs || {}).pumpMode || 'establecer'; const pi = pumpInfo(); return head('Extracción de leche', 'milk', 'pump') + wrapC('pump', `${pi ? `<div class="small">Próxima: <b>${pi[0]}</b> · ${esc(pi[1])}</div>` : ''}${mas('plan', 'Plan: ' + esc(PUMP_MODES[mode][0]), esc(PUMP_MODES[mode][1]))}<div class="field"><div class="flabel">Lado</div>${chips('side', [['L', 'Izquierdo'], ['R', 'Derecho'], ['B', 'Ambos']])}</div>${volumeBox(6)}${timeRow()}<div class="hint">Leche extraída: hasta 4 h a temperatura ambiente, 4 días en refrigerador y 6 meses en congelador.</div>${saveBtn('Guardar ' + vol(F.ml))}`); },
     save() { commitOrDup({ type: 'pump', t: F.t, ml: F.ml, side: F.side }); }
   },
   temp: {
@@ -1490,10 +1571,10 @@ const SHEETS = {
       else if (c < 37.5) ev = ['info', 'Normal', 'Rango normal: 36.5–37.4 °C (axilar).'];
       else if (c < 38) ev = ['warn', 'Febrícula', 'Retira ropa de más y vuelve a medir en 30 min.'];
       else ev = m != null && m < 3 ? ['bad', 'Fiebre en menor de 3 meses', 'Acude a urgencias o llama al pediatra ahora. No le des medicamento sin indicación.'] : ['bad', 'Fiebre', 'Ofrece líquidos y llama al pediatra si pasa de 39 °C, dura más de 48 h o lo notas decaído.'];
-      return head('Temperatura', '🌡️', 'temp') + wrapC('temp', `
+      return head('Temperatura', 'thermometer', 'temp') + wrapC('temp', `
       <div class="amount"><button data-a="tnum" data-v="-0.1" aria-label="Menos">−</button><div class="val">${c.toFixed(1)}<small> °C</small></div><button data-a="tnum" data-v="0.1" aria-label="Más">＋</button></div>
       <div class="chips n4" style="justify-content:center">${[36.0, 36.5, 37.0, 37.5, 38.0, 38.5, 39.0].map(v => `<button class="chip ${Math.abs(c - v) < .05 ? 'on' : ''}" data-a="tset" data-v="${v}">${v.toFixed(1)}</button>`).join('')}</div>
-      <div class="alert ${ev[0]}"><div class="ai">🌡️</div><div><b>${ev[1]}</b><span>${ev[2]}</span></div></div>
+      <div class="alert ${ev[0]}"><div class="ai">${ico('thermometer')}</div><div><b>${ev[1]}</b><span>${ev[2]}</span></div></div>
       <div class="field"><div class="flabel">Dónde se midió</div>${chips('method', ['Axilar', 'Rectal', 'Oído', 'Frente'])}</div>
       ${timeRow()}${saveBtn('Guardar ' + c.toFixed(1) + ' °C')}`);
     },
@@ -1506,9 +1587,9 @@ const SHEETS = {
       const plan = rxPlan().filter(x => rxOn(x) && x.how !== 'panal').map(x => x.n), rx = F.name ? rxFind(F.name) : null;
       const all = [...new Set([...plan, ...recent.filter(n => !rxFind(n)), ...(plan.length ? [] : MEDS)])];
       const last = rx ? rxLast(rx) : F.name ? lastOf('med', e => norm(e.name) === norm(F.name)) : null;
-      return head('Medicina o suplemento', '💊', 'med') + wrapC('med', `
+      return head('Medicina o suplemento', 'pill', 'med') + wrapC('med', `
       <div class="field"><div class="flabel">¿Qué se le dio?</div><div class="chips">${all.map(n => `<button class="chip ${F.name === n ? 'on' : ''}" data-a="medpick" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div><input id="f-medname" placeholder="Otro (escribe el nombre)" value="${F.name && !all.includes(F.name) ? esc(F.name) : ''}"></div>
-      ${rx && (rx.ind || rx.dose) ? `<div class="hint"><b>Receta:</b> ${esc([rx.dose, rx.ind].filter(Boolean).join(' · '))}</div>` : ''}${rx && rx.warn ? `<div class="hint" style="background:color-mix(in srgb,var(--bad) 12%,var(--surface))">⚠️ ${esc(rx.warn)}</div>` : ''}
+      ${rx && (rx.ind || rx.dose) ? `<div class="hint"><b>Receta:</b> ${esc([rx.dose, rx.ind].filter(Boolean).join(' · '))}</div>` : ''}${rx && rx.warn ? `<div class="hint" style="background:color-mix(in srgb,var(--bad) 12%,var(--surface))"><b>Cuidado:</b> ${esc(rx.warn)}</div>` : ''}
       ${last ? `<div class="hint">Última dosis de ${esc(F.name)}: ${fmtT(last.t)} (${agoTxt(last.t)})${last.dose ? ' · ' + esc(last.dose) : ''}${last.by ? ' · ' + esc(last.by) : ''}.</div>` : ''}
       <label class="lbl">Dosis (como la indicó el pediatra)<input id="f-dose" placeholder="Ej. 1 gota, 0.5 ml" value="${esc(F.dose)}"></label>
       ${timeRow()}${saveBtn('Guardar')}`);
@@ -1519,15 +1600,15 @@ const SHEETS = {
     init: () => ({ kinds: [] }),
     render() {
       const k = F.kinds;
-      return head('Síntoma', '🤒', 'sym') + wrapC('sym', `<div class="field"><div class="flabel">¿Qué notaste?</div>${chips('kinds', SYMPTOMS, { multi: true })}</div>
-      ${k.includes('Vómito') ? `<div class="alert warn"><div class="ai">⚠️</div><div><b>Vómito</b><span>Si es verde, con sangre, en proyectil repetido o no retiene líquidos, acude a urgencias.</span></div></div>` : ''}
-      ${k.includes('Piel amarilla') ? `<div class="alert warn"><div class="ai">⚠️</div><div><b>Ictericia</b><span>Si aparece en las primeras 24 h o baja al abdomen y piernas, consulta hoy.</span></div></div>` : ''}
+      return head('Síntoma', 'malestar', 'sym') + wrapC('sym', `<div class="field"><div class="flabel">¿Qué notaste?</div>${chips('kinds', SYMPTOMS, { multi: true })}</div>
+      ${k.includes('Vómito') ? `<div class="alert warn"><div class="ai">${ico('triangle-alert')}</div><div><b>Vómito</b><span>Si es verde, con sangre, en proyectil repetido o no retiene líquidos, acude a urgencias.</span></div></div>` : ''}
+      ${k.includes('Piel amarilla') ? `<div class="alert warn"><div class="ai">${ico('triangle-alert')}</div><div><b>Ictericia</b><span>Si aparece en las primeras 24 h o baja al abdomen y piernas, consulta hoy.</span></div></div>` : ''}
       <label class="lbl">Notas<textarea id="f-note" placeholder="Opcional">${esc(F.note || '')}</textarea></label>${timeRow()}${saveBtn('Guardar')}`);
     },
     save() { if (!F.kinds.length) { toast('Elige al menos un síntoma', { kind: 'warn' }); return; } commitOrDup({ type: 'symptom', t: F.t, kinds: F.kinds, note: $('#f-note').value.trim() }); }
   },
-  bath: { render() { return head('Baño', '🛁', 'bath') + wrapC('bath', timeRow() + `<div class="hint">Agua tibia (unos 37 °C, prueba con el codo) y nunca lo dejes solo, ni un segundo.</div>` + saveBtn('Guardar baño')); }, save() { commitOrDup({ type: 'bath', t: F.t }); } },
-  note: { render() { return head('Nota', '📝', 'note') + wrapC('note', `<label class="lbl">¿Qué quieres recordar?<textarea id="f-text" placeholder="Ej. primera sonrisa, pregunta para el pediatra…">${esc(F.text || '')}</textarea></label>` + timeRow() + saveBtn('Guardar nota')); }, save() { const text = $('#f-text').value.trim(); if (!text) { toast('Escribe la nota', { kind: 'warn' }); return; } commit({ type: 'note', t: F.t, text }); } },
+  bath: { render() { return head('Baño', 'bath', 'bath') + wrapC('bath', timeRow() + `<div class="hint">Agua tibia (unos 37 °C, prueba con el codo) y nunca lo dejes solo, ni un segundo.</div>` + saveBtn('Guardar baño')); }, save() { commitOrDup({ type: 'bath', t: F.t }); } },
+  note: { render() { return head('Nota', 'notebook-pen', 'note') + wrapC('note', `<label class="lbl">¿Qué quieres recordar?<textarea id="f-text" placeholder="Ej. primera sonrisa, pregunta para el pediatra…">${esc(F.text || '')}</textarea></label>` + timeRow() + saveBtn('Guardar nota')); }, save() { const text = $('#f-text').value.trim(); if (!text) { toast('Escribe la nota', { kind: 'warn' }); return; } commit({ type: 'note', t: F.t, text }); } },
 
   /* ---- edición ---- */
   edit: {
@@ -1541,7 +1622,7 @@ const SHEETS = {
       ${e.type === 'breast' ? `<div class="grid2"><label class="lbl">Izquierdo (min)<input type="number" inputmode="numeric" id="e-L" value="${e.L || 0}"></label><label class="lbl">Derecho (min)<input type="number" inputmode="numeric" id="e-R" value="${e.R || 0}"></label></div>` : ''}
       ${num ? `<label class="lbl">${num[1]}<input type="number" inputmode="decimal" step="any" id="e-num" value="${esc(num[0] === 'ml' && S.unit === 'oz' ? fmtOz((Number(e.ml) || 0) / OZ) : e[num[0]])}"></label>` : ''}
       ${e.type === 'note' ? `<label class="lbl">Texto<textarea id="e-text">${esc(e.text || '')}</textarea></label>` : `<label class="lbl">Nota<input id="e-note" value="${esc(e.note || '')}" placeholder="Opcional"></label>`}
-      <div class="btns"><button class="btn danger ${F.arm ? 'arm' : ''}" data-a="edit-del">${F.arm ? 'Toca otra vez para eliminar' : '🗑 Eliminar'}</button></div>
+      <div class="btns"><button class="btn danger ${F.arm ? 'arm' : ''}" data-a="edit-del">${F.arm ? 'Toca otra vez para eliminar' : ico('trash-2') + 'Eliminar'}</button></div>
       ${saveBtn('Guardar cambios', 'edit-save')}`);
     }
   },
@@ -1549,17 +1630,18 @@ const SHEETS = {
     render() {
       const c = S.meta.claude || {}, qs = S.meta.preguntas || {}, ans = c.answers || {}, notes = (c.notes || []).slice(-3).reverse();
       const ids = Object.keys(qs).filter(k => qs[k]).sort((a, b) => (qs[a].at || 0) - (qs[b].at || 0)).slice(-8);
-      return head('Preguntarle a Claude', '✳️', 'note') + `<div class="hint">Respondo aquí a las 6:30, 9:30, 12:30, 15:30, 18:30 y 21:30. Si es urgente (fiebre, le cuesta respirar, está muy decaído), llamen al pediatra o vayan a urgencias.</div>
-      ${ids.map(k => `<div class="hint"><b>${esc(qs[k].by || 'Ustedes')}:</b> ${esc(qs[k].q)}<br>${ans[k] ? '<b>Claude:</b> ' + esc(ans[k].text) : '<span class="muted">⏳ Pendiente: respondo en la siguiente revisión</span>'}</div>`).join('')}
+      return head('Preguntarle a Claude', 'asterisk', 'note') + `<div class="hint">Respondo aquí a las 6:30, 9:30, 12:30, 15:30, 18:30 y 21:30. Si es urgente (fiebre, le cuesta respirar, está muy decaído), llamen al pediatra o vayan a urgencias.</div>
+      ${ids.map(k => `<div class="hint"><b>${esc(qs[k].by || 'Ustedes')}:</b> ${esc(qs[k].q)}<br>${ans[k] ? '<b>Claude:</b> ' + esc(ans[k].text) : '<span class="muted">Pendiente: respondo en la siguiente revisión</span>'}</div>`).join('')}
       <label class="lbl">Tu pregunta<textarea id="f-q" maxlength="600" placeholder="Ej. ¿Es normal que duerma tanto de día?"></textarea></label>${saveBtn('Enviar pregunta', 'claude-ask')}
       ${notes.length ? `<div class="flabel">Notas anteriores</div>${notes.map(x => `<div class="hint"><b>${esc(fmtDs(x.at))} ${fmtT(x.at)}:</b> ${esc(x.text)}</div>`).join('')}` : ''}`;
     }
   },
-  who: { render() { return head('¿Quién eres?', '👤', 'note') + `<div class="choices"><button class="choice" style="--c:var(--c-breast)" data-a="setme" data-v="Mamá"><span class="e">👩</span>Mamá</button><button class="choice" style="--c:var(--c-tummy)" data-a="setme" data-v="Papá"><span class="e">👨</span>Papá</button></div><label class="lbl">Otro cuidador (abuela, niñera…)<input id="f-who" placeholder="Nombre" value="${S.me && !['Mamá', 'Papá'].includes(S.me) ? esc(S.me) : ''}"></label>${saveBtn('Usar este nombre', 'setme-custom')}`; } },
+  mas: { render() { return head('Más registros', 'plus', 'note') + `<div class="choices">${masTipos().map(t => `<button class="choice" style="--c:var(--c-${TYPES[t].c})" data-a="open" data-v="${t}"><span class="e">${ico(TYPES[t].e)}</span>${TYPES[t].n}</button>`).join('')}</div><button class="link" data-a="ir" data-v="ajustes/funciones">Elegir qué aparece aquí →</button>`; } },
+  who: { render() { return head('¿Quién eres?', 'user', 'note') + `<div class="choices"><button class="choice" style="--c:var(--c-breast)" data-a="setme" data-v="Mamá"><span class="e">${ico('user')}</span>Mamá</button><button class="choice" style="--c:var(--c-tummy)" data-a="setme" data-v="Papá"><span class="e">${ico('user')}</span>Papá</button></div><label class="lbl">Otro cuidador (abuela, niñera…)<input id="f-who" placeholder="Nombre" value="${S.me && !['Mamá', 'Papá'].includes(S.me) ? esc(S.me) : ''}"></label>${saveBtn('Usar este nombre', 'setme-custom')}`; } },
   profile: {
     render() {
       const p = S.meta.profile || {};
-      return head('Perfil del bebé', '👶', 'sleep') + `
+      return head('Perfil del bebé', 'baby', 'sleep') + `
       <label class="lbl">Nombre<input id="p-name" value="${esc(p.name || 'José Gabriel')}"></label>
       <div class="grid2"><label class="lbl">Fecha de nacimiento<input type="date" id="p-birth" value="${esc(p.birth || '')}"></label><label class="lbl">Hora<input type="time" id="p-btime" value="${esc(p.birthTime || '')}"></label></div>
       <label class="lbl">Semanas de gestación al nacer (36.4 = 36 semanas y 4 días)<input type="number" inputmode="decimal" step="0.1" id="p-ga" min="22" max="43" value="${esc(p.ga || 40)}"></label>
@@ -1572,7 +1654,7 @@ const SHEETS = {
   vax: {
     render() {
       const v = F.v; const r = (S.meta.vaccines || {})[v.id] || null; const b = birthMs();
-      return head(v.n, '💉', 'vax') + wrapC('vax', `
+      return head(v.n, 'syringe', 'vax') + wrapC('vax', `
       <div class="hint">${vaxDe(v) ? esc(vaxDe(v)) + ' · dosis' : 'Dosis'}: ${esc(v.d || '—')}${b != null && !v.seasonal && !v.extra && v.m != null ? ' · le toca el ' + fmtD(addMonths(b, v.m)) : ''}</div>
       ${v.custom ? `<label class="lbl">Nombre de la vacuna<input id="v-name" value="${esc(r ? r.name : '')}"></label><label class="lbl">Dosis<input id="v-dose" value="${esc(r ? r.dose || '' : '')}" placeholder="Ej. 1ª, refuerzo"></label>` : ''}
       <label class="lbl">Fecha de aplicación<input type="date" id="v-date" value="${esc(r && r.date ? r.date : todayKey())}"></label>
@@ -1585,7 +1667,7 @@ const SHEETS = {
   check: {
     render() {
       const it = F.item; const r = ((S.meta.health || {}).checks || {})[it.id] || null;
-      return head(it.n, '🩺', 'vax') + wrapC('vax', `${it.w ? `<div class="hint">${esc(it.w)}</div>` : ''}
+      return head(it.n, 'stethoscope', 'vax') + wrapC('vax', `${it.w ? `<div class="hint">${esc(it.w)}</div>` : ''}
       <label class="lbl">Fecha<input type="date" id="c-date" value="${esc(r && r.date ? r.date : todayKey())}"></label>
       <label class="lbl">Resultado / notas<textarea id="c-note" placeholder="Ej. normal, peso 5.2 kg, indicaciones…">${esc(r && r.note || '')}</textarea></label>
       ${r && r.date ? `<div class="btns"><button class="btn danger" data-a="check-clear">Marcar como pendiente</button></div>` : ''}${saveBtn(r && r.date ? 'Guardar cambios' : 'Marcar como hecho', 'check-save')}`);
@@ -1595,22 +1677,22 @@ const SHEETS = {
     init: () => ({ kind: 'Consulta' }),
     render() {
       const r = F.id ? ((S.meta.health || {}).visits || {})[F.id] || {} : {};
-      return head(F.id ? 'Editar consulta' : 'Consulta o estudio', '🩺', 'vax') + wrapC('vax', `
+      return head(F.id ? 'Editar consulta' : 'Consulta o estudio', 'stethoscope', 'vax') + wrapC('vax', `
       <div class="field"><div class="flabel">Tipo</div>${chips('kind', VISIT_TYPES)}</div>
       <label class="lbl">Fecha<input type="date" id="w-date" value="${esc(r.date || todayKey())}"></label>
       <label class="lbl">Título<input id="w-title" value="${esc(r.title || '')}" placeholder="Ej. Revisión de 2 meses, biometría hemática"></label>
       <label class="lbl">Resultados, diagnóstico e indicaciones<textarea id="w-notes" placeholder="Lo que dijo el médico, dosis indicadas, próxima cita…">${esc(r.notes || '')}</textarea></label>
-      ${F.id ? `<div class="btns"><button class="btn danger ${F.arm ? 'arm' : ''}" data-a="visit-del">${F.arm ? 'Toca otra vez para eliminar' : '🗑 Eliminar'}</button></div>` : ''}${saveBtn('Guardar', 'visit-save')}`);
+      ${F.id ? `<div class="btns"><button class="btn danger ${F.arm ? 'arm' : ''}" data-a="visit-del">${F.arm ? 'Toca otra vez para eliminar' : ico('trash-2') + 'Eliminar'}</button></div>` : ''}${saveBtn('Guardar', 'visit-save')}`);
     }
   },
   growth: {
     render() {
       const r = F.id ? (S.meta.growth || {})[F.id] || {} : {};
-      return head(F.id ? 'Editar medición' : 'Peso y medidas', '📏', 'growth') + wrapC('growth', `
+      return head(F.id ? 'Editar medición' : 'Peso y medidas', 'ruler', 'growth') + wrapC('growth', `
       <label class="lbl">Fecha<input type="date" id="g-date" value="${esc(r.date || todayKey())}"></label>
       <div class="grid3"><label class="lbl">Peso (kg)<input type="number" inputmode="decimal" step="0.001" id="g-peso" value="${esc(r.peso || '')}" placeholder="4.250"></label><label class="lbl">Talla (cm)<input type="number" inputmode="decimal" step="0.1" id="g-talla" value="${esc(r.talla || '')}"></label><label class="lbl">PC (cm)<input type="number" inputmode="decimal" step="0.1" id="g-pc" value="${esc(r.pc || '')}"></label></div>
       <label class="lbl">Dónde / nota<input id="g-note" value="${esc(r.note || '')}" placeholder="Consulta de 1 mes"></label>
-      ${F.id ? `<div class="btns"><button class="btn danger ${F.arm ? 'arm' : ''}" data-a="growth-del">${F.arm ? 'Toca otra vez para eliminar' : '🗑 Eliminar'}</button></div>` : ''}${saveBtn('Guardar', 'growth-save')}`);
+      ${F.id ? `<div class="btns"><button class="btn danger ${F.arm ? 'arm' : ''}" data-a="growth-del">${F.arm ? 'Toca otra vez para eliminar' : ico('trash-2') + 'Eliminar'}</button></div>` : ''}${saveBtn('Guardar', 'growth-save')}`);
     }
   },
 };
@@ -1686,7 +1768,7 @@ const ACT = {
     const v = F.v; const rec = { date: $('#v-date').value, lote: $('#v-lote').value.trim(), place: $('#v-place').value.trim(), note: $('#v-note').value.trim(), by: S.me || '' };
     if (v.custom) { rec.name = ($('#v-name').value || '').trim() || 'Vacuna'; rec.dose = ($('#v-dose').value || '').trim(); }
     if (!rec.date) { toast('Indica la fecha', { kind: 'warn' }); return; }
-    S.meta.vaccines = Object.assign({}, S.meta.vaccines, { [v.id]: rec }); S.rev++; B.patchMeta('vaccines', { [v.id]: rec }).catch(() => { }); closeSheet(); render(); toast('💉 ' + (rec.name || v.n) + ' registrada');
+    S.meta.vaccines = Object.assign({}, S.meta.vaccines, { [v.id]: rec }); S.rev++; B.patchMeta('vaccines', { [v.id]: rec }).catch(() => { }); closeSheet(); render(); toast('' + (rec.name || v.n) + ' registrada');
   },
   'vax-clear': () => { const id = F.v.id; S.meta.vaccines = Object.assign({}, S.meta.vaccines, { [id]: null }); S.rev++; B.patchMeta('vaccines', { [id]: null }).catch(() => { }); closeSheet(); render(); },
   check: v => { const it = SCREEN.find(x => x.id === v) || VISITS.find(x => x.id === v); openSheet('check', { item: it }); },
@@ -1964,7 +2046,7 @@ document.addEventListener('change', e => {
 });
 
 /* ============ v2: desarrollo e hitos (CDC 2022 «Aprenda los signos. Reaccione pronto»; 1 mes: AAP) ============ */
-const HAREAS = { mov: ['🦵', 'Cuerpo y cabeza'], man: ['✋', 'Manos'], soc: ['😊', 'Social y emociones'], com: ['🗣️', 'Comunicación'], cog: ['🧠', 'Aprende y explora'] };
+const HAREAS = { mov: ['footprints', 'Cuerpo y cabeza'], man: ['hand', 'Manos'], soc: ['smile', 'Social y emociones'], com: ['message-circle', 'Comunicación'], cog: ['brain', 'Aprende y explora'] };
 const HITOS = [
   { m: 1, tab: '1 m', t: '1 mes', items: [
     ['h1a', 'mov', 'Boca abajo, levanta la cabeza unos segundos y la gira de lado'], ['h1b', 'mov', 'Mueve brazos y piernas por igual de los dos lados'],
@@ -2037,13 +2119,13 @@ function hitosHtml() {
   <div class="hbar"><b>${n} de ${total}</b> logros de ${st.t}${k0(i, auto)}<i style="--p:${Math.round(n / total * 100)}%"></i></div>`;
   for (const a of Object.keys(HAREAS)) {
     const L = st.items.filter(x => x[1] === a); if (!L.length) continue;
-    out += gPl('hi-' + a, HAREAS[a][0] + ' ' + HAREAS[a][1], '<ul class="gchk">' + L.map(x => `<li><label><input type="checkbox" data-h="${x[0]}"${done[x[0]] ? ' checked' : ''}><span>${esc(x[2])}${done[x[0]] ? `<small class="hwhen">Lo logró el ${esc(when(done[x[0]]))}</small>` : ''}</span></label></li>`).join('') + '</ul>', L.filter(x => done[x[0]]).length + ' de ' + L.length);
+    out += gPl('hi-' + a, ico(HAREAS[a][0]) + HAREAS[a][1], '<ul class="gchk">' + L.map(x => `<li><label><input type="checkbox" data-h="${x[0]}"${done[x[0]] ? ' checked' : ''}><span>${esc(x[2])}${done[x[0]] ? `<small class="hwhen">Lo logró el ${esc(when(done[x[0]]))}</small>` : ''}</span></label></li>`).join('') + '</ul>', L.filter(x => done[x[0]]).length + ' de ' + L.length);
   }
   out += gPl('hi-b', 'Boca abajo (tummy time)', `<p style="margin:0">${esc(st.tummy)}</p>`);
   out += gPl('hi-a', 'Cómo ayudarlo', '<ul style="margin:0">' + st.help.map(h => `<li>${esc(h)}</li>`).join('') + '</ul>');
   out += gBox('Coméntalo con el pediatra si…', '<ul style="margin:0">' + st.alert.map(h => `<li>${esc(h)}</li>`).join('') + '<li>En cualquier edad: pierde algo que ya hacía.</li></ul>', 1);
   const log = HITOS.flatMap(x => x.items).filter(x => done[x[0]]).sort((p, q) => done[p[0]] < done[q[0]] ? -1 : 1);
-  if (log.length) out += gPl('hi-l', `Sus logros (${log.length})`, `<div class="hlog">${log.map(x => `<div><span>${HAREAS[x[1]][0]}</span><b>${esc(x[2])}</b><small>${esc(when(done[x[0]]))}</small></div>`).join('')}</div>`);
+  if (log.length) out += gPl('hi-l', `Sus logros (${log.length})`, `<div class="hlog">${log.map(x => `<div><span>${ico(HAREAS[x[1]][0])}</span><b>${esc(x[2])}</b><small>${esc(when(done[x[0]]))}</small></div>`).join('')}</div>`);
   out += `<p class="small muted" style="margin:0;font-weight:var(--fw-text)">Cada bebé tiene su ritmo. Desde los 2 meses son los hitos de los CDC (2022): lo que ya hace al menos el 75% de los bebés a esa edad, así que no lograr uno a tiempo no es diagnóstico, pero vale la pena comentarlo. Lo que marque uno lo ve el otro.</p>`;
   return out;
 }
@@ -2053,11 +2135,11 @@ document.addEventListener('change', e => {
   const id = e.target.dataset && e.target.dataset.h; if (!id) return; const v = e.target.checked ? todayKey() : null;
   S.meta.prefs = deepMerge(clone(S.meta.prefs || {}), { hitos: { [id]: v } }); S.rev++;
   B.patchMeta('prefs', { hitos: { [id]: v } }).catch(() => { });
-  if (v) toast('🌱 ¡Logro guardado!'); render();
+  if (v) toast('¡Logro guardado!'); render();
 });
 
 /* ============ v2: plan de medicinas (receta) y próximas citas ============ */
-const RX_HOW = { hora: ['⏰', 'Todos los días a una hora'], toma: ['🍼', '30 min antes de una toma'], panal: ['🧷', 'En cada cambio de pañal'], prn: ['🆘', 'Solo si hace falta'] };
+const RX_HOW = { hora: ['alarm-clock', 'Todos los días a una hora'], toma: ['biberon', '30 min antes de una toma'], panal: ['panal', 'En cada cambio de pañal'], prn: ['life-buoy', 'Solo si hace falta'] };
 // Receta de la consulta de 1 mes (16 dic 2026). Se carga una sola vez; luego se edita en Salud → Medicinas.
 const RX_SEED = {
   m_carnotvit: { o: 1, n: 'Carnotvit D', dose: '1 gota', how: 'hora', at: '20:00', re: 90, until: '2027-11-14', alias: ['Vitamina D'], ind: 'Vitamina D, una vez al día. Va junto con BioGaia en la toma de la noche.' },
@@ -2120,13 +2202,13 @@ function rxCard(sola) {
   const sch = plan.filter(rxDaily).sort((a, b) => (a.how === 'toma' ? 0 : 1) - (b.how === 'toma' ? 0 : 1) || (a.at || '').localeCompare(b.at || '') || (a.o || 99) - (b.o || 99));
   const prn = plan.filter(x => x.how === 'prn'), pan = plan.filter(x => x.how === 'panal');
   const done = sch.filter(x => rxGiven(x)).length, iron = sch.find(x => x.how === 'toma' && !rxGiven(x)), tm = iron ? rxToma() : null;
-  const chip = x => { const g = rxGiven(x); return `<button class="supp ${g ? 'done' : ''}" data-a="rxgive" data-v="${esc(x.id)}">${g ? '✅' : '◻️'} ${esc(x.n)} <span class="muted" style="font-weight:var(--fw-text)">${g ? fmtT(g.t) : x.how === 'toma' ? tm.short : esc(x.at || '')}</span></button>`; };
+  const chip = x => { const g = rxGiven(x); return `<button class="supp ${g ? 'done' : ''}" data-a="rxgive" data-v="${esc(x.id)}">${ico(g ? 'circle-check' : 'circle')}${esc(x.n)} <span class="muted" style="font-weight:var(--fw-text)">${g ? fmtT(g.t) : x.how === 'toma' ? tm.short : esc(x.at || '')}</span></button>`; };
   return `<div class="card rxcard">
-    ${soon.map(c => `<button class="rxcita" data-a="cita-edit" data-v="${esc(c.id)}">📅 <b>${citaWhen(c)[1]}: ${esc(c.title)}</b>${c.approx ? ' (por confirmar)' : ''}${c.time ? ' · ' + esc(c.time) : ''}${c.who ? ' · ' + esc(c.who) : ''}</button>`).join('')}
-    ${sch.length ? `${sola ? `<div class="prog"><b class="num">${done} de ${sch.length}</b><div class="bar" style="--c:var(--c-med)"><i style="width:${done / sch.length * 100}%"></i></div></div>` : `<div class="rxh"><h3>💊 Medicinas de hoy</h3><span class="small muted">${done} de ${sch.length}</span></div>`}
+    ${soon.map(c => `<button class="rxcita" data-a="cita-edit" data-v="${esc(c.id)}">${ico('calendar-days')}<b>${citaWhen(c)[1]}: ${esc(c.title)}</b>${c.approx ? ' (por confirmar)' : ''}${c.time ? ' · ' + esc(c.time) : ''}${c.who ? ' · ' + esc(c.who) : ''}</button>`).join('')}
+    ${sch.length ? `${sola ? `<div class="prog"><b class="num">${done} de ${sch.length}</b><div class="bar" style="--c:var(--c-med)"><i style="width:${done / sch.length * 100}%"></i></div></div>` : `<div class="rxh"><h3>Medicinas de hoy</h3><span class="small muted">${done} de ${sch.length}</span></div>`}
     <div class="supps">${sch.map(chip).join('')}</div>
-    ${iron ? `<div class="small" style="font-weight:var(--fw-text)">🩸 <b>${esc(iron.n)}:</b> ${esc(tm.txt)}</div>` : ''}` : ''}
-    ${pan.length ? `<div class="small muted">🧴 ${pan.map(x => esc(x.n)).join(', ')}: en cada cambio de pañal.</div>` : ''}
+    ${iron ? `<div class="small" style="font-weight:var(--fw-text)"><b>${esc(iron.n)}:</b> ${esc(tm.txt)}</div>` : ''}` : ''}
+    ${pan.length ? `<div class="small muted">${pan.map(x => esc(x.n)).join(', ')}: en cada cambio de pañal.</div>` : ''}
     ${prn.length ? `<div class="supps c3"><span class="small muted" style="font-weight:var(--fw-strong)">Si hace falta:</span>${prn.map(x => `<button class="supp prn" data-a="rxprn" data-v="${esc(x.id)}">${esc(x.n.replace(/ (solución|spray|pediátrico).*$/i, ''))}</button>`).join('')}</div>` : ''}
     <button class="link" style="align-self:flex-start" data-a="rxmanage">Receta y agregar medicamentos →</button>
   </div>`;
@@ -2141,7 +2223,7 @@ function renderMeds() {
   const grp = (t, L) => L.length ? `<div class="grp"><h3>${t}</h3><div class="li">${L.map(row).join('')}</div></div>` : '';
   return `<button class="btn pri" data-a="rx-add">＋ Agregar medicamento</button>
   ${all.length ? '' : '<div class="empty">Agrega lo que le recete el pediatra: dosis, a qué hora y hasta cuándo. La app avisa a los dos teléfonos y lo muestra en Inicio para marcarlo con un toque.</div>'}
-  ${grp('⏰ Todos los días', on.filter(rxDaily))}${grp('🧷 En cada cambio de pañal', on.filter(x => x.how === 'panal'))}${grp('🆘 Solo si hace falta', on.filter(x => x.how === 'prn'))}${grp('Terminados o por empezar', off)}
+  ${grp('Todos los días', on.filter(rxDaily))}${grp('En cada cambio de pañal', on.filter(x => x.how === 'panal'))}${grp('Solo si hace falta', on.filter(x => x.how === 'prn'))}${grp('Terminados o por empezar', off)}
   <div class="card small muted" style="font-weight:var(--fw-text)">El aviso llega a los dos teléfonos y se repite si no se marca. Sigue siempre la dosis de la receta; ante cualquier duda, pregunta a su pediatra.</div>`;
 }
 /* --- hojas: medicamento del plan y cita --- */
@@ -2150,29 +2232,29 @@ Object.assign(SHEETS, {
     init: () => ({ how: 'hora', at: '09:00', um: 'none', untilDate: '', n: '', dose: '', ind: '' }),
     render() {
       const r = F.id ? ((S.meta.prefs || {}).meds || {})[F.id] || {} : {}; const b = birthMs(), y1 = b ? keyOf(addMonths(b, 12)) : '';
-      return head(F.id ? 'Editar medicamento' : 'Nuevo medicamento', '💊', 'med') + wrapC('med', `
+      return head(F.id ? 'Editar medicamento' : 'Nuevo medicamento', 'pill', 'med') + wrapC('med', `
       <label class="lbl">Nombre<input id="rx-n" value="${esc(F.n)}" placeholder="Ej. Fer-in-Sol"></label>
       <label class="lbl">Dosis (como dice la receta)<input id="rx-d" value="${esc(F.dose)}" placeholder="Ej. 0.5 ml, 5 gotas"></label>
-      <div class="field"><div class="flabel">¿Cuándo se da?</div>${chips('how', Object.keys(RX_HOW).map(k => [k, RX_HOW[k][0] + ' ' + RX_HOW[k][1]]))}</div>
+      <div class="field"><div class="flabel">¿Cuándo se da?</div>${chips('how', Object.keys(RX_HOW).map(k => [k, RX_HOW[k][1]]))}</div>
       ${F.how === 'hora' ? `<label class="lbl">Hora<input type="time" id="rx-at" value="${esc(F.at || '09:00')}"></label><div class="small muted" style="font-weight:var(--fw-text);margin-top:calc(var(--sp-8) * -1)">Si no se marca, llega un segundo aviso ${F.re ? Math.round(F.re / 60 * 10) / 10 + ' h' : '1 ½ h'} después.</div>` : ''}
       ${F.how === 'toma' ? '<div class="hint">Avisa unos 30 min antes de su siguiente toma calculada (7:00–21:00), solo si ese día no se ha dado.</div>' : ''}
       <div class="field"><div class="flabel">¿Hasta cuándo?</div>${chips('um', [['none', 'Sin fecha'], ['y1', 'Hasta cumplir 1 año'], ['date', 'Hasta una fecha'], ['frasco', 'Hasta terminar el frasco']])}${F.um === 'date' ? `<input type="date" id="rx-until" style="margin-top:var(--sp-8)" value="${esc(F.untilDate || todayKey())}">` : ''}${F.um === 'y1' && y1 ? `<div class="small muted" style="font-weight:var(--fw-text);margin-top:var(--sp-8)">Hasta el ${fmtD(parseKey(y1))}</div>` : ''}</div>
       <label class="lbl">Indicación o nota (opcional)<input id="rx-ind" value="${esc(F.ind)}" placeholder="Ej. en caso de cólicos, después del baño"></label>
-      ${F.id ? `<div class="btns">${r.off ? '<button class="btn" data-a="rx-off" data-v="0">↩️ Reactivar</button>' : `<button class="btn" data-a="rx-off" data-v="1">⏹ ${r.frasco ? 'Se terminó el frasco' : 'Terminar tratamiento'}</button>`}<button class="btn danger ${F.arm ? 'arm' : ''}" data-a="rx-del">${F.arm ? 'Toca otra vez para eliminar' : '🗑 Eliminar'}</button></div>` : ''}
+      ${F.id ? `<div class="btns">${r.off ? '<button class="btn" data-a="rx-off" data-v="0">Reactivar</button>' : `<button class="btn" data-a="rx-off" data-v="1">${r.frasco ? 'Se terminó el frasco' : 'Terminar tratamiento'}</button>`}<button class="btn danger ${F.arm ? 'arm' : ''}" data-a="rx-del">${F.arm ? 'Toca otra vez para eliminar' : ico('trash-2') + 'Eliminar'}</button></div>` : ''}
       ${saveBtn('Guardar', 'rx-save')}`);
     }
   },
   cita: {
     render() {
       const c = F.id ? ((S.meta.health || {}).citas || {})[F.id] || {} : {};
-      return head(F.id ? 'Cita' : 'Agendar cita', '📅', 'vax') + wrapC('vax', `
+      return head(F.id ? 'Cita' : 'Agendar cita', 'calendar-days', 'vax') + wrapC('vax', `
       <label class="lbl">¿Qué es?<input id="ct-title" value="${esc(c.title || '')}" placeholder="Ej. Tamiz de cadera"></label>
       <label class="lbl">Con quién / dónde<input id="ct-who" value="${esc(c.who || '')}" placeholder="Ej. Dr. … , consultorio"></label>
       <div class="grid2"><label class="lbl">Fecha<input type="date" id="ct-date" value="${esc(c.date || '')}"></label><label class="lbl">Hora<input type="time" id="ct-time" value="${esc(c.time || '')}"></label></div>
       <label class="chk"><input type="checkbox" id="ct-approx"${c.approx ? ' checked' : ''}> Fecha por confirmar</label>
       <label class="lbl">Notas<textarea id="ct-note" placeholder="Qué llevar, indicaciones…">${esc(c.note || '')}</textarea></label>
       <div class="small muted">Aviso la noche anterior (19:00) y el mismo día a las 8:00.</div>
-      ${F.id ? `<div class="btns"><button class="btn" data-a="cita-done">✅ Ya se hizo</button><button class="btn danger ${F.arm ? 'arm' : ''}" data-a="cita-del">${F.arm ? 'Toca otra vez para eliminar' : '🗑 Eliminar'}</button></div>` : ''}
+      ${F.id ? `<div class="btns"><button class="btn" data-a="cita-done">Ya se hizo</button><button class="btn danger ${F.arm ? 'arm' : ''}" data-a="cita-del">${F.arm ? 'Toca otra vez para eliminar' : ico('trash-2') + 'Eliminar'}</button></div>` : ''}
       ${saveBtn('Guardar', 'cita-save')}`);
     }
   }
@@ -2192,7 +2274,7 @@ Object.assign(ACT, {
     const b = birthMs(), id = F.id || 'm_' + rid(), old = ((S.meta.prefs || {}).meds || {})[id] || {};
     const until = F.um === 'y1' && b ? keyOf(addMonths(b, 12)) : F.um === 'date' ? (F.untilDate || null) : null;
     const rec = { n, dose: F.dose.trim(), how: F.how, at: F.how === 'hora' ? F.at : null, re: F.how === 'hora' ? (F.re || 90) : null, until, frasco: F.um === 'frasco' || null, ind: F.ind.trim(), start: old.start || todayKey(), o: old.o || (rxPlan().reduce((m, x) => Math.max(m, x.o || 0), 0) + 1), by: S.me || '' };
-    rxPatch(id, rec); closeSheet(); render(); toast('💊 ' + n + ' guardado');
+    rxPatch(id, rec); closeSheet(); render(); toast('' + n + ' guardado');
   },
   'rx-off': v => { const id = F.id; rxPatch(id, { off: v === '1' ? todayKey() : null }); closeSheet(); render(); toast(v === '1' ? 'Tratamiento terminado: ya no habrá avisos' : 'Reactivado'); },
   'rx-del': () => { if (!F.arm) { F.arm = true; renderSheet(); return; } rxPatch(F.id, null); closeSheet(); render(); },
@@ -2202,12 +2284,12 @@ Object.assign(ACT, {
     const title = $('#ct-title').value.trim(); if (!title) { toast('Escribe qué es la cita', { kind: 'warn' }); return; }
     const id = F.id || 'c_' + rid(), old = ((S.meta.health || {}).citas || {})[id] || {};
     citaPatch(id, { title, who: $('#ct-who').value.trim(), date: $('#ct-date').value || '', time: $('#ct-time').value || '', approx: $('#ct-approx').checked || null, note: $('#ct-note').value.trim(), check: old.check || null, by: S.me || '' });
-    closeSheet(); render(); toast('📅 Cita guardada');
+    closeSheet(); render(); toast('Cita guardada');
   },
   'cita-done': () => {
     const id = F.id, c = ((S.meta.health || {}).citas || {})[id] || {}, dd = $('#ct-date').value, d = dd && dd <= todayKey() ? dd : todayKey(); citaPatch(id, { done: d });
     if (c.check) { const rec = { date: d, note: [c.who, $('#ct-note').value.trim()].filter(Boolean).join(' · '), by: S.me || '' }; S.meta.health = deepMerge(clone(S.meta.health || {}), { checks: { [c.check]: rec } }); B.patchMeta('health', { checks: { [c.check]: rec } }).catch(() => { }); }
-    closeSheet(); render(); toast('✅ ' + (c.title || 'Cita') + ' hecha');
+    closeSheet(); render(); toast('' + (c.title || 'Cita') + ' hecha');
   },
   'cita-del': () => { if (!F.arm) { F.arm = true; renderSheet(); return; } citaPatch(F.id, null); closeSheet(); render(); },
 });
@@ -2292,30 +2374,29 @@ function dialItems() {
 }
 function dialHtml() {
   const a = S.meta.active || {}, st = dState(), now = Date.now();
-  const lb = lastOf('breast'), lbo = lastOf('bottle'), ld = lastOf('diaper');
-  const next = lb ? ((lb.first || lb.side) === 'L' ? 'R' : (lb.first || lb.side) === 'R' ? 'L' : null) : null;
   const nf = a.breast ? null : nextFeed(now);
-  let k, big, sub, rango = '';
-  if (st.k === 'sleep') { k = 'Dormido'; big = dShort((now - st.a.t) / MIN); sub = 'desde ' + fmtT(st.a.t); }
-  else if (st.ls) { k = st.k === 'good' ? 'En rango' : st.k === 'mid' ? 'Busca señales' : st.k === 'hi' ? 'Ventana superada' : 'Despierto'; big = dShort(st.aw); const ss = sweetSpot(); sub = ss ? 'Siesta ideal' : 'desde ' + fmtT(st.ls.end); if (ss) rango = fmtT(ss.from) + '\u2060–\u2060' + fmtT(ss.to); }
-  else { k = 'Sin sueño registrado'; big = '—'; sub = 'Toca Sueño para empezar'; }
-  const late = nf && nf.due && now >= nf.due;
-  const fc = a.breast || late ? null : feedForecast(now);
-  const nfTxt = a.breast ? 'Lactando ahora' : nf && nf.due ? (late ? (a.sleep && nf.fp.wake ? 'Despiértalo: toca comer desde ' : 'Toca comer desde ') + fmtT(nf.due) : fc && fc.useful ? 'Toma ~' + fmtT(fc.at) + ' · máx. ' + fmtT(nf.due) : 'Próxima toma ' + fmtT(nf.due)) : nf && !nf.lim ? 'Noche: libre demanda' : '';
-  const corner = (pos, type, on, label, sb) => { const t = TYPES[type]; return `<button class="dk ${pos} ${on ? 'on' : ''}" style="--c:var(--c-${t.c})" data-a="open" data-v="${type}" aria-label="${esc(label + (sb ? ', ' + sb : ''))}"><span class="ic" aria-hidden="true">${t.e}</span><span class="lb">${esc(label)}</span>${sb ? `<span class="sb">${esc(sb)}</span>` : ''}</button>`; };
-  const ago = e => e ? agoTxt(e.t).replace('hace ', '') : 'sin registro';
-  return `<div class="card dial">
+  const late = nf && nf.due && now >= nf.due, fc = a.breast || late ? null : feedForecast(now), ss = st.k === 'sleep' ? null : sweetSpot(), al = (x, y) => fmtT(x) + '\u2060–\u2060' + fmtT(y);
+  const dato = (l, v, c = '') => `<span class="dd ${c}">${l}${v ? ` <strong>${v}</strong>` : ''}</span>`;
+  let k = 'Sin sueño registrado', big = '—', uno = dato('Toca Sueño para empezar'), dos = '';
+  if (st.k === 'sleep') { k = 'Dormido'; big = dShort((now - st.a.t) / MIN); uno = dato('Desde', fmtT(st.a.t)); }
+  else if (st.ls) { k = st.k === 'good' ? 'En rango' : st.k === 'mid' ? 'Busca señales' : st.k === 'hi' ? 'Ventana superada' : 'Despierto'; big = dShort(st.aw); uno = ss ? dato('Siesta', al(ss.from, ss.to)) : dato('Desde', fmtT(st.ls.end)); }
+  if (a.breast) dos = dato('Lactando ahora');
+  else if (nf && nf.due) dos = `<button data-a="dsel" data-v="_next">${late ? dato('Toca comer', fmtT(nf.due), 'hi') : dato('Toma', fc && fc.useful && fc.at < nf.due ? al(fc.at, nf.due) : fmtT(nf.due))}</button>`;
+  else if (nf && !nf.lim) dos = dato('Toma a libre demanda');
+  const m = big.match(/^(\d+) min$/);
+  return `<div class="dial">
   <div class="dwrap">
     <svg id="d-ring" role="img" aria-label="Reloj de las últimas 24 horas"></svg>
-    <div class="dc"><div><span class="k ${st.k}">${esc(k)}</span><b>${esc(big)}</b><small>${esc(sub)}</small>${rango ? `<strong>${rango}</strong>` : ''}</div></div>
-    ${corner('tl', 'breast', !!a.breast, a.breast ? 'Lactando' : 'Pecho', a.breast ? 'lado ' + sideName(a.breast.side) : next ? 'sigue ' + (next === 'L' ? 'izq.' : 'der.') : ago(lb))}
-    ${corner('tr', 'bottle', false, 'Biberón', ago(lbo))}
-    ${corner('bl', 'diaper', false, 'Pañal', ago(ld))}
-    ${corner('br', 'sleep', !!a.sleep, a.sleep ? 'Despertó' : 'Sueño', a.sleep ? 'desde ' + fmtT(a.sleep.t) : st.ls ? 'fin ' + fmtT(st.ls.end) : '')}
+    <div class="dc"><div><span class="k ${st.k}">${ico(st.k === 'sleep' ? 'moon' : st.k === 'mid' ? 'eye' : st.k === 'hi' ? 'alarm-clock' : 'sun')}${esc(k)}</span><b>${m ? m[1] + '<small> min</small>' : esc(big)}</b>${uno}${dos}</div></div>
+    <button class="duda" data-a="ir" data-v="inicio/reloj" aria-label="Cómo leer el reloj">${ico('circle-help')}</button>
   </div>
-  <div class="dpie">${nfTxt ? `<div class="dnf ${late ? 'hi' : ''}" data-a="dsel" data-v="_next" role="button" tabindex="0">${esc(nfTxt)}</div>` : ''}<button class="duda" data-a="ir" data-v="inicio/reloj" aria-label="Cómo leer el reloj">${ico('circle-help')}</button></div>
   ${dialDetail()}
 </div>`;
+}
+function dockHtml() {
+  const a = S.meta.active || {}, ls = lastOf('sleep', e => e.end), next = nextSide(), ago = e => e ? agoTxt(e.t).replace('hace ', '') : 'sin registro';
+  const b = (type, on, label, sb) => `<button class="dk ${on ? 'on' : ''}" style="--c:var(--c-${TYPES[type].c})" data-a="open" data-v="${type}" aria-label="${esc(label + (sb ? ', ' + sb : ''))}"><span class="ic">${ico(TYPES[type].e)}</span><span class="lb">${esc(label)}</span><span class="sb">${esc(sb)}</span></button>`;
+  return `<div class="card dock">${b('breast', !!a.breast, a.breast ? 'Lactando' : 'Pecho', a.breast ? 'lado ' + (a.breast.side === 'L' ? 'izq.' : 'der.') : next ? 'sigue ' + (next === 'L' ? 'izq.' : 'der.') : ago(lastOf('breast')))}${b('bottle', false, 'Biberón', ago(lastOf('bottle')))}${b('diaper', false, 'Pañal', ago(lastOf('diaper')))}${b('sleep', !!a.sleep, a.sleep ? 'Despertó' : 'Sueño', a.sleep ? 'en curso' : ls ? 'fin ' + fmtT(ls.end) : 'sin registro')}<button class="dk" style="--c:var(--c-note)" data-a="open" data-v="mas"><span class="ic">${ico('plus')}</span><span class="lb">Más</span><span class="sb">registros</span></button></div>`;
 }
 function dialDetail() {
   const now = Date.now();
@@ -2323,70 +2404,64 @@ function dialDetail() {
   const close = `<button class="x" data-a="dsel" data-v="" aria-label="Cerrar">✕</button>`;
   if (D.sel === '_next') {
     const nf = nextFeed(now); if (!nf || !nf.due) { D.sel = null; return dialDetail(); }
-    return `<div class="ddet" style="--c:var(--${now >= nf.due ? 'bad' : 'c-breast'})"><div class="ei">🍼</div><div class="dt"><b>${now >= nf.due ? 'Toca comer' : 'Próxima toma'} · ${fmtT(nf.due)}</b><span>Máximo ${durTxt(nf.lim)} entre tomas a su edad; la última empezó a las ${fmtT(nf.ses.start)}.${(() => { const fc = feedForecast(now); return fc && now < nf.due ? ' ' + (fc.night ? 'De noche' : 'De día') + ' suele pedir cada ' + durTxt(fc.med) + ' (' + fc.n + ' tomas recientes), así que probablemente pida hacia las ' + fmtT(fc.at) + '.' : ''; })()}</span></div>${close}</div>`;
+    return `<div class="ddet" style="--c:var(--${now >= nf.due ? 'bad' : 'c-breast'})"><div class="ei">${ico('biberon')}</div><div class="dt"><b>${now >= nf.due ? 'Toca comer' : 'Próxima toma'} · ${fmtT(nf.due)}</b><span>Máximo ${durTxt(nf.lim)} entre tomas a su edad; la última empezó a las ${fmtT(nf.ses.start)}.${(() => { const fc = feedForecast(now); return fc && now < nf.due ? ' ' + (fc.night ? 'De noche' : 'De día') + ' suele pedir cada ' + durTxt(fc.med) + ' (' + fc.n + ' tomas recientes), así que probablemente pida hacia las ' + fmtT(fc.at) + '.' : ''; })()}</span></div>${close}</div>`;
   }
   if (D.sel === '_live') {
     const a = activeOf('sleep'); if (!a) { D.sel = null; return dialDetail(); }
-    return `<div class="ddet" style="--c:var(--c-sleep)"><div class="ei">😴</div><div class="dt"><b>${esc(sleepKind(a.t))} en curso</b><span>Desde las ${fmtT(a.t)} · ${durTxt((now - a.t) / MIN)}${a.by ? ' · lo inició ' + esc(a.by) : ''}</span></div><button class="chip" data-a="open" data-v="sleep">Despertó</button>${close}</div>`;
+    return `<div class="ddet" style="--c:var(--c-sleep)"><div class="ei">${ico('moon')}</div><div class="dt"><b>${esc(sleepKind(a.t))} en curso</b><span>Desde las ${fmtT(a.t)} · ${durTxt((now - a.t) / MIN)}${a.by ? ' · lo inició ' + esc(a.by) : ''}</span></div><button class="chip" data-a="open" data-v="sleep">Despertó</button>${close}</div>`;
   }
   const E = events(), i = E.findIndex(x => x.id === D.sel), e = E[i]; if (!e) { D.sel = null; return dialDetail(); }
   let extra = '';
   if (e.type === 'breast' || e.type === 'bottle') { const prev = E.slice(i + 1).find(x => x.type === 'breast' || x.type === 'bottle'); if (prev) extra = durTxt((e.t - prev.t) / MIN) + ' después de la anterior'; }
   if (e.type === 'sleep' && e.end) { const prev = E.slice(i + 1).find(x => x.type === 'sleep' && x.end && x.end <= e.t); if (prev) extra = 'Despierto ' + durTxt((e.t - prev.end) / MIN) + ' antes'; }
-  return `<div class="ddet" style="--c:var(--c-${colorOf(e)})"><div class="ei">${iconOf(e)}</div><div class="dt"><b>${esc(titleOf(e))} · ${fmtT(e.t)}</b>${detalle(e) ? `<span>${esc(detalle(e))}</span>` : ''}<span>${esc([extra, e.by ? 'registró ' + e.by : '', agoTxt(e.t)].filter(Boolean).join(' · '))}</span></div><button class="chip" data-a="edit" data-id="${esc(e.id)}" data-day="${esc(e._day)}">Editar</button>${close}</div>`;
+  return `<div class="ddet" style="--c:var(--c-${colorOf(e)})"><div class="ei">${ico(iconOf(e))}</div><div class="dt"><b>${esc(titleOf(e))} · ${fmtT(e.t)}</b>${detalle(e) ? `<span>${esc(detalle(e))}</span>` : ''}<span>${esc([extra, e.by ? 'registró ' + e.by : '', agoTxt(e.t)].filter(Boolean).join(' · '))}</span></div><button class="chip" data-a="edit" data-id="${esc(e.id)}" data-day="${esc(e._day)}">Editar</button>${close}</div>`;
 }
 function drawDial() {
   const s = $('#d-ring'); if (!s) return; const W = s.clientWidth, H = s.clientHeight; if (!W || !H) return;
-  const now = Date.now(), from = now - DAY, mid = parseKey(todayKey()), st = dState();
-  // aro fino: la pista mide 6 y lo dormido o despierto, 12; tomas y pañales giran por fuera
-  const cx = W / 2, cy = H / 2, R = Math.max(80, Math.min(W * 0.285, H * 0.33)), r0 = R - 12, rm = R - 6, bF = Math.min(16, Math.max(12, R * 0.13)), bD = bF - 1, oF = R + bF + 4, oD = oF + bF + bD - 1;
-  s.parentNode.style.setProperty('--hueco', Math.round((r0 - 10) * 1.76) + 'px');
+  const now = Date.now(), from = now - DAY, mid = parseKey(todayKey()), st = dState(), items = dialItems();
+  // de fuera hacia dentro: tomas (icono), aro de sueño, pañales (icono) y la carátula con el texto
+  const cx = W / 2, cy = H / 2, R = Math.max(90, Math.min(W / 2 - 34, H / 2 - 27)), r0 = R - 12, rm = R - 6, sF = Math.min(24, Math.max(18, R * 0.15)), sD = sF * 0.78, oF = R + 6 + sF / 2, oD = r0 - 6 - sD / 2, rc = oD - sD / 2 - 3;
+  s.parentNode.style.setProperty('--hueco', Math.round(rc * 1.8) + 'px');
   const pt = (r, h) => { const a = h / 24 * Math.PI * 2 - Math.PI / 2; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
   const band = (ra, rb, t0, t1, attrs) => { // t en ms, puede cruzar la medianoche
     if (t1 - t0 < 60000) return ''; const h0 = gHour(t0); let h1 = h0 + (t1 - t0) / 3600000; h1 = Math.min(h1, h0 + 23.99);
     const parts = h1 > 24 ? [[h0, 24], [0, h1 - 24]] : [[h0, h1]];
     return parts.map(p => `<path ${attrs} d="${gArc(cx, cy, ra, rb, p[0], p[1])}"/>`).join('');
   };
-  const arco = (r, h0, h1) => { const [a, b] = pt(r, h0), [c, d] = pt(r, h1); return `M${a.toFixed(1)} ${b.toFixed(1)}A${r} ${r} 0 ${h1 - h0 > 12 ? 1 : 0} 1 ${c.toFixed(1)} ${d.toFixed(1)}`; };
-  let o = `<circle class="dtrack" cx="${cx}" cy="${cy}" r="${rm}" stroke-width="6"/>`;
-  const auto = gAuto(); if (auto != null) GST[auto].sl.forEach(x => { const a = x[0] % 24, b = a + (x[1] - x[0]); o += `<path class="dref" d="${arco(r0 - 6, a + 0.1, b - 0.1)}"/>`; });
-  for (let h = 0; h < 24; h += 3) { const [x, y] = pt(rm, h); o += `<circle class="dtk" cx="${x}" cy="${y}" r="1.5"/>`; }
-  const items = dialItems();
+  const dibujo = (n, x, y, t, c, cls = '') => `<g class="dg ${cls}" style="--c:var(--${c})" transform="translate(${(x - t / 2).toFixed(1)} ${(y - t / 2).toFixed(1)}) scale(${(t / 24).toFixed(3)})">${IC[n]}</g>`;
+  let o = `<circle class="dface" cx="${cx}" cy="${cy}" r="${rm}"/><circle class="dtrack" cx="${cx}" cy="${cy}" r="${rm}" data-r="${rc}" stroke-width="6"/>`;
   if (st.ls && st.k !== 'sleep') {
     o += band(rm - 3, rm + 3, Math.max(st.ls.end, from), now, `class="daw ${st.k}"`);
     if (st.ww) o += band(rm - 3, rm + 3, Math.max(now, st.ls.end + st.ww[0] * MIN), st.ls.end + st.ww[1] * MIN, 'class="dwin"');
   }
   const franja = (t0, t1, cls, id) => { t0 = Math.max(t0, from); const m = Math.min(3 / rm * 12 / Math.PI * 3600000, (t1 - t0) / 3); // el trazo redondea las puntas sin alargar la hora
-    o += band(r0 + 3, R - 3, t0 + m, t1 - m, `class="ds ${cls}"`) + band(r0 - 12, R + 3, t0, t1, `class="dhit" data-a="dsel" data-v="${esc(id)}"`); };
-  items.filter(e => e.type === 'sleep').forEach(e => { const old = e.end <= mid; franja(e.t, Math.min(e.end, now), `${sleepKind(e.t) === 'Siesta' ? 'd' : 'n'}${old ? ' old' : ''}${D.sel === e.id ? ' sel' : ''}`, e.id); });
+    o += band(r0 + 3, R - 3, t0 + m, t1 - m, `class="ds ${cls}"`) + band(r0 - 4, R + 4, t0, t1, `class="dhit" data-a="dsel" data-v="${esc(id)}"`); };
+  items.filter(e => e.type === 'sleep').forEach(e => franja(e.t, Math.min(e.end, now), `${sleepKind(e.t) === 'Siesta' ? 'd' : 'n'}${e.end <= mid ? ' old' : ''}${D.sel === e.id ? ' sel' : ''}`, e.id));
   if (st.k === 'sleep') franja(st.a.t, now, 'live' + (D.sel === '_live' ? ' sel' : ''), '_live');
-  const ss = st.ls && st.k !== 'sleep' && sweetSpot(); if (ss) { const [x, y] = pt(rm, gHour(ss.at)); o += `<circle class="dsweet" cx="${x}" cy="${y}" r="10"/><text class="dem" x="${x}" y="${y}" font-size="12">⭐</text>`; }
-  const puestos = [], libre = (x, y, d) => puestos.every(p => Math.hypot(p[0] - x, p[1] - y) >= p[2] + d); // para no encimar
+  const ss = st.ls && st.k !== 'sleep' && sweetSpot(); if (ss) { const [x, y] = pt(rm, gHour(ss.at)); o += `<circle class="dsweet" cx="${x}" cy="${y}" r="10"/>` + dibujo('moon', x, y, 12, 'c-sleep'); }
+  const puestos = [], libre = (x, y, d) => puestos.every(p => Math.hypot(p[0] - x, p[1] - y) >= p[2] + d);
   const nf = activeOf('breast') ? null : nextFeed(now), hayNf = nf && nf.due && nf.due > now - 6 * 3600000 && nf.due < now + 20 * 3600000;
-  if (hayNf) puestos.push([...pt(oF, gHour(nf.due)), bF]);
-  const marco = s.getBoundingClientRect(), esq = [...s.parentNode.querySelectorAll('.dk>span')].map(e => { const q = e.getBoundingClientRect(); return [q.left - marco.left, q.top - marco.top, q.right - marco.left, q.bottom - marco.top]; });
-  const topa = (x, y, d) => esq.some(q => Math.hypot(Math.max(q[0] - x, 0, x - q[2]), Math.max(q[1] - y, 0, y - q[3])) < d + 1);
-  const fuera = h => { // segunda vuelta: si topa con un botón de la esquina, se corre junto a su toma (menos de 1 h) o se acerca al aro
-    let mejor = pt(oD, h), costo = Infinity;
-    for (let dr = 0; dr <= oD - oF; dr += 3) for (let dh = -0.9; dh < 0.95; dh += 0.1) { const q = pt(oD - dr, h + dh), c = dr + Math.abs(dh) * 25; if (c < costo && !topa(...q, bD) && libre(...q, bD - 5)) { mejor = q; costo = c; } }
-    return mejor; };
-  const badges = (list, r, rad, emo, cls) => { // list: más antiguos primero
-    const gap = (2 * rad + 2) / r * 12 / Math.PI, groups = []; // horas mínimas entre insignias para no encimarse
-    list.forEach(e => { const g = groups[groups.length - 1], h = gHour(e.t); if (g && Math.abs(h - g.h) < gap && e.t - g.items[g.items.length - 1].t < 3 * 3600000) { g.items.push(e); } else groups.push({ h, items: [e] }); });
+  if (hayNf) puestos.push([...pt(oF, gHour(nf.due)), sF / 2 + 2]);
+  const marcas = (list, r, t, icono, color) => { // más antiguos primero; los muy juntos se agrupan y llevan número
+    const gap = (t + 3) / r * 12 / Math.PI, groups = [];
+    list.forEach(e => { const g = groups[groups.length - 1], h = gHour(e.t); if (g && Math.abs(h - g.h) < gap && e.t - g.items[g.items.length - 1].t < 3 * 3600000) g.items.push(e); else groups.push({ h, items: [e] }); });
     groups.forEach(g => {
-      const last = g.items[g.items.length - 1], ids = g.items.map(e => e.id), cerca = pt(oF, gHour(last.t)), [x, y] = rad === bF || libre(...cerca, rad) ? cerca : fuera(gHour(last.t)), old = last.t < mid ? ' old' : '', on = ids.includes(D.sel) ? ' dsel' : '';
-      puestos.push([x, y, rad]);
-      o += `<g class="dbadge${old}" data-a="dsel" data-v="${esc(ids.join(','))}"><circle class="dhit" cx="${x}" cy="${y}" r="${rad + 7}"/><circle class="dbg ${cls(g.items)}${on}" cx="${x}" cy="${y}" r="${rad}"/><text class="dem" x="${x}" y="${y}" font-size="${Math.round(rad * 1.3)}">${emo(g.items)}</text>`;
-      if (g.items.length > 1) { const [cx2, cy2] = [x + rad * 0.78, y - rad * 0.78]; o += `<circle class="dcnt" cx="${cx2}" cy="${cy2}" r="8.5"/><text class="dcntt" x="${cx2}" y="${cy2}">${g.items.length}</text>`; }
-      o += `</g>`;
+      const last = g.items[g.items.length - 1], ids = g.items.map(e => e.id), [x, y] = pt(r, gHour(last.t)), on = ids.includes(D.sel);
+      if (r === oF && hayNf && last.t < mid && !libre(x, y, t / 2)) return; // lo de ayer cede su lugar a la próxima toma
+      puestos.push([x, y, t / 2]);
+      o += `<g class="dbadge${last.t < mid ? ' old' : ''}" data-a="dsel" data-v="${esc(ids.join(','))}"><circle class="dhit" cx="${x}" cy="${y}" r="${t / 2 + 8}"/>${on ? `<circle class="dselc" cx="${x}" cy="${y}" r="${t / 2 + 3}"/>` : ''}${dibujo(icono(g.items), x, y, t, color(g.items))}${g.items.length > 1 ? `<text class="dcntt" x="${x + t * 0.62}" y="${y - t * 0.5}">${g.items.length}</text>` : ''}</g>`;
     });
   };
-  badges(items.filter(e => e.type === 'breast' || e.type === 'bottle').reverse(), oF, bF, () => '🍼', () => 'o');
-  badges(items.filter(e => e.type === 'diaper').reverse(), oF, bD, g => g.some(e => e.poo) ? '💩' : '💧', g => g.some(e => e.poo) ? 'c' : 'p');
-  if (hayNf) { const [x, y] = pt(oF, gHour(nf.due)); o += `<g data-a="dsel" data-v="_next"><circle class="dhit" cx="${x}" cy="${y}" r="${bF + 7}"/><circle class="dnext${now >= nf.due ? ' late' : ''}${D.sel === '_next' ? ' dsel' : ''}" cx="${x}" cy="${y}" r="${bF}"/><text class="dem" x="${x}" y="${y}" font-size="${Math.round(bF * 1.2)}">⏰</text></g>`; }
-  const [ax, ay] = pt(r0 - 5, gHour(now)), [bx, by] = pt(R + 3, gHour(now)); o += `<line class="dnow" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}"/><circle class="dnowc" cx="${ax}" cy="${ay}" r="4"/>`;
-  [0, 6, 12, 18].forEach(h => { const p = [oF - 2, oD, oD + bD + 8].map(q => pt(q, h)).find(q => libre(...q, 11) && q[1] > 5 && q[1] < H - 5 && q[0] > 12 && q[0] < W - 12); if (!p) return; const [x, y] = p; o += `<text class="dlab" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle">${h} h</text>`; });
+  const ult = g => g[g.length - 1], popo = g => g.some(e => e.poo);
+  marcas(items.filter(e => e.type === 'breast' || e.type === 'bottle').reverse(), oF, sF, g => TYPES[ult(g).type].e, g => 'c-' + TYPES[ult(g).type].c);
+  marcas(items.filter(e => e.type === 'diaper').reverse(), oD, sD, g => popo(g) ? 'popo' : 'droplet', g => popo(g) ? 'c-poo' : 'c-bath');
+  if (hayNf) { const [x, y] = pt(oF, gHour(nf.due)), tarde = now >= nf.due; o += `<g data-a="dsel" data-v="_next"><circle class="dhit" cx="${x}" cy="${y}" r="${sF / 2 + 8}"/><circle class="dnext${tarde ? ' late' : ''}${D.sel === '_next' ? ' dsel' : ''}" cx="${x}" cy="${y}" r="${sF / 2 + 2}"/>${dibujo('alarm-clock', x, y, sF * 0.72, tarde ? 'bad' : 'fg')}</g>`; }
+  const [ax, ay] = pt(r0 - 3, gHour(now)), [bx, by] = pt(R + 3, gHour(now)); o += ['dnowb', 'dnow'].map(c => `<line class="${c}" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}"/>`).join('');
+  [0, 6, 12, 18].forEach(h => { const q = [pt(oF + (h % 12 ? 4 : 0), h), pt(oD, h)].find(q => libre(...q, 10)); if (!q) return; const [x, y] = q; o += `<text class="dlab" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${h} h</text>`; });
   s.innerHTML = o;
+  const txt = s.parentNode.querySelector('.dc>div'), caja = s.getBoundingClientRect(), mx = caja.left + cx, my = caja.top + cy; txt.style.transform = ''; // si la letra es grande, el texto se ajusta a la carátula
+  const g = document.createRange(), lejos = Math.max(...[...txt.children].flatMap(e => { g.selectNodeContents(e); const q = g.getBoundingClientRect(); return [[q.left, q.top], [q.right, q.top], [q.left, q.bottom], [q.right, q.bottom]].map(a => Math.hypot(a[0] - mx, a[1] - my)); }));
+  if (lejos > rc) txt.style.transform = `scale(${(rc / lejos).toFixed(3)})`;
   const tot = items.filter(e => e.type === 'sleep').reduce((a, e) => a + (Math.min(e.end, now) - Math.max(e.t, from)), 0) + (st.k === 'sleep' ? now - Math.max(st.a.t, from) : 0);
   s.setAttribute('aria-label', 'Últimas 24 horas: ' + durTxt(tot / MIN) + ' de sueño, ' + items.filter(e => e.type === 'breast' || e.type === 'bottle').length + ' tomas y ' + items.filter(e => e.type === 'diaper').length + ' pañales');
 }
@@ -2462,11 +2537,11 @@ function claudeCard() {
   const c = S.meta.claude || {}, n = c.note, qs = S.meta.preguntas || {}, ans = c.answers || {};
   const ids = Object.keys(qs).filter(k => qs[k]).sort((a, b) => (qs[b].at || 0) - (qs[a].at || 0));
   const pend = ids.filter(k => !ans[k]).length, lastA = ids.find(k => ans[k]);
-  return `<div class="cl"><div class="ch"><span class="cav" aria-hidden="true">✳</span><span>Nota de Claude${n && n.at ? ' · ' + esc(agoTxt(n.at)) : ''}</span></div>
+  return `<div class="cl"><div class="ch"><span class="cav">${ico('asterisk')}</span><span>Nota de Claude${n && n.at ? ' · ' + esc(agoTxt(n.at)) : ''}</span></div>
   ${n && n.text ? `<p>${esc(n.text)}</p>` : `<p class="muted">Reviso la bitácora varias veces al día y aquí les dejo lo que veo. La primera nota llega en la siguiente revisión.</p>`}
   ${lastA && ans[lastA].at > ((n && n.at) || 0) - 6 * 3600000 ? `<div class="cq">Su pregunta: «${esc(qs[lastA].q)}»</div><p>${esc(ans[lastA].text)}</p>` : ''}
-  ${pend ? `<div class="cq">⏳ ${pend === 1 ? 'Tengo 1 pregunta suya pendiente' : 'Tengo ' + pend + ' preguntas suyas pendientes'}; respondo en la siguiente revisión.</div>` : ''}
-  <div class="cb"><button data-a="open" data-v="claude">💬 ${ids.length ? 'Preguntas y respuestas' : 'Preguntarle a Claude'}</button></div></div>`;
+  ${pend ? `<div class="cq">${pend === 1 ? 'Tengo 1 pregunta suya pendiente' : 'Tengo ' + pend + ' preguntas suyas pendientes'}; respondo en la siguiente revisión.</div>` : ''}
+  <div class="cb"><button data-a="open" data-v="claude">${ico('message-circle')}${ids.length ? 'Preguntas y respuestas' : 'Preguntarle a Claude'}</button></div></div>`;
 }
 function lastNight() { // anoche: sueños que empezaron entre las 19:00 de ayer y las 6:00 de hoy
   const t0 = parseKey(todayKey()), a = t0 - 5 * 3600000, b = t0 + 6 * 3600000;
@@ -2482,56 +2557,56 @@ function momentCard() {
   const ab = activeOf('breast'), nf = ab ? null : nextFeed(now), side = nextSide(), sideTxt = side ? 'Sigue el lado ' + (side === 'L' ? 'izquierdo' : 'derecho') + '. ' : '';
   const fcx = nf && nf.due && now < nf.due ? feedForecast(now) : null;
   const due = nf && nf.due ? (now >= nf.due ? 'Ya toca comer (desde las ' + fmtT(nf.due) + '). ' : fcx && fcx.useful ? 'Suele pedir hacia las ' + fmtT(fcx.at) + ' (a más tardar ' + fmtT(nf.due) + '). ' : 'Próxima toma hacia las ' + fmtT(nf.due) + '. ') : '';
-  const btnBreast = side ? `<button data-a="qbreast">🤱 Empezar ${side === 'L' ? 'izquierdo' : 'derecho'}</button>` : `<button data-a="open" data-v="breast">🤱 Pecho</button>`;
-  const btnSleep = `<button data-a="qsleep">😴 Se durmió</button>`;
-  let c = 'c-sleep', i = '💡', k = 'Ahora', t = '', p = '', btns = '';
+  const btnBreast = side ? `<button data-a="qbreast">Empezar ${side === 'L' ? 'izquierdo' : 'derecho'}</button>` : `<button data-a="open" data-v="breast">Pecho</button>`;
+  const btnSleep = `<button data-a="qsleep">Se durmió</button>`;
+  let c = 'c-sleep', i = 'lightbulb', k = 'Ahora', t = '', p = '', btns = '';
   if (ab) {
-    c = 'c-breast'; i = '🤱'; k = night ? 'Toma nocturna' : 'Durante la toma';
+    c = 'c-breast'; i = 'pecho'; k = night ? 'Toma nocturna' : 'Durante la toma';
     t = night ? 'Luz tenue y silencio' : 'Que coma completo';
     p = night ? 'Al terminar: sacar aire 1–2 min y a la cuna boca arriba. Si el pañal solo tiene pipí, puedes no cambiarlo.' : 'Si se adormila, destápalo un poco o cambia de lado. Después toca jugar, no dormir (comer, jugar, dormir).';
   } else if (st.k === 'sleep') {
     const dur = (now - st.a.t) / MIN, isN = sleepKind(st.a.t) !== 'Siesta';
-    k = isN ? 'Durmiendo · noche' : 'Siesta en curso'; i = '😴';
+    k = isN ? 'Durmiendo · noche' : 'Siesta en curso'; i = 'moon';
     if (isN) { const w = nf && nf.due && nf.fp.wake; t = w ? 'Despiértalo para comer a las ' + fmtT(nf.due) : 'Si se queja, espera 1–3 min'; p = (w ? 'Si se queja antes, espera 1–3 min: muchas' : 'Muchas') + ' veces es sueño activo y se vuelve a dormir solo. Si despierta con hambre, aliméntalo con luz tenue.'; }
     else if (m != null && m < 3 && dur > 150) { c = 'warn'; t = 'Siesta larga: despiértalo para comer'; p = 'Lleva ' + durTxt(dur) + '. Siestas de más de 2 h 30 a esta edad le quitan hambre de día y sueño de noche.'; }
     else if (dur < 45) { t = 'Si despierta antes de 45 min, espera 5–10 min'; p = 'Un ciclo dura 45–50 min; a veces enlaza otro si lo dejas un momento.' + (st.ww ? '' : ''); }
     else { t = 'Siesta de ' + durTxt(dur); p = 'Oscuridad y ruido blanco ayudan a alargarla. Si despierta contento, es buena señal.'; }
   } else if (night) {
-    c = 'c-breast'; i = '🌙'; k = 'Despierto de noche';
+    c = 'c-breast'; i = 'moon'; k = 'Despierto de noche';
     t = 'Todo aburrido: luz baja, voz baja'; p = due + sideTxt + 'Sin juego ni pantallas; pañal solo si está sucio. Luego a la cuna boca arriba.';
-    btns = btnBreast + `<button class="sec" data-a="qsleep">😴 Se durmió</button>`;
+    btns = btnBreast + `<button class="sec" data-a="qsleep">Se durmió</button>`;
   } else {
     const ln = lastNight();
     if (h < 11 && ln && now - ln.end < 2.5 * 3600000 && st.k !== 'mid' && st.k !== 'hi') {
-      i = '☀️'; c = 'warn'; k = 'Buenos días';
+      i = 'sun'; c = 'warn'; k = 'Buenos días';
       t = 'Anoche: ' + durTxt(ln.tot) + ' en ' + ln.n + (ln.n === 1 ? ' tramo' : ' tramos');
       p = 'Tramo más largo: ' + durTxt(ln.long) + ' · ' + ln.feeds + (ln.feeds === 1 ? ' toma' : ' tomas') + '. Ahora: cortinas abiertas o 10–15 min de luz natural y toma al despertar.';
     } else {
       const bt = bedTarget(); let toBed = null;
       if (bt) { const [bh, bm] = bt.split(':').map(Number); const d = new Date(); d.setHours(bh, bm, 0, 0); toBed = (d.getTime() - now) / MIN; }
       if (toBed != null && toBed <= 45 && toBed > -90 && h >= 16) {
-        i = '🛁'; k = 'Rutina de noche'; t = toBed > 0 ? 'Empieza la rutina: hora de dormir ' + bt : 'Ya es su hora de dormir (' + bt + ')';
+        i = 'bath'; k = 'Rutina de noche'; t = toBed > 0 ? 'Empieza la rutina: hora de dormir ' + bt : 'Ya es su hora de dormir (' + bt + ')';
         p = 'Baño o limpieza, pijama o saco, toma con luz tenue, canción y a la cuna boca arriba con ruido blanco.' + (m != null && m < 3 ? ' Si pide comer seguido, son tomas en racimo: normal por la tarde.' : '');
       } else if (st.k === 'good') {
-        const ss = sweetSpot(); i = '🧸'; c = 'ok'; k = 'Tiempo despierto · en rango';
-        t = ss ? 'Siesta ideal entre ' + fmtT(ss.from) + ' y ' + fmtT(ss.to) : 'Momento de jugar';
+        i = 'smile'; c = 'ok'; k = 'Mientras está despierto';
+        t = 'Momento de jugar';
         p = (m != null && m < 1.4 ? 'Cara a cara, cantarle, contacto piel con piel; 1–3 min boca abajo sobre tu pecho.' : 'Tapete, juguetes de contraste, boca abajo unos minutos.') + (due && now >= nf.due ? ' ' + due.trim() : '');
       } else if (st.k === 'mid') {
-        i = '🥱'; c = 'warn'; k = 'Busca señales de sueño'; t = 'Rutina corta y a la cuna, boca arriba';
+        i = 'eye'; c = 'warn'; k = 'Busca señales de sueño'; t = 'Rutina corta y a la cuna, boca arriba';
         p = 'Mirada perdida, bostezos, se talla los ojos: pañal, oscuridad, ruido blanco, envolver o saco y boca arriba.'; btns = btnSleep;
       } else if (st.k === 'hi') {
-        i = '⏰'; c = 'bad'; k = 'Ventana superada'; t = 'Puede costarle más dormirse';
+        i = 'alarm-clock'; c = 'bad'; k = 'Ventana superada'; t = 'Puede costarle más dormirse';
         p = 'Calma, oscuridad y ruido blanco; ayudarlo en brazos está bien. La siguiente ventana, 15–20 min más corta.'; btns = btnSleep;
-      } else { i = '📝'; t = 'Registra su sueño y sus tomas'; p = 'Con un par de registros te digo qué toca en cada momento del día.'; }
+      } else { i = 'notebook-pen'; t = 'Registra su sueño y sus tomas'; p = 'Con un par de registros te digo qué toca en cada momento del día.'; }
       if (due && now >= nf.due && !btns) btns = btnBreast;
     }
   }
-  return `<div class="now" style="--c:var(--${c})"><details data-k="ahora" ${OPEN.ahora ? 'open' : ''}><summary><span class="ni" aria-hidden="true">${i}</span><span class="nt"><span class="nk">${esc(k)}</span><b>${esc(t)}</b></span></summary><p>${esc(p)}</p></details>${btns ? `<div class="nb">${btns}</div>` : ''}</div>`;
+  return `<div class="now" style="--c:var(--${c})"><details data-k="ahora" ${OPEN.ahora ? 'open' : ''}><summary><span class="ni">${ico(i)}</span><span class="nt"><span class="nk">${esc(k)}</span><b>${esc(t)}</b></span></summary><p>${esc(p)}</p></details>${btns ? `<div class="nb">${btns}</div>` : ''}</div>`;
 }
 function nightQuick() {
   if (!isNightMode() || !birthMs()) return '';
   const side = nextSide(), ab = activeOf('breast');
-  return `<div class="quick">${ab ? `<button style="--c:var(--c-breast)" data-a="bswitch"><span>⇄</span>Cambiar lado</button>` : `<button style="--c:var(--c-breast)" data-a="qbreast"><span>🤱</span>${side ? (side === 'L' ? 'Izquierdo' : 'Derecho') : 'Pecho'}</button>`}<button style="--c:var(--c-diaper)" data-a="qpee"><span>💧</span>Pipí</button><button style="--c:var(--c-poo)" data-a="qpoo"><span>💩</span>Pipí y popó</button></div>`;
+  return `<div class="quick">${ab ? `<button style="--c:var(--c-breast)" data-a="bswitch"><span>${ico('arrow-left-right')}</span>Cambiar lado</button>` : `<button style="--c:var(--c-breast)" data-a="qbreast"><span>${ico('pecho')}</span>${side ? (side === 'L' ? 'Izquierdo' : 'Derecho') : 'Pecho'}</button>`}<button style="--c:var(--c-diaper)" data-a="qpee"><span>${ico('droplet')}</span>Pipí</button><button style="--c:var(--c-poo)" data-a="qpoo"><span>${ico('popo')}</span>Pipí y popó</button></div>`;
 }
 function weekCard() {
   const nights = [], days = [];
@@ -2552,54 +2627,15 @@ function weekCard() {
   <div class="small muted">Más tomas no es malo: en picos de crecimiento piden más.</div>`;
 }
 Object.assign(ACT, {
-  qbreast: () => { const s = nextSide() || 'L'; breastStart(s, Date.now()); toast('🤱 Lado ' + (s === 'L' ? 'izquierdo' : 'derecho') + ' · temporizador iniciado'); },
+  qbreast: () => { const s = nextSide() || 'L'; breastStart(s, Date.now()); toast('Lado ' + (s === 'L' ? 'izquierdo' : 'derecho') + ' · temporizador iniciado'); },
   qsleep: () => startTimer('sleep', Date.now()),
   qpee: () => saveEvent({ type: 'diaper', t: Date.now(), pee: true }),
   qpoo: () => { const l = lastOf('diaper', e => e.poo); saveEvent({ type: 'diaper', t: Date.now(), pee: true, poo: true, color: l && !STOOL.find(s => s.id === l.color && s.alert) ? l.color : 'amarillo', texture: (l && l.texture) || 'Pastosa' }); },
   nightpref: v => { LS.set('bb_night', v); render(); }
 });
 
-/* iconos: Lucide (licencia ISC, © Lucide Icons and Contributors) */
-const IC = {
-  'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
-  'baby': '<path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5"/><path d="M15 12h.01"/><path d="M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1"/><path d="M9 12h.01"/>',
-  'bell': '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
-  'book-open': '<path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/>',
-  'calendar-days': '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/>',
-  'circle-help': '<circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/>',
-  'clock-3': '<circle cx="12" cy="12" r="10"/><path d="M12 6v6h4"/>',
-  'cloud': '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9"/>',
-  'droplets': '<path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05"/><path d="M12.56 6.6A11 11 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/>',
-  'graduation-cap': '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
-  'heart-pulse': '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/><path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>',
-  'house': '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
-  'house-plus': '<path d="M12.35 21H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 .71-1.53l7-6a2 2 0 0 1 2.58 0l7 6A2 2 0 0 1 21 10v2.35"/><path d="M14.8 12.4a1 1 0 0 0-.8-.4h-4a1 1 0 0 0-1 1v8"/><path d="M15 18h6"/><path d="M18 15v6"/>',
-  'info': '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
-  'key-round': '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
-  'layout-grid': '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
-  'library': '<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>',
-  'list-checks': '<path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/>',
-  'mail': '<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/>',
-  'milk': '<path d="M8 2h8"/><path d="M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2"/><path d="M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0"/>',
-  'moon': '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>',
-  'notebook-tabs': '<path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M15 2v20"/><path d="M15 7h5"/><path d="M15 12h5"/><path d="M15 17h5"/>',
-  'pill': '<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7"/><path d="m8.5 8.5 7 7"/>',
-  'route': '<path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="5" r="3"/>',
-  'scale': '<path d="M12 3v18"/><path d="m19 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"/><path d="m5 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M7 21h10"/>',
-  'settings': '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
-  'siren': '<path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/><path d="M21 12h1"/><path d="M18.5 4.5 18 5"/><path d="M2 12h1"/><path d="M12 2v1"/><path d="m4.929 4.929.707.707"/><path d="M12 12v6"/>',
-  'smartphone': '<rect x="6" y="2" width="12" height="20" rx="2" ry="2"/><path d="M12 18h.01"/>',
-  'sparkles': '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>',
-  'stethoscope': '<path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/>',
-  'syringe': '<path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/>',
-  'test-tube': '<path d="M14.5 2v17.5c0 1.4-1.1 2.5-2.5 2.5s-2.5-1.1-2.5-2.5V2"/><path d="M8.5 2h7"/><path d="M14.5 16h-5"/>',
-  'timer': '<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>',
-  'trending-up': '<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>',
-  'user': '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
-};
 /* ============ pantallas: cada pestaña es un menú corto; cada tema, su propia pantalla ============ */
 const ANCHO = matchMedia('(min-width:840px)'); // ancho: menú y detalle lado a lado
-const ico = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
 const estadoIt = v => !v ? '' : Array.isArray(v) ? estado(v[0], v[1]) : `<span class="rs">${esc(v)}</span>`;
 // renglón de menú: ruta («salud/vacunas») o acción («!profile»)
 const fila = (r, ic, c, t, v) => { const a = r[0] === '!', on = !a && ANCHO.matches && detalleDe(S.view) === r; return `<button class="it${on ? ' on' : ''}" data-a="${a ? r.slice(1) : 'ir'}"${a ? '' : ` data-v="${r}"`}${on ? ' aria-current="page"' : ''}><span class="ii" style="--c:var(--${c})">${ico(ic)}</span><span class="tx">${esc(t)}</span>${estadoIt(v)}</button>`; };
@@ -2647,35 +2683,36 @@ const instalada = () => matchMedia('(display-mode: standalone)').matches || navi
 
 /* --- Inicio: lo pendiente, en una mirada --- */
 function renderHome() {
-  const w = ANCHO.matches, aviso = (c, i, t, s, b) => `<div class="alert ${c}"><div class="ai">${i}</div><div><b>${t}</b><span>${s}</span><div class="btns">${b}</div></div></div>`;
+  const w = ANCHO.matches, aviso = (c, i, t, s, b) => `<div class="alert ${c}"><div class="ai">${ico(i)}</div><div><b>${t}</b><span>${s}</span><div class="btns">${b}</div></div></div>`;
   rxSeed();
   if (S.metaLoaded && !(S.meta.prefs || {}).hide && !D.init) { D.init = true; const hide = Object.assign({}, HIDE_DEF); S.meta.prefs = Object.assign({}, S.meta.prefs, { hide }); B.patchMeta('prefs', { hide }).catch(() => { }); }
   if (S.sub) { $('#v-inicio').innerHTML = pantalla('inicio/' + S.sub).r(); return; }
-  const tOn = !!activeOf('tummy'), lacta = !!activeOf('breast'), I = w && birthMs() ? rutinaItems() : [];
+  const I = w && birthMs() ? rutinaItems() : [];
   $('#v-inicio').innerHTML = `<div class="pane">
-  ${!S.me ? aviso('info', '👋', '¿Quién está usando este teléfono?', 'Así cada registro dice quién lo hizo.', '<button class="btn" data-a="setme" data-v="Mamá">Soy Mamá</button><button class="btn" data-a="setme" data-v="Papá">Soy Papá</button>') : ''}
-  ${!S.loaded ? sinDatos() : !birthMs() ? aviso('info', '🎂', 'Agrega la fecha de nacimiento', 'Con ella calculo vacunas, ventanas de sueño, metas de pañales y percentiles.', '<button class="btn pri" data-a="profile">Completar perfil</button>') : ''}
-  ${S.mode === 'cloud' && S.localPending ? aviso('info', '📲', (S.localPending === 1 ? 'Hay 1 registro guardado' : 'Hay ' + S.localPending + ' registros guardados') + ' solo en este teléfono', 'Súbelos para que tu pareja también los vea.', '<button class="btn pri" data-a="local-upload">Subirlos</button><button class="btn" data-a="local-dismiss">Ignorar</button>') : ''}
-  ${alertsHtml()}${lacta ? '' : momentCard()}${nightQuick()}${timerCards()}${dialHtml()}${lacta ? momentCard() : ''}
-  <div class="small4">${['pump', 'med', 'symptom', 'note', ...OPT.filter(t => !isHidden(t))].map(t => tileHtml(t, t === 'tummy' && tOn ? 'En curso' : '', t === 'tummy' && tOn)).join('')}</div>
+  ${!S.me ? aviso('info', 'hand', '¿Quién está usando este teléfono?', 'Así cada registro dice quién lo hizo.', '<button class="btn" data-a="setme" data-v="Mamá">Soy Mamá</button><button class="btn" data-a="setme" data-v="Papá">Soy Papá</button>') : ''}
+  ${!S.loaded ? sinDatos() : !birthMs() ? aviso('info', 'cake', 'Agrega la fecha de nacimiento', 'Con ella calculo vacunas, ventanas de sueño, metas de pañales y percentiles.', '<button class="btn pri" data-a="profile">Completar perfil</button>') : ''}
+  ${S.mode === 'cloud' && S.localPending ? aviso('info', 'upload', (S.localPending === 1 ? 'Hay 1 registro guardado' : 'Hay ' + S.localPending + ' registros guardados') + ' solo en este teléfono', 'Súbelos para que tu pareja también los vea.', '<button class="btn pri" data-a="local-upload">Subirlos</button><button class="btn" data-a="local-dismiss">Ignorar</button>') : ''}
+  ${alertsHtml()}${dialHtml()}${timerCards()}${nightQuick()}${dockHtml()}${momentCard()}
   ${w ? '' : pendientes()}</div>${w ? `<div class="pane">${pumpCard()}${claudeCard()}<div class="pane dayonly">${rxCard() || suppHtml()}${lista('', [I.length ? fila('guia/hoy', 'moon', 'c-sleep', 'Rutina de hoy', I.filter(x => x.done).length + ' de ' + I.length) : ''])}<div class="h2row"><h2>Hoy</h2><button class="link" data-a="ir" data-v="bitacora">Ver bitácora →</button></div>${resumenDia(todayKey())}</div></div>` : ''}`;
   dialMount();
 }
 function pendientes() {
-  const P = [], pt = (a, v, c, e, l, t, cls = '', aria = '') => P.push(`<button class="pt ${cls}" style="--c:var(--${c})" data-a="${a}" data-v="${v}"${aria ? ` aria-label="${esc(aria)}"` : ''}><span class="pi" aria-hidden="true">${e}</span><span class="px"><small>${esc(l)}</small><b>${esc(t)}</b></span></button>`);
+  const P = [], pt = (a, v, c, e, l, t, cls = '', aria = '') => P.push(`<button class="pt ${cls}" style="--c:var(--${c})" data-a="${a}" data-v="${v}"${aria ? ` aria-label="${esc(aria)}"` : ''}><span class="pi">${ico(e)}</span><span class="px"><small>${esc(l)}</small><b>${esc(t)}</b></span></button>`);
   const cita = citasPend().find(c => c.date && parseKey(c.date) >= parseKey(todayKey()) && parseKey(c.date) - parseKey(todayKey()) <= DAY);
-  if (cita) pt('ir', 'salud/citas', 'c-vax', '📅', 'Cita ' + citaWhen(cita)[1].toLowerCase() + (cita.time ? ' · ' + cita.time : ''), cita.title, 'todo');
-  const pi = pumpInfo(); if (pi) pt('open', 'pump', 'c-pump', '🫙', 'Extracción', pi[0], pi[2]);
+  if (cita) pt('ir', 'salud/citas', 'c-vax', 'calendar-days', 'Cita ' + citaWhen(cita)[1].toLowerCase() + (cita.time ? ' · ' + cita.time : ''), cita.title, 'todo');
+  const pi = pumpInfo(); if (pi) pt('open', 'pump', 'c-pump', 'milk', 'Extracción', pi[0], pi[2]);
   const sch = rxPlan().filter(x => rxOn(x) && rxDaily(x)), hay = sch.length || ((S.meta.prefs || {}).supps || ['Vitamina D']).length;
-  if (hay) { const L = sch.length ? sch.map(x => !!rxGiven(x)) : suplementos().map(x => !!x[1]), n = L.filter(Boolean).length; pt('ir', 'inicio/medicinas', 'c-med', '💊', 'Medicinas', n === L.length ? 'Completas' : n + ' de ' + L.length, 'dayonly'); }
-  if (birthMs()) { const I = rutinaItems(); pt('ir', 'guia/hoy', 'c-sleep', '🌙', 'Rutina de hoy', I.filter(x => x.done).length + ' de ' + I.length, 'dayonly'); }
-  if (B.kind === 'sheets') { const n = (S.meta.claude || {}).note; pt('ir', 'inicio/claude', 'claude', '✳', n && n.text ? 'Nota de Claude' : 'Claude', n && n.text ? agoTxt(n.at).replace(/^./, c => c.toUpperCase()) : 'Preguntar'); }
+  if (hay) { const L = sch.length ? sch.map(x => !!rxGiven(x)) : suplementos().map(x => !!x[1]), n = L.filter(Boolean).length; pt('ir', 'inicio/medicinas', 'c-med', 'pill', 'Medicinas', n === L.length ? 'Completas' : n + ' de ' + L.length, 'dayonly'); }
+  if (birthMs()) { const I = rutinaItems(); pt('ir', 'guia/hoy', 'c-sleep', 'list-checks', 'Rutina de hoy', I.filter(x => x.done).length + ' de ' + I.length, 'dayonly'); }
+  if (B.kind === 'sheets') { const n = (S.meta.claude || {}).note; pt('ir', 'inicio/claude', 'claude', 'asterisk', n && n.text ? 'Nota de Claude' : 'Claude', n && n.text ? agoTxt(n.at).replace(/^./, c => c.toUpperCase()) : 'Preguntar'); }
   return P.length ? `<div class="pend">${P.join('')}</div>` : '';
 }
 const suplementos = () => { const t0 = parseKey(todayKey()); return ((S.meta.prefs || {}).supps || ['Vitamina D']).map(n => [n, events().find(e => e.type === 'med' && norm(e.name) === norm(n) && e.t >= t0)]); };
-const suppHtml = () => `<div class="card"><div class="supps">${suplementos().map(([n, g]) => `<button class="supp ${g ? 'done' : ''}" data-a="supp" data-v="${esc(n)}">${g ? '✅' : '◻️'} ${esc(n)}${g ? ' · ' + fmtT(g.t) : ''}</button>`).join('')}</div></div>`;
-const leyenda = () => `<div class="card gtxt"><p>Son sus últimas 24 horas. Toca una toma, un pañal o una franja de sueño para ver su detalle o editarlo.</p>
-  <ul class="ley"><li><i>🍼</i>Toma, de pecho o biberón</li><li><i>💧</i>Pipí</li><li><i>💩</i>Popó</li><li><i class="q" style="--c:var(--c-night)"></i>Sueño de noche</li><li><i class="q" style="--c:var(--c-nap)"></i>Siesta</li><li><i>⭐</i>Siesta ideal</li><li><i class="q" style="--c:var(--fg)"></i>Ahora</li><li><i>⏰</i>Próxima toma</li><li><i class="q" style="--c:var(--ok)"></i>Despierto, en rango</li><li><i class="q" style="--c:var(--warn)"></i>Cansándose</li><li><i class="q" style="--c:var(--bad)"></i>Pasado de cansancio</li></ul></div>`;
+const suppHtml = () => `<div class="card"><div class="supps">${suplementos().map(([n, g]) => `<button class="supp ${g ? 'done' : ''}" data-a="supp" data-v="${esc(n)}">${ico(g ? 'circle-check' : 'circle')}${esc(n)}${g ? ' · ' + fmtT(g.t) : ''}</button>`).join('')}</div></div>`;
+const leyenda = () => { const li = (i, c, t) => `<li><i style="--c:var(--${c})">${ico(i)}</i>${t}</li>`, q = (c, t) => `<li><i class="q" style="--c:var(--${c})"></i>${t}</li>`;
+  return `<div class="card gtxt"><p>Son sus últimas 24 horas; lo de ayer se ve más tenue. Toca una toma, un pañal o una franja de sueño para ver su detalle o editarlo.</p>
+  <p>En el centro, «Siesta» es su horario ideal. «Toma» va de la hora en que suele pedir a la hora máxima.</p>
+  <ul class="ley">${li('pecho', 'c-breast', 'Pecho') + li('biberon', 'c-bottle', 'Biberón') + li('droplet', 'c-bath', 'Pipí') + li('popo', 'c-poo', 'Popó') + li('moon', 'c-sleep', 'Siesta ideal') + li('alarm-clock', 'fg', 'Hora máxima de la toma') + q('c-night', 'Sueño de noche') + q('c-nap', 'Siesta') + q('ok', 'Despierto, en rango') + q('warn', 'Cansándose') + q('bad', 'Pasado de cansancio') + q('fg', 'Ahora')}</ul></div>`; };
 
 /* --- Bitácora --- */
 const segm = (a, cur, ops) => `<div class="seg" role="group">${ops.map(([v, l]) => `<button class="${cur === v ? 'on' : ''}" data-a="${a}" data-v="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>`;
@@ -2698,9 +2735,9 @@ function hoyList(k) {
   if (HF === 'feed') {
     const f = list.filter(e => e.type !== 'solid'), gaps = f.slice(0, -1).map((e, i) => (e.t - f[i + 1].t) / MIN);
     sum = gaps.length ? 'Cada ' + durTxt(gaps.reduce((a, b) => a + b, 0) / gaps.length) + ' en promedio · la más espaciada: ' + durTxt(Math.max(...gaps)) : '';
-  } else if (HF === 'diaper') sum = list.length ? '💧 ' + list.filter(e => e.pee).length + ' mojados · 💩 ' + list.filter(e => e.poo).length + ' con popó' : '';
+  } else if (HF === 'diaper') sum = list.length ? list.filter(e => e.pee).length + ' mojados · ' + list.filter(e => e.poo).length + ' con popó' : '';
   else if (HF === 'sleep') { const m = list.map(e => Math.max(0, Math.min(e.end || fin, fin) - Math.max(e.t, t0)) / MIN); sum = m.length ? 'Total del día: ' + durTxt(m.reduce((a, b) => a + b, 0)) + ' · el más largo: ' + durTxt(Math.max(...m)) + ' · ' + list.filter(e => sleepKind(e.t) === 'Siesta').length + ' siestas' : ''; }
-  else if (HF === 'otros') { const p = list.filter(e => e.type === 'pump'), m = [...new Set(list.filter(e => e.type === 'med').map(e => e.name))]; sum = [p.length ? '🫙 ' + p.length + (p.length === 1 ? ' extracción · ' : ' extracciones · ') + vol(p.reduce((a, e) => a + (Number(e.ml) || 0), 0)) : '', m.length ? '💊 ' + m.join(', ') : ''].filter(Boolean).join(' · '); }
+  else if (HF === 'otros') { const p = list.filter(e => e.type === 'pump'), m = [...new Set(list.filter(e => e.type === 'med').map(e => e.name))]; sum = [p.length ? '' + p.length + (p.length === 1 ? ' extracción · ' : ' extracciones · ') + vol(p.reduce((a, e) => a + (Number(e.ml) || 0), 0)) : '', m.length ? m.join(', ') : ''].filter(Boolean).join(' · '); }
   const boton = (v, n, c, l) => `<button class="fl${HF === v ? ' on' : ''}" style="--c:var(--${c})" data-a="hoyf" data-v="${v}" aria-pressed="${HF === v}"><b class="num">${n}</b>${l}</button>`;
   const rows = list.map((e, i) => { const nx = list[i + 1]; return evRow(e, k) + (HF === 'feed' && nx && e.type !== 'solid' && nx.type !== 'solid' ? `<div class="hgap">${durTxt((e.t - nx.t) / MIN)} entre tomas</div>` : ''); }).join('');
   return `<div class="filt" role="group" aria-label="Qué registros ver">${boton('', todo.length, 'accent', 'Todo')}${Object.keys(GRUPOS).map(g => boton(g, de(g).length, GRUPOS[g][1], GRUPOS[g][0])).join('')}</div>${sum ? `<div class="small muted">${esc(sum)}</div>` : ''}
@@ -2713,7 +2750,7 @@ function resumenDia(k) {
   ${c('c-breast', 'Pecho', `${st.breast} <small>tomas</small>`, durTxt(st.breastMin))}
   ${c('c-bottle', 'Biberón', `${vol(st.ml)}`, `${st.bottles} ${st.bottles === 1 ? 'toma' : 'tomas'}${st.ml ? ` · ${vol(st.mlMat)} materna, ${vol(st.mlFor)} fórmula` : ''}`)}
   ${c('c-sleep', 'Sueño', `${(st.sleepMin / 60).toFixed(1)} <small>h${sr ? ' de ' + sr[0] + '–' + sr[1] : ''}</small>`, st.naps + ' periodos', sr ? st.sleepMin / 60 / sr[0] * 100 : null)}
-  ${c('c-diaper', 'Pañales', `💧${st.wet} 💩${st.dirty}`, `Mínimo ${wt} mojados`, st.wet / wt * 100)}
+  ${c('c-diaper', 'Pañales', `<span class="par">${ico('droplet')}${st.wet}</span> <span class="par">${ico('popo')}${st.dirty}</span>`, `Mínimo ${wt} mojados`, st.wet / wt * 100)}
   ${c('c-pump', 'Extracción', vol(st.pumpMl))}
   ${c('c-med', 'Medicinas', st.meds)}
   ${isHidden('tummy') ? '' : c('c-tummy', 'Barriga', `${Math.round(st.tummyMin)} <small>de ${tg} min</small>`, 'Siempre despierto y vigilado', st.tummyMin / tg * 100)}
@@ -2723,7 +2760,7 @@ function resumenDia(k) {
 function semana() {
   const rows = []; for (let i = 6; i >= 0; i--) { const dk = addDays(todayKey(), -i); rows.push([dk, dayStats(dk)]); }
   const max = Math.max(16, ...rows.map(r => r[1].sleepMin / 60));
-  return `${weekCard()}<div class="card scrollx"><table class="trend num"><thead><tr><th>Día</th><th style="width:40%">Sueño</th><th>Tomas</th><th>💧</th><th>💩</th></tr></thead><tbody>
+  return `${weekCard()}<div class="card scrollx"><table class="trend num"><thead><tr><th>Día</th><th style="width:40%">Sueño</th><th>Tomas</th><th>Pipí</th><th>Popó</th></tr></thead><tbody>
   ${rows.map(([dk, s]) => `<tr><td>${esc(fmtDs(parseKey(dk)))}</td><td><span class="tb" style="width:${s.sleepMin / 60 / max * 100}%"></span><span class="small muted">${(s.sleepMin / 60).toFixed(1)} h</span></td><td>${s.feeds}</td><td>${s.wet}</td><td>${s.dirty}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
@@ -2766,7 +2803,7 @@ const urgencias = () => { const ped = (S.meta.profile || {}).ped; return `<div c
   <a class="btn danger" href="tel:911">Llamar al 911</a>${ped ? `<div class="small muted">Pediatra: ${esc(ped)}</div>` : ''}`; };
 
 /* --- Ajustes --- */
-const NOTIF = [['feed', '🍼 Tomas'], ['pump', '🫙 Extracción'], ['sleep', '😴 Sueño'], ['supp', '💊 Medicinas y citas'], ['clinical', '🚨 Alertas de salud'], ['rutina', '🌙 Rutina de sueño']];
+const NOTIF = [['feed', 'Tomas'], ['pump', 'Extracción'], ['sleep', 'Sueño'], ['supp', 'Medicinas y citas'], ['clinical', 'Alertas de salud'], ['rutina', 'Rutina de sueño']];
 const notifOn = () => Object.assign(Object.fromEntries(NOTIF.map(x => [x[0], true])), (S.meta.prefs || {}).notif || {});
 const PLAN_TOMAS = [[0, 'Automático'], [150, '2 h 30'], [180, '3 h'], [210, '3 h 30'], [240, '4 h']];
 const NOCHE = [['auto', 'Automático'], ['on', 'Siempre'], ['off', 'Nunca']];
@@ -2784,7 +2821,7 @@ function renderSettings() {
     rxPlan().length ? '' : fila('ajustes/suplementos', 'pill', 'c-med', 'Suplementos diarios'),
   ]) + lista('App', [
     fila('ajustes/avisos', 'bell', 'c-sym', 'Avisos al teléfono', B.kind === 'sheets' && S.ntfy ? n + ' de ' + NOTIF.length : ''),
-    fila('ajustes/funciones', 'layout-grid', 'c-solid', 'Botones en Inicio'),
+    fila('ajustes/funciones', 'layout-grid', 'c-solid', 'Registros en «Más»'),
     fila('ajustes/noche', 'clock-3', 'c-night', 'Modo noche', NOCHE.find(x => x[0] === nightPref())[1]),
     fila('ajustes/unidades', 'scale', 'c-growth', 'Unidades', S.unit),
     fila('ajustes/sincronizacion', 'cloud', 'c-vax', 'Sincronización y respaldo', sync),
@@ -2812,7 +2849,7 @@ const AJ = {
   'avisos/ntfy': () => sinAvisos() || cardS(`<ol class="pasos"><li>Instala la app <b>ntfy</b> (App Store o Google Play).</li><li>En ntfy toca <b>＋</b> y suscríbete a este canal, con el servidor ntfy.sh:</li></ol><div class="copia"><code class="num">${esc(S.ntfy)}</code><button class="chip" data-a="ntfy-copy">Copiar</button></div><div class="small">Haz lo mismo en el otro teléfono y luego envía un aviso de prueba.</div><button class="btn" data-a="ntfy-test">Enviar aviso de prueba</button><div class="small muted">Los avisos no llevan el nombre del bebé. No compartan el canal: quien lo conozca puede leerlos.</div>`),
   'avisos/cuenta': () => sinAvisos() || cardS(`${S.ntfyTok ? '' : '<div class="small">Sin cuenta, ntfy puede rechazar los avisos por su límite diario.</div>'}<ol class="pasos"><li>En el navegador entra a <b>ntfy.sh/signup</b> y crea usuario y contraseña.</li><li>En <b>ntfy.sh/account</b> → <b>Tokens de acceso</b>, toca <b>Crear</b> y copia el token (empieza con <code>tk_</code>).</li><li>Pégalo aquí:</li></ol><div class="copia"><input id="ntfy-token" type="password" autocomplete="off" autocapitalize="off" aria-label="Token de ntfy" placeholder="${S.ntfyTok ? 'Guardado · pega otro para cambiarlo' : 'tk_…'}"><button class="btn pri" data-a="ntfy-token">Guardar</button></div><div class="small muted">Se guarda solo en el código de la hoja, nunca en la hoja ni en GitHub.</div>`),
   'avisos/correo': () => sinAvisos() || cardS(`<div class="small">Si ntfy falla, el aviso llega aquí. Separa los correos con coma; vacío, llega al dueño de la hoja.</div><div class="copia"><input id="ntfy-emails" type="email" multiple autocapitalize="off" aria-label="Correos" value="${esc(((S.meta.prefs || {}).emails || []).join(', '))}" placeholder="mama@gmail.com, papa@gmail.com"><button class="btn pri" data-a="ntfy-emails">Guardar</button></div>`),
-  funciones: () => cardS(`<div class="chips c2">${OPT.map(t => `<button class="chip ${isHidden(t) ? '' : 'on'}" data-a="feat" data-v="${t}" aria-pressed="${!isHidden(t)}">${TYPES[t].e} ${TYPES[t].n}</button>`).join('')}</div><div class="small muted">Lo que apagues se oculta en los dos teléfonos; lo ya registrado se conserva.</div>`),
+  funciones: () => cardS(`<div class="chips c2">${OPT.map(t => `<button class="chip ${isHidden(t) ? '' : 'on'}" data-a="feat" data-v="${t}" aria-pressed="${!isHidden(t)}">${TYPES[t].n}</button>`).join('')}</div><div class="small muted">Extracción, Medicina, Síntoma y Nota siempre están en «Más». Lo que apagues se oculta en los dos teléfonos; lo ya registrado se conserva.</div>`),
   noche: () => cardS(`${opciones('nightpref', nightPref(), NOCHE, 'c3')}<div class="small muted">Colores tenues, botones grandes y solo lo esencial. Automático: de 21:00 a 6:00. Solo en este teléfono.</div>`),
   unidades: () => cardS(`${unitToggle()}<div class="small muted">Biberón y extracción. Solo en este teléfono. 1 oz = 29.6 ml.</div>`),
   sincronizacion: () => {
@@ -2850,7 +2887,7 @@ const PANT = Object.assign({
   'salud/vacunas': { t: 'Vacunas', r: renderVax }, 'salud/medicinas': { t: 'Medicinas', r: renderMeds }, 'salud/crecimiento': { t: 'Crecimiento', r: renderGrowth }, 'salud/citas': { t: 'Citas y consultas', r: renderCitas },
   'salud/tamizajes': { t: 'Tamizajes', r: () => checkRows(SCREEN, true) }, 'salud/revisiones': { t: 'Revisiones de niño sano', r: () => checkRows(VISITS) + '<div class="small muted">En todas: peso, talla, desarrollo y vacunas.</div>' }, 'salud/urgencias': { t: 'Cuándo ir a urgencias', r: urgencias },
   'guia/etapa': { t: 'Su etapa' }, 'guia/hoy': { t: 'Rutina de hoy' }, 'guia/siesta': { t: 'Siguiente siesta' }, 'guia/desarrollo': { t: 'Desarrollo' }, 'guia/curso': { t: 'Curso de sueño' },
-}, Object.fromEntries([['usuario', 'Quién usa este teléfono'], ['instalar', 'Instalar como app'], ['siesta', 'Siesta ideal'], ['tomas', 'Plan de tomas'], ['extraccion', 'Plan de extracción'], ['suplementos', 'Suplementos diarios'], ['avisos', 'Avisos al teléfono'], ['avisos/ntfy', 'Conectar la app ntfy'], ['avisos/cuenta', 'Cuenta de ntfy'], ['avisos/correo', 'Correo de respaldo'], ['funciones', 'Botones en Inicio'], ['noche', 'Modo noche'], ['unidades', 'Unidades'], ['sincronizacion', 'Sincronización y respaldo'], ['acerca', 'Acerca de']].map(([k, t]) => ['ajustes/' + k, { t, r: AJ[k] }])));
+}, Object.fromEntries([['usuario', 'Quién usa este teléfono'], ['instalar', 'Instalar como app'], ['siesta', 'Siesta ideal'], ['tomas', 'Plan de tomas'], ['extraccion', 'Plan de extracción'], ['suplementos', 'Suplementos diarios'], ['avisos', 'Avisos al teléfono'], ['avisos/ntfy', 'Conectar la app ntfy'], ['avisos/cuenta', 'Cuenta de ntfy'], ['avisos/correo', 'Correo de respaldo'], ['funciones', 'Registros en «Más»'], ['noche', 'Modo noche'], ['unidades', 'Unidades'], ['sincronizacion', 'Sincronización y respaldo'], ['acerca', 'Acerca de']].map(([k, t]) => ['ajustes/' + k, { t, r: AJ[k] }])));
 const GHTML = gSkeleton(); // llena GMOD con los títulos de la guía
 ANCHO.addEventListener('change', render);
 /* El botón de regresar del teléfono cierra la hoja abierta en vez de salir de la pantalla */
