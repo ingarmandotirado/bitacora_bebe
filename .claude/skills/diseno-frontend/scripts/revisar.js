@@ -1,0 +1,116 @@
+#!/usr/bin/env node
+// Revisión de diseño: 1) tokens en el código 2) pantallas dibujadas en teléfono, tableta y computadora.
+// Uso: node revisar.js [archivo.html] [--codigo]
+const fs = require('fs'), os = require('os'), path = require('path');
+const RAIZ = path.resolve(__dirname, '../../../..'), args = process.argv.slice(2);
+const ARCHIVO = path.resolve(args.find(a => !a.startsWith('--')) || path.join(RAIZ, 'v2/index.html'));
+const VISTAS = ['inicio', 'bitacora', 'salud', 'salud:crecimiento', 'salud:consultas', 'salud:medicinas', 'guia', 'ajustes'];
+const HOJAS = ['diaper', 'bottle', 'breast', 'sleep', 'med', 'symptom', 'pump', 'note', 'temp', 'claude', 'profile'];
+const fallas = new Map(); // mensaje -> dónde aparece
+const falla = (msg, donde) => { if (!fallas.has(msg)) fallas.set(msg, new Set()); fallas.get(msg).add(donde); };
+
+/* ---------- 1. tokens ---------- */
+const html = fs.readFileSync(ARCHIVO, 'utf8');
+const lineaDe = i => 'línea ' + html.slice(0, i).split('\n').length;
+function revisarCodigo() {
+  const marca = html.indexOf('/* Reglas en DESIGN.md'), fin = html.indexOf('\n</style>', marca);
+  if (marca < 0) { falla('No encuentro la hoja de estilos con la marca «Reglas en DESIGN.md»', path.basename(ARCHIVO)); return; }
+  const CRUDO = /(?<![\w#.-])-?\d*\.?\d+(?:px|rem|em|pt)\b|#[0-9a-f]{3,8}\b|\b(?:rgb|hsl)a?\(/i;
+  const VISUAL = /^(?:font|line-height|letter-spacing|padding|margin|gap|row-gap|column-gap|border|outline|width|height|min-|max-|flex|grid-template|top|left|right|bottom|inset|box-shadow|color|background|transform|columns)/;
+  // dibujos SVG: sus medidas son unidades del dibujo, no de la pantalla
+  const SVG = /^(?:\.chart text|\.gfig|\.dlab|\.dcnt|\.dbg|\.dedge|\.dnext|\.dnow|\.dsweet|\.dtk|\.dref|\.ds\b)/;
+  const revisar = (decls, base, sel) => { for (const m of decls.matchAll(/([\w-]+)\s*:\s*([^;]+)/g)) {
+    const [, prop, val] = m, donde = lineaDe(base + m.index); if (prop.startsWith('--') || !VISUAL.test(prop)) continue;
+    const v = val.replace(/env\([^)]*\)/g, '').replace(/\b0(?:px)?\b(?![.\d])/g, '');
+    if (CRUDO.test(v)) falla(`Valor fuera de los tokens: ${sel} { ${prop}: ${val.trim()} }`, donde);
+    if (prop === 'font-weight' && /\d/.test(val) || prop === 'line-height' && /^[\d.]+$/.test(val.trim())) falla(`Valor fuera de los tokens: ${sel} { ${prop}: ${val.trim()} }`, donde);
+    if ((prop === 'font-family' || prop === 'font') && !/var\(--font\)|inherit/.test(val)) falla(`Letra ajena a var(--font): ${sel}`, donde);
+  } };
+  const css = html.slice(marca, fin);
+  for (const m of css.replace(/\/\*[\s\S]*?\*\//g, c => ' '.repeat(c.length)).matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const sel = m[1].trim(); if (/:root/.test(sel) || SVG.test(sel)) continue; revisar(m[2], marca + m.index + m[1].length + 1, sel.slice(0, 50)); }
+  for (const m of css.matchAll(/@media[^{]*\((?:min|max)-width:\s*(\d+)px/g)) if (!['360', '600', '840'].includes(m[1])) falla(`Punto de ruptura no permitido: ${m[1]}px`, lineaDe(marca + m.index));
+  for (const m of html.slice(fin).matchAll(/style="([^"]*)"/g)) revisar(m[1].replace(/\$\{[^}]*\}/g, x => 'x'.repeat(x.length)), fin + m.index + 7, 'style en JS');
+  const def = new Set([...html.matchAll(/(--[\w-]+)\s*:/g)].map(m => m[1]));
+  for (const m of html.matchAll(/var\((--[\w-]+)\)/g)) if (!def.has(m[1])) falla(`Token que no existe: ${m[1]}`, lineaDe(m.index));
+}
+
+/* ---------- 2. pantallas ---------- */
+const sonda = ({ letraGrande }) => {
+  const out = [], px = v => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(v)), rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const cv = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+  const rgba = c => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); const d = cv.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
+  const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+  const sobre = (a, b) => [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])).concat(1);
+  const fondo = el => { const st = []; for (let n = el; n; n = n.parentElement) { const c = rgba(getComputedStyle(n).backgroundColor); if (c[3] > 0) st.push(c); if (c[3] >= .999) break; } return st.reverse().reduce((b, c) => sobre(c, b), [255, 255, 255, 1]); };
+  const visto = el => { const r = el.getBoundingClientRect(), s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden'; };
+  const nom = el => (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).join('.') : el.tagName.toLowerCase()) + (el.dataset?.a ? `[${el.dataset.a}]` : '');
+  const bd = document.querySelector('#bd'), raiz = bd && !bd.hidden ? bd : document.body;
+  if (document.documentElement.scrollWidth > innerWidth) out.push(`La página se desborda ${document.documentElement.scrollWidth - innerWidth}px a lo ancho`);
+  const letra = getComputedStyle(document.documentElement).getPropertyValue('--font').split(',')[0].replace(/["']/g, '').trim();
+  if (!document.fonts.check(`16px "${letra}"`)) out.push(`No cargó la letra ${letra}`);
+  const escala = ['label', 'body', 'text', 'title', 'number', 'clock', 'hero'].map(k => px('--fs-' + k) * rem);
+  const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) {
+    const t = w.currentNode.textContent.trim(), el = w.currentNode.parentElement; if (!/[\p{L}\p{N}]/u.test(t) || /^(SCRIPT|STYLE|OPTION|TITLE)$/.test(el.tagName) || !visto(el)) continue;
+    const s = getComputedStyle(el), q = `${nom(el)} «${t.slice(0, 24)}»`, tam = parseFloat(s.fontSize), svg = el.closest('svg');
+    if (el.tagName !== 'CODE' && !s.fontFamily.replace(/["']/g, '').startsWith(letra)) out.push(`Letra distinta a ${letra}: ${nom(el)} usa ${s.fontFamily.slice(0, 30)}`);
+    if (svg) continue;
+    if (!escala.some(e => Math.abs(e - tam) < .3)) out.push(`Tamaño de letra fuera de la escala: ${nom(el)} ${tam}px`);
+    let op = 1; for (let n = el; n; n = n.parentElement) op *= +getComputedStyle(n).opacity;
+    const bg = fondo(el), c = rgba(s.color), fg = sobre([c[0], c[1], c[2], c[3] * op], bg), a = lum(fg), b = lum(bg), cr = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+    if (!el.closest('[disabled]') && cr < (tam >= 24 || tam >= 18.66 && +s.fontWeight >= 700 ? 3 : 4.5)) out.push(`Contraste bajo (${cr.toFixed(1)}:1): ${q}`);
+    const rg = document.createRange(); rg.selectNodeContents(w.currentNode); const rt = rg.getBoundingClientRect();
+    const caja = el.closest('button,.card,.sm,.tag,.pill'); if (caja) { const rc = caja.getBoundingClientRect(); if (rt.right > rc.right + 1 || rt.left < rc.left - 1) if (!caja.closest('.dial') || !caja.matches('.card')) out.push(`Texto que se sale de su caja: ${q}`); }
+    if (el.scrollWidth > el.clientWidth + 1 && s.overflowX === 'hidden') out.push(`Texto cortado: ${q}`);
+  }
+  if (letraGrande) return out; // con letra grande solo importa que nada se corte ni se salga
+  const T = px('--touch') - .5;
+  raiz.querySelectorAll('button,a,input,select,textarea,[role=button],summary').forEach(el => {
+    if (!visto(el) || el.type === 'file' || el.tagName === 'A' && getComputedStyle(el).display === 'inline') return;
+    const e = /checkbox|radio/.test(el.type) && el.closest('label') || el, r = e.getBoundingClientRect(), af = getComputedStyle(el, '::after');
+    const alto = af.position === 'absolute' && af.content !== 'none' ? Math.max(r.height, parseFloat(af.height) || 0) : r.height;
+    if (alto < T || r.width < T) out.push(`Zona de toque chica: ${nom(el)} ${Math.round(r.width)}×${Math.round(alto)}`);
+  });
+  // alineación: bloques de una columna con el mismo borde izquierdo; filas de botones con la misma altura
+  const hijos = p => [...p.children].flatMap(c => getComputedStyle(c).display === 'contents' ? hijos(c) : visto(c) ? [c] : []);
+  const col = raiz === bd ? [] : [...document.querySelectorAll('section.view:not([hidden])')].flatMap(v => { const ps = [...v.querySelectorAll(':scope>.pane')]; return ps.length && getComputedStyle(ps[0]).display !== 'contents' ? ps : getComputedStyle(v).display === 'flex' ? [v] : []; });
+  for (const c of col) { const h = hijos(c), x0 = Math.min(...h.map(e => e.getBoundingClientRect().left));
+    h.forEach((e, i) => { const r = e.getBoundingClientRect(); if (r.left - x0 > 1) out.push(`Bloque desalineado a la izquierda: ${nom(e)} (+${Math.round(r.left - x0)}px)`); if (i) { const g = r.top - h[i - 1].getBoundingClientRect().bottom; if (g < 7.5 || g > 32.5) out.push(`Separación entre bloques fuera de 8–32: ${nom(h[i - 1])} → ${nom(e)} (${Math.round(g)}px)`); } }); }
+  raiz.querySelectorAll('.chips,.supps,.small4,.choices,.swatches,.sum,.quick').forEach(f => { const filas = {}; hijos(f).forEach(e => { const r = e.getBoundingClientRect(); (filas[Math.round(r.top)] ||= []).push([e, r.height]); });
+    for (const k in filas) { const a = filas[k].map(x => x[1]); if (Math.max(...a) - Math.min(...a) > 1.5) out.push(`Fila con alturas disparejas en ${nom(f)}: ${nom(filas[k][0][0])}`); } });
+  return out;
+};
+async function revisarPantallas() {
+  let chromium; try { ({ chromium } = require('playwright')); } catch (e) { falla('No está instalado Playwright: no se revisaron las pantallas', 'entorno'); return; }
+  const { AHORA, datos } = require('./demo.js'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'diseno-')), b = await chromium.launch();
+  const CASOS = [['telefono', 390, 'light'], ['oscuro', 390, 'dark'], ['noche', 390, 'night'], ['chico', 360, 'light'], ['letra-grande', 390, 'light', 1.3], ['tableta', 700, 'light'], ['amplio', 1100, 'light'], ['amplio-oscuro', 1100, 'dark']];
+  const caso = async ([id, ancho, tema, zoom]) => {
+    const alto = ancho < 600 ? 844 : 800, cx = await b.newContext({ viewport: { width: ancho, height: alto }, colorScheme: tema === 'light' ? 'light' : 'dark', timezoneId: 'America/Mazatlan', locale: 'es-MX' });
+    await cx.addInitScript(([d, n]) => { for (const [k, v] of [['bb_data', d], ['bb_me', 'Mamá'], ['bb_night', n]]) localStorage.setItem(k, JSON.stringify(v)); }, [datos, tema === 'night' ? 'on' : 'off']);
+    const p = await cx.newPage(); p.on('pageerror', e => falla('Error de código: ' + e.message, id)); await p.clock.setSystemTime(AHORA); await p.goto('file://' + ARCHIVO); await p.waitForSelector('#v-inicio>*');
+    if (zoom) await p.addStyleTag({ content: `html{font-size:${zoom * 100}%}` });
+    await p.evaluate(() => { B.kind = 'sheets'; S.mode = 'cloud'; S.ntfy = 'canal-de-prueba'; S.avisos = true; render(); }); // muestra también lo que solo sale sincronizado (sin red)
+    await p.evaluate(() => document.fonts.ready); const mira = async donde => { for (const m of await p.evaluate(sonda, { letraGrande: !!zoom })) falla(m, id + '/' + donde); };
+    const foto = async n => { await p.evaluate(() => { document.querySelector('#toasts').innerHTML = ''; }); await p.screenshot({ path: path.join(dir, `${id}-${n.replace(':', '-')}.png`) }); };
+    for (const v of VISTAS) { const [t, sub] = v.split(':'); await p.click('#t-' + t); if (sub) await p.click(`[data-a=stab][data-v=${sub}]`); else if (t === 'salud') await p.click('[data-a=stab][data-v=vacunas]'); await p.waitForTimeout(80); await mira(v);
+      if (!sub) { await p.setViewportSize({ width: ancho, height: ancho < 600 ? 1700 : 1100 }); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(60); await foto(v); await p.setViewportSize({ width: ancho, height: alto }); }
+      if (t === 'inicio' && ancho < 600 && !zoom && tema !== 'night' && /* de noche van antes los botones rápidos */ await p.evaluate(() => { scrollTo(0, 0); return document.querySelector('.dk.bl').getBoundingClientRect().bottom > innerHeight - document.querySelector('.tabs').offsetHeight; })) falla('El reloj con sus cuatro botones no cabe sin deslizar', id); }
+    await p.click('#t-inicio');
+    for (const h of HOJAS) { await p.evaluate(x => { openSheet(x); if (x === 'diaper') { F.kind = 'poo'; renderSheet(); } }, h); await p.waitForTimeout(260); await mira('hoja ' + h); if (['telefono', 'tableta'].includes(id)) await foto('hoja-' + h); await p.evaluate(() => closeSheet()); await p.waitForTimeout(200); }
+    await cx.close(); };
+  const cola = CASOS.slice(); await Promise.all([0, 1, 2, 3].map(async () => { while (cola.length) { const c = cola.shift(); try { await caso(c); } catch (e) { falla('La revisión se detuvo: ' + e.message.split('\n')[0], c[0]); } } }));
+  const junta = async (n, w, h, fs_) => { const p = await b.newPage({ viewport: { width: fs_.length * (w + 12) + 12, height: h } }); await p.setContent('<body style="margin:12px;display:flex;gap:12px;background:#777;align-items:flex-start">' + fs_.map(f => path.join(dir, f + '.png')).filter(f => fs.existsSync(f)).map(f => `<img style="width:${w}px" src="data:image/png;base64,${fs.readFileSync(f).toString('base64')}">`).join('')); await p.waitForTimeout(150); await p.screenshot({ path: path.join(dir, n + '.png') }); await p.close(); console.log('  ' + path.join(dir, n + '.png')); };
+  console.log('Capturas para mirar:');
+  await junta('telefono', 390, 1724, ['inicio', 'bitacora', 'salud', 'guia', 'ajustes'].map(v => 'telefono-' + v));
+  await junta('hojas', 390, 868, ['diaper', 'bottle', 'breast', 'med', 'temp'].map(v => 'telefono-hoja-' + v));
+  await junta('temas', 390, 1724, ['oscuro-inicio', 'noche-inicio', 'oscuro-ajustes', 'chico-inicio', 'letra-grande-inicio']);
+  await junta('ancho', 700, 1124, ['amplio-inicio', 'amplio-ajustes', 'tableta-inicio']);
+  await b.close();
+}
+(async () => {
+  revisarCodigo(); if (!args.includes('--codigo')) await revisarPantallas();
+  if (!fallas.size) { console.log('SIN FALLAS'); return; }
+  console.log(`\n${fallas.size} FALLAS`); for (const [m, d] of fallas) console.log(`- ${m}  (${[...d].slice(0, 3).join(', ')}${d.size > 3 ? ` y ${d.size - 3} más` : ''})`);
+  process.exitCode = 1;
+})();

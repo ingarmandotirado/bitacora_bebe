@@ -2,9 +2,9 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#5b5fc7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap">
 <style>
-/* Layout: una sola columna para el teléfono (máx. 560 px), barra de pestañas fija abajo, captura en hojas que suben desde abajo. Cada categoría tiene su color. */
+/* Reglas en DESIGN.md. Todo valor visual sale de los tokens de :root; para revisar: node .claude/skills/diseno-frontend/scripts/revisar.js */
 :root{
   --bg:#f2f4fa; --surface:#ffffff; --surface2:#e8ecf6; --fg:#1c2140; --muted:#5b6385; --line:#d9deec;
   --accent:#5b5fc7; --ok:#22915a; --warn:#c98100; --bad:#d13b3b;
@@ -12,9 +12,20 @@
   --c-breast:#ee6f62; --c-bottle:#ef9f2f; --c-diaper:#e2b524; --c-poo:#9a6840; --c-sleep:#5b5fc7; --c-night:#2e3192; --c-nap:#8fd0f7;
   --c-tummy:#22a08a; --c-solid:#5fa636; --c-pump:#de6b98; --c-temp:#dc4b45; --c-med:#8a59d4;
   --c-sym:#d47b22; --c-bath:#2f93d6; --c-note:#69738f; --c-vax:#1f8f7a; --c-growth:#3b82c4;
-  --f-display:"Fredoka","Nunito",ui-rounded,system-ui,sans-serif;
-  --f-body:"Nunito",ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --r:16px; --tabh:66px;
+  /* letra: una sola familia */
+  --font:"Quicksand",ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --fs-label:.75rem; --fs-body:.875rem; --fs-text:1rem; --fs-title:1.25rem; --fs-number:1.5rem; --fs-clock:1.75rem; --fs-hero:3rem;
+  --fw-text:500; --fw-strong:700; --lh-one:1; --lh-tight:1.2; --lh-text:1.45;
+  /* espacio: rampa de 4 */
+  --sp-2:2px; --sp-4:4px; --sp-8:8px; --sp-12:12px; --sp-16:16px; --sp-24:24px; --sp-32:32px;
+  /* esquinas, bordes y sombra */
+  --r-4:4px; --r-8:8px; --r-12:12px; --r-16:16px; --r-24:24px; --r-full:999px; --bw-1:1px; --bw-2:2px;
+  --on-warn:#1b1300; --shadow:0 8px 24px rgba(0,0,0,.25); --scrim:rgba(10,12,30,.45); --claude:#b4532f;
+  /* componentes */
+  --touch:48px; --icon-s:24px; --icon-m:40px; --icon-l:56px; --tile:88px; --tile-s:64px; --bar:64px; --rail:88px;
+  --col-s:3.75rem; --col-tab:4.75rem; --col-m:6rem; --col-l:8.5rem; --w-page:600px; --w-wide:1120px; --w-sheet:560px;
+  /* cambian con el punto de ruptura (ver el final) */
+  --margin:16px; --tabh:var(--bar); --side:0px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0e1121; --surface:#171b31; --surface2:#21264a; --fg:#e8ebfa; --muted:#9aa2c6; --line:#2b3158;
@@ -36,308 +47,309 @@
 }
 *{box-sizing:border-box}
 html,body{background:var(--bg)}
-body{color:var(--fg);font-family:var(--f-body);font-size:1rem;line-height:1.4;-webkit-tap-highlight-color:transparent}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+body{color:var(--fg);font-family:var(--font);font-size:var(--fs-text);line-height:var(--lh-text);-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0);z-index:30;background:var(--bg)}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
-button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-input,textarea,select{font:inherit;color:var(--fg);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
-textarea{min-height:84px;resize:vertical}
-h1,h2,h3{font-family:var(--f-display);font-weight:600;margin:0;text-wrap:balance;letter-spacing:.1px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:var(--bw-2) solid var(--accent);outline-offset:var(--bw-2)}
+input,textarea,select{font:inherit;color:var(--fg);background:var(--surface);border:var(--bw-1) solid var(--line);border-radius:var(--r-12);padding:var(--sp-12) var(--sp-12);width:100%}
+textarea{min-height:var(--tile);resize:vertical}
+h1,h2,h3{font-weight:var(--fw-strong);margin:0;text-wrap:balance;}
 .num{font-variant-numeric:tabular-nums}
-.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 calc(var(--tabh) + 28px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:var(--w-sheet);margin:0 auto;padding-left:max(var(--margin),env(safe-area-inset-left,0));padding-right:max(var(--margin),env(safe-area-inset-right,0));padding-block:0 calc(var(--tabh) + var(--sp-24) + env(safe-area-inset-bottom,0))}
 
 /* top */
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);padding-block:12px 10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.baby{display:flex;align-items:center;gap:12px;flex:1 1 230px;min-width:0}
-.avatar{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-family:var(--f-display);font-size:1.125rem;font-weight:600;flex:none}
-.baby h1{font-size:1.25rem;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.baby p{margin:0;color:var(--muted);font-size:.875rem}
-.topchips{display:flex;gap:6px;flex-wrap:wrap}
-.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:.875rem;font-weight:700;white-space:nowrap}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);padding-block:var(--sp-12) var(--sp-12);display:flex;align-items:center;gap:var(--sp-12);flex-wrap:wrap}
+.baby{display:flex;align-items:center;gap:var(--sp-12);flex:1 1 100%;min-width:0}
+.avatar{width:var(--touch);height:var(--touch);border-radius:var(--r-full);display:grid;place-items:center;background:var(--accent);color:var(--on);font-size:var(--fs-text);font-weight:var(--fw-strong);flex:none}
+.baby h1{font-size:var(--fs-title);line-height:var(--lh-tight);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.baby p{margin:0;color:var(--muted);font-size:var(--fs-body)}
+.topchips{display:flex;gap:var(--sp-8);flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:var(--sp-8);padding:var(--sp-8) var(--sp-12);border-radius:var(--r-full);background:var(--surface);border:var(--bw-1) solid var(--line);font-size:var(--fs-body);font-weight:var(--fw-text);white-space:nowrap}
+.dot{width:var(--sp-8);height:var(--sp-8);border-radius:var(--r-full);background:var(--muted)}
 .pill.cloud .dot{background:var(--ok)} .pill.local .dot{background:var(--warn)} .pill.offline .dot{background:var(--bad)}
 
-section.view{display:flex;flex-direction:column;gap:16px}
-.h2row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:4px}
-.h2row h2{font-size:1.125rem}
-.link{color:var(--accent);font-weight:800;font-size:.875rem}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+section.view{display:flex;flex-direction:column;gap:var(--sp-16)}
+.h2row{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-8);margin-top:var(--sp-4)}
+.h2row h2{font-size:var(--fs-text)}
+.link{color:var(--accent);font-weight:var(--fw-strong);font-size:var(--fs-body)}
+/* paneles: en teléfono se leen seguidos; desde 840 van lado a lado */
+.pane{display:contents}
+.card{background:var(--surface);border:var(--bw-1) solid var(--line);border-radius:var(--r-16);padding:var(--sp-16)}
 .muted{color:var(--muted)}
-.small{font-size:.875rem}
+.small{font-size:var(--fs-body)}
 
 /* alerts */
-.alert{border-radius:16px;padding:12px 16px;display:flex;gap:10px;align-items:flex-start;font-weight:600;border:1.5px solid}
-.alert b{display:block;font-family:var(--f-display);font-weight:600;font-size:1rem}
-.alert span{font-weight:600;font-size:.875rem}
+.alert{border-radius:var(--r-16);padding:var(--sp-12) var(--sp-16);display:flex;gap:var(--sp-12);align-items:flex-start;font-weight:var(--fw-text);border:var(--bw-1) solid}
+.alert b{display:block;font-weight:var(--fw-strong);font-size:var(--fs-text)}
+.alert span{font-weight:var(--fw-text);font-size:var(--fs-body)}
 .alert.bad{background:color-mix(in srgb,var(--bad) 12%,var(--surface));border-color:color-mix(in srgb,var(--bad) 50%,transparent)}
 .alert.warn{background:color-mix(in srgb,var(--warn) 12%,var(--surface));border-color:color-mix(in srgb,var(--warn) 50%,transparent)}
 .alert.info{background:color-mix(in srgb,var(--accent) 10%,var(--surface));border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
-.alert .ai{font-size:1.5rem;line-height:1}
+.alert .ai{font-size:var(--fs-number);line-height:var(--lh-one)}
 
 /* timers */
-.tcard{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;padding:12px 16px;border-radius:var(--r);background:color-mix(in srgb,var(--c) 16%,var(--surface));border:2px solid color-mix(in srgb,var(--c) 55%,transparent)}
-.ticon{width:46px;height:46px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-size:1.5rem;grid-row:span 2}
-.tt{font-weight:800;font-size:.875rem}
-.tclock{font-family:var(--f-display);font-size:1.75rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.05}
-.tsub{grid-column:1/-1;font-size:.875rem;color:var(--muted);font-weight:700}
-.tbtns{grid-column:1/-1;display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
-.tbtns button{flex:1;min-width:90px;padding:12px 10px;border-radius:12px;background:var(--surface);border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent);font-weight:800}
-.tbtns button.stop{background:var(--c);color:#fff;border-color:transparent}
+.tcard{display:grid;grid-template-columns:auto 1fr;gap:var(--sp-4) var(--sp-12);align-items:center;padding:var(--sp-12) var(--sp-16);border-radius:var(--r-16);background:color-mix(in srgb,var(--c) 16%,var(--surface));border:var(--bw-2) solid color-mix(in srgb,var(--c) 55%,transparent)}
+.ticon{width:var(--touch);height:var(--touch);border-radius:var(--r-full);background:var(--c);display:grid;place-items:center;font-size:var(--fs-number);grid-row:span 2}
+.tt{font-weight:var(--fw-strong);font-size:var(--fs-body)}
+.tclock{font-size:var(--fs-clock);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;line-height:var(--lh-tight)}
+.tsub{grid-column:1/-1;font-size:var(--fs-body);color:var(--muted);font-weight:var(--fw-text)}
+.tbtns{grid-column:1/-1;display:flex;gap:var(--sp-8);margin-top:var(--sp-8);flex-wrap:wrap}
+.tbtns button{flex:1;min-width:var(--col-m);padding:var(--sp-12) var(--sp-12);border-radius:var(--r-12);background:var(--surface);border:var(--bw-1) solid color-mix(in srgb,var(--c) 45%,transparent);font-weight:var(--fw-strong)}
+.tbtns button.stop{background:var(--c);color:var(--on);border-color:transparent}
 
 /* status */
-.status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.st{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px;min-width:0;text-align:left}
-.st .k{font-size:.75rem;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:800}
-.st .v{font-family:var(--f-display);font-size:1.125rem;font-weight:600;line-height:1.2;margin-top:2px}
-.st .s{font-size:.75rem;color:var(--muted);font-weight:700;margin-top:2px}
+.status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-8)}
+.st{background:var(--surface);border:var(--bw-1) solid var(--line);border-radius:var(--r-16);padding:var(--sp-12);min-width:0;text-align:left}
+.st .k{font-size:var(--fs-label);color:var(--muted);font-weight:var(--fw-strong)}
+.st .v{font-size:var(--fs-text);font-weight:var(--fw-strong);line-height:var(--lh-tight);margin-top:var(--sp-2)}
+.st .s{font-size:var(--fs-label);color:var(--muted);font-weight:var(--fw-text);margin-top:var(--sp-2)}
 .st.good{border-color:color-mix(in srgb,var(--ok) 55%,transparent)} .st.mid{border-color:color-mix(in srgb,var(--warn) 60%,transparent)} .st.hi{border-color:color-mix(in srgb,var(--bad) 60%,transparent)}
 .st.good .s b{color:var(--ok-t)} .st.mid .s b{color:var(--warn-t)} .st.hi .s b{color:var(--bad-t)}
 
 /* big buttons */
-.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.small4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:var(--r);background:color-mix(in srgb,var(--c) 15%,var(--surface));border:2px solid color-mix(in srgb,var(--c) 42%,transparent);padding:16px 8px;min-height:112px;transition:transform .08s}
+.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-12)}
+.small4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-8)}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-8);border-radius:var(--r-16);background:color-mix(in srgb,var(--c) 15%,var(--surface));border:var(--bw-2) solid color-mix(in srgb,var(--c) 42%,transparent);padding:var(--sp-16) var(--sp-8);min-height:var(--tile);transition:transform .08s}
 .tile:active{transform:scale(.96)}
-.tile .ic{width:54px;height:54px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-size:1.75rem;box-shadow:0 3px 0 color-mix(in srgb,var(--c) 60%,#000 20%)}
-.tile .lb{font-family:var(--f-display);font-weight:600;font-size:1rem}
-.tile .sb{font-size:.75rem;color:var(--muted);font-weight:700;text-align:center;line-height:1.2}
-.tile.on{background:var(--c);color:#fff} .tile.on .sb{color:#fff;opacity:.9} .tile.on .ic{background:rgba(255,255,255,.25);box-shadow:none}
-.small4 .tile{min-height:88px;padding:10px 4px;gap:4px}
-.small4 .tile .ic{width:40px;height:40px;font-size:1.25rem}
-.small4 .tile .lb{font-size:.875rem}
+.tile .ic{width:var(--icon-l);height:var(--icon-l);border-radius:var(--r-full);background:var(--c);display:grid;place-items:center;font-size:var(--fs-clock);}
+.tile .lb{font-weight:var(--fw-strong);font-size:var(--fs-text)}
+.tile .sb{font-size:var(--fs-label);color:var(--muted);font-weight:var(--fw-text);text-align:center;line-height:var(--lh-tight)}
+.tile.on{background:var(--c);color:var(--on)} .tile.on .sb{color:var(--on);opacity:.9} .tile.on .ic{background:color-mix(in srgb,var(--surface) 30%,transparent);box-shadow:none}
+.small4 .tile{min-height:var(--tile);padding:var(--sp-12) var(--sp-4);gap:var(--sp-4)}
+.small4 .tile .ic{width:var(--icon-m);height:var(--icon-m);font-size:var(--fs-title)}
+.small4 .tile .lb{font-size:var(--fs-body)}
 
-.pcard{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 16px;border-radius:var(--r);background:color-mix(in srgb,var(--c) 12%,var(--surface));border:2px solid color-mix(in srgb,var(--c) 40%,transparent)}
-.pcard .pi{width:42px;height:42px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-size:1.25rem}
-.pcard .k{font-size:.75rem;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:800}
-.pcard .v{font-family:var(--f-display);font-size:1.125rem;font-weight:600;font-variant-numeric:tabular-nums}
-.pcard .s{font-size:.875rem;color:var(--muted);font-weight:700}
-.pcard .pgo{font-weight:800;font-size:.875rem;padding:8px 12px;border-radius:12px;background:var(--c);color:#fff;white-space:nowrap}
-.pcard.now{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
+.pcard{display:grid;grid-template-columns:auto 1fr auto;gap:var(--sp-12);align-items:center;width:100%;text-align:left;padding:var(--sp-12) var(--sp-16);border-radius:var(--r-16);background:color-mix(in srgb,var(--c) 12%,var(--surface));border:var(--bw-2) solid color-mix(in srgb,var(--c) 40%,transparent)}
+.pcard .pi{width:var(--icon-m);height:var(--icon-m);border-radius:var(--r-full);background:var(--c);display:grid;place-items:center;font-size:var(--fs-title)}
+.pcard .k{font-size:var(--fs-label);color:var(--muted);font-weight:var(--fw-strong)}
+.pcard .v{font-size:var(--fs-text);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums}
+.pcard .s{font-size:var(--fs-body);color:var(--muted);font-weight:var(--fw-text)}
+.pcard .pgo{font-weight:var(--fw-strong);font-size:var(--fs-body);padding:var(--sp-8) var(--sp-12);border-radius:var(--r-12);background:var(--c);color:var(--on);white-space:nowrap}
+.pcard.now{border-color:var(--c);box-shadow:0 0 0 var(--bw-2) color-mix(in srgb,var(--c) 25%,transparent)}
 .pcard.late{border-color:color-mix(in srgb,var(--warn) 75%,transparent)}
-.supps{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.supp{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;border:1.5px dashed color-mix(in srgb,var(--c-med) 60%,transparent);font-weight:800;font-size:.875rem;background:var(--surface)}
+.supps{display:flex;gap:var(--sp-8);flex-wrap:wrap;align-items:center}
+.supp{display:inline-flex;align-items:center;gap:var(--sp-8);padding:var(--sp-8) var(--sp-12);border-radius:var(--r-full);border:var(--bw-1) dashed color-mix(in srgb,var(--c-med) 60%,transparent);font-weight:var(--fw-strong);font-size:var(--fs-body);background:var(--surface)}
 .supp.done{border-style:solid;background:color-mix(in srgb,var(--c-med) 16%,var(--surface))}
 
 /* summary */
-.sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.sm{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;min-width:0}
-.sm .k{display:flex;align-items:center;gap:6px;font-weight:800;font-size:.875rem;color:var(--muted)}
-.sm .k i{width:10px;height:10px;border-radius:4px;background:var(--c);display:inline-block}
-.sm .v{font-family:var(--f-display);font-size:1.5rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.15;margin-top:4px}
-.sm .v small{font-size:.875rem;color:var(--muted);font-family:var(--f-body);font-weight:700}
-.sm .d{font-size:.75rem;color:var(--muted);font-weight:700;margin-top:2px}
-.bar{height:8px;border-radius:999px;background:var(--surface2);overflow:hidden;margin-top:8px}
-.bar i{display:block;height:100%;border-radius:999px;background:var(--c)}
+.sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-12)}
+.sm{background:var(--surface);border:var(--bw-1) solid var(--line);border-radius:var(--r-16);padding:var(--sp-12);min-width:0}
+.sm .k{display:flex;align-items:center;gap:var(--sp-8);font-weight:var(--fw-strong);font-size:var(--fs-body);color:var(--muted)}
+.sm .k i{width:var(--sp-8);height:var(--sp-8);border-radius:var(--r-4);background:var(--c);display:inline-block}
+.sm .v{font-size:var(--fs-number);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;line-height:var(--lh-tight);margin-top:var(--sp-4)}
+.sm .v small{font-size:var(--fs-body);color:var(--muted);font-weight:var(--fw-text)}
+.sm .d{font-size:var(--fs-label);color:var(--muted);font-weight:var(--fw-text);margin-top:var(--sp-2)}
+.bar{height:var(--sp-8);border-radius:var(--r-full);background:var(--surface2);overflow:hidden;margin-top:var(--sp-8)}
+.bar i{display:block;height:100%;border-radius:var(--r-full);background:var(--c)}
 
 /* timeline */
-.tl{display:flex;flex-direction:column;gap:8px}
-.ev{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 12px;text-align:left;width:100%}
-.ev .ei{width:38px;height:38px;border-radius:50%;background:color-mix(in srgb,var(--c) 22%,var(--surface));border:2px solid var(--c);display:grid;place-items:center;font-size:1.25rem}
-.ev .et{font-weight:800;font-size:.875rem}
-.ev .ed{font-size:.875rem;color:var(--muted);font-weight:700;min-width:0;overflow-wrap:anywhere}
-.ev .eh{font-family:var(--f-display);font-weight:600;font-size:1rem;font-variant-numeric:tabular-nums;text-align:right}
-.ev .eh small{display:block;font-family:var(--f-body);font-size:.75rem;color:var(--muted);font-weight:700}
-.who{display:inline-block;padding:0 6px;border-radius:8px;font-size:.75rem;font-weight:800;background:var(--surface2);color:var(--muted);margin-left:4px;vertical-align:1px}
-.empty{padding:24px 16px;text-align:center;color:var(--muted);font-weight:700;border:1.5px dashed var(--line);border-radius:var(--r)}
+.tl{display:flex;flex-direction:column;gap:var(--sp-8)}
+.ev{display:grid;grid-template-columns:auto 1fr auto;gap:var(--sp-12);align-items:center;background:var(--surface);border:var(--bw-1) solid var(--line);border-radius:var(--r-16);padding:var(--sp-12) var(--sp-12);text-align:left;width:100%}
+.ev .ei{width:var(--icon-m);height:var(--icon-m);border-radius:var(--r-full);background:color-mix(in srgb,var(--c) 22%,var(--surface));border:var(--bw-2) solid var(--c);display:grid;place-items:center;font-size:var(--fs-title)}
+.ev .et{font-weight:var(--fw-strong);font-size:var(--fs-body)}
+.ev .ed{font-size:var(--fs-body);color:var(--muted);font-weight:var(--fw-text);min-width:0;overflow-wrap:anywhere}
+.ev .eh{font-weight:var(--fw-strong);font-size:var(--fs-text);font-variant-numeric:tabular-nums;text-align:right}
+.ev .eh small{display:block;font-size:var(--fs-label);color:var(--muted);font-weight:var(--fw-text)}
+.who{display:inline-block;padding:0 var(--sp-8);border-radius:var(--r-8);font-size:var(--fs-label);font-weight:var(--fw-strong);background:var(--surface2);color:var(--muted);margin-left:var(--sp-4);vertical-align:baseline}
+.empty{padding:var(--sp-24) var(--sp-16);text-align:center;color:var(--muted);font-weight:var(--fw-text);border:var(--bw-1) dashed var(--line);border-radius:var(--r-16)}
 
-.daynav{display:flex;align-items:center;gap:8px}
-.daynav button.nav{width:44px;height:44px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:1.25rem;font-weight:800}
+.daynav{display:flex;align-items:center;gap:var(--sp-8)}
+.daynav button.nav{width:var(--touch);height:var(--touch);border-radius:var(--r-12);background:var(--surface);border:var(--bw-1) solid var(--line);font-size:var(--fs-title);font-weight:var(--fw-strong)}
 .daynav .dt{flex:1;text-align:center}
-.daynav .dt b{display:block;font-family:var(--f-display);font-weight:600;font-size:1.125rem}
-.daynav .dt span{font-size:.875rem;color:var(--muted);font-weight:700}
+.daynav .dt b{display:block;font-weight:var(--fw-strong);font-size:var(--fs-text)}
+.daynav .dt span{font-size:var(--fs-body);color:var(--muted);font-weight:var(--fw-text)}
 
-.trend{width:100%;border-collapse:collapse;font-size:.875rem}
-.trend td,.trend th{padding:6px 4px;text-align:left;font-weight:700}
-.trend th{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.5px}
-.trend .tb{height:10px;border-radius:999px;background:var(--c-sleep);display:block;min-width:2px}
+.trend{width:100%;border-collapse:collapse;font-size:var(--fs-body)}
+.trend td,.trend th{padding:var(--sp-8) var(--sp-4);text-align:left;font-weight:var(--fw-text)}
+.trend th{color:var(--muted);font-size:var(--fs-label);}
+.trend .tb{height:var(--sp-8);border-radius:var(--r-full);background:var(--c-sleep);display:block;min-width:var(--sp-2)}
 .scrollx{overflow-x:auto}
 
 /* segmented */
-.seg{display:flex;background:var(--surface2);border-radius:16px;padding:4px;gap:4px}
-.seg button{flex:1;padding:10px 6px;border-radius:12px;font-weight:800;font-size:.875rem;color:var(--muted)}
-.seg button.on{background:var(--surface);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg{display:flex;background:var(--surface2);border-radius:var(--r-16);padding:var(--sp-4);gap:var(--sp-4)}
+.seg button{flex:1;padding:var(--sp-12) var(--sp-8);border-radius:var(--r-12);font-weight:var(--fw-strong);font-size:var(--fs-body);color:var(--muted)}
+.seg button.on{background:var(--surface);color:var(--fg);box-shadow:0 0 0 var(--bw-1) var(--line)}
 
 /* vaccines / checks */
-.grp{display:flex;flex-direction:column;gap:6px}
-.grp h3{font-size:.875rem;color:var(--muted);margin-top:6px}
-.row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 12px;text-align:left;width:100%}
-.row .rt{font-weight:800;font-size:.875rem}
-.row .rd{font-size:.875rem;color:var(--muted);font-weight:700}
-.tag{padding:4px 8px;border-radius:999px;font-size:.75rem;font-weight:800;white-space:nowrap;border:1.5px solid}
+.grp{display:flex;flex-direction:column;gap:var(--sp-8)}
+.grp h3{font-size:var(--fs-body);color:var(--muted);margin-top:var(--sp-8)}
+.row{display:grid;grid-template-columns:1fr auto;gap:var(--sp-12);align-items:center;background:var(--surface);border:var(--bw-1) solid var(--line);border-radius:var(--r-16);padding:var(--sp-12) var(--sp-12);text-align:left;width:100%}
+.row .rt{font-weight:var(--fw-strong);font-size:var(--fs-body)}
+.row .rd{font-size:var(--fs-body);color:var(--muted);font-weight:var(--fw-text)}
+.tag{padding:var(--sp-4) var(--sp-8);border-radius:var(--r-full);font-size:var(--fs-label);font-weight:var(--fw-strong);white-space:nowrap;border:var(--bw-1) solid}
 .tag.ok{color:var(--ok-t);border-color:color-mix(in srgb,var(--ok) 50%,transparent);background:color-mix(in srgb,var(--ok) 10%,var(--surface))}
 .tag.due{color:var(--warn-t);border-color:color-mix(in srgb,var(--warn) 55%,transparent);background:color-mix(in srgb,var(--warn) 10%,var(--surface))}
 .tag.late{color:var(--bad-t);border-color:color-mix(in srgb,var(--bad) 55%,transparent);background:color-mix(in srgb,var(--bad) 10%,var(--surface))}
 .tag.next{color:var(--muted);border-color:var(--line)}
-.prog{display:flex;align-items:center;gap:12px}
-.prog .bar{flex:1;margin:0;height:10px}
+.prog{display:flex;align-items:center;gap:var(--sp-12)}
+.prog .bar{flex:1;margin:0;height:var(--sp-8)}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:16px 16px;border-radius:16px;font-weight:800;font-size:1rem;background:var(--surface);border:1.5px solid var(--line);width:100%}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-8);padding:var(--sp-16) var(--sp-16);border-radius:var(--r-16);font-weight:var(--fw-strong);font-size:var(--fs-text);background:var(--surface);border:var(--bw-1) solid var(--line);width:100%}
 a.btn{text-decoration:none;color:inherit}
-.btn.pri{background:var(--accent);color:#fff;border-color:transparent}
+.btn.pri{background:var(--accent);color:var(--on);border-color:transparent}
 .btn.danger{color:var(--bad-t);border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
-.btn.danger.arm{background:var(--bad);color:#fff}
-.btns{display:flex;gap:8px;flex-wrap:wrap} .btns>*{flex:1;min-width:130px}
+.btn.danger.arm{background:var(--bad);color:var(--on)}
+.btns{display:flex;gap:var(--sp-8);flex-wrap:wrap} .btns>*{flex:1;min-width:var(--col-l)}
 
 /* chart */
 .chart svg{width:100%;height:auto;display:block}
-.chart text{fill:var(--muted);font-size:10px;font-family:var(--f-body);font-weight:700}
+.chart text{fill:var(--muted);font-size:10px;font-family:var(--font);font-weight:700}
 
 /* tabs */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
-.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--tabh)}
-.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:.75rem;color:var(--muted)}
-.tabs button span{font-size:1.5rem;line-height:1;filter:grayscale(.6);opacity:.75}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(10px);border-top:var(--bw-1) solid var(--line);padding-bottom:env(safe-area-inset-bottom,0);padding-left:env(safe-area-inset-left,0);padding-right:env(safe-area-inset-right,0)}
+.tabs .in{max-width:var(--w-sheet);margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--tabh)}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-2);font-weight:var(--fw-strong);font-size:var(--fs-label);color:var(--muted)}
+.tabs button span{font-size:var(--fs-number);line-height:var(--lh-one);filter:grayscale(.6);opacity:.75}
 .tabs button.on{color:var(--accent)} .tabs button.on span{filter:none;opacity:1}
 
 /* sheet */
-.bd{position:fixed;inset:0;z-index:50;background:rgba(10,12,30,.45);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .18s}
+.bd{position:fixed;inset:0;z-index:50;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .18s}
 .bd.open{opacity:1}
-.sheet{width:100%;max-width:560px;max-height:92%;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-radius:24px 24px 0 0;padding:8px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));transform:translateY(30px);transition:transform .2s;display:flex;flex-direction:column;gap:16px}
+.sheet{width:100%;max-width:var(--w-sheet);max-height:92%;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-radius:var(--r-24) var(--r-24) 0 0;padding:var(--sp-8) max(var(--margin),env(safe-area-inset-right,0)) calc(var(--sp-16) + env(safe-area-inset-bottom,0)) max(var(--margin),env(safe-area-inset-left,0));transform:translateY(var(--sp-32));transition:transform .2s;display:flex;flex-direction:column;gap:var(--sp-16)}
 .bd.open .sheet{transform:none}
-.grab{width:44px;height:5px;border-radius:8px;background:var(--line);margin:4px auto 0}
-.sh{display:flex;align-items:center;gap:12px}
-.sh .ic{width:44px;height:44px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-size:1.5rem;flex:none}
-.sh h2{flex:1;font-size:1.25rem}
-.sh .x{width:40px;height:40px;border-radius:50%;background:var(--surface2);font-size:1.125rem;font-weight:800}
-.field{display:flex;flex-direction:column;gap:8px}
-.flabel{font-weight:800;font-size:.875rem;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.chip{padding:12px 16px;border-radius:12px;background:var(--surface);border:1.5px solid var(--line);font-weight:800;font-size:.875rem;min-height:46px}
-.chip.on{background:var(--c,var(--accent));border-color:transparent;color:#fff}
-.tinput{width:auto;min-height:46px;font-weight:800}
-.tinput.on{border-color:var(--c,var(--accent));border-width:2px}
-.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
-.choice{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;border-radius:var(--r);background:color-mix(in srgb,var(--c) 14%,var(--surface));border:2px solid color-mix(in srgb,var(--c) 45%,transparent);font-family:var(--f-display);font-weight:600;font-size:1.125rem;position:relative}
-.choice .e{font-size:2rem;line-height:1}
-.choice small{font-family:var(--f-body);font-size:.75rem;color:var(--muted);font-weight:700}
-.choice.on{background:var(--c);color:#fff;border-color:transparent} .choice.on small{color:#fff}
-.badge{position:absolute;top:8px;right:8px;background:var(--fg);color:var(--bg);font-family:var(--f-body);font-size:.75rem;font-weight:800;padding:2px 8px;border-radius:999px}
-.amount{display:flex;align-items:center;justify-content:center;gap:16px}
-.amount button{width:58px;height:58px;border-radius:50%;background:var(--surface);border:2px solid var(--line);font-size:1.75rem;font-weight:800}
-.amount .val{font-family:var(--f-display);font-size:3rem;font-weight:600;min-width:150px;text-align:center;font-variant-numeric:tabular-nums}
-.amount .val small{font-size:1.125rem;color:var(--muted)}
-.swatches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.sw{display:flex;align-items:center;gap:8px;padding:8px;border-radius:12px;background:var(--surface);border:2px solid var(--line);font-weight:800;font-size:.875rem;text-align:left;line-height:1.15}
-.sw i{width:28px;height:28px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.2)}
-.sw.on{border-color:var(--fg);box-shadow:0 0 0 2px var(--fg) inset}
-.save{position:sticky;bottom:0;padding-top:6px;background:linear-gradient(transparent,var(--bg) 30%)}
-.save .btn{background:var(--c,var(--accent));color:#fff;border-color:transparent;padding:16px;font-size:1.125rem}
-.hint{font-size:.875rem;color:var(--muted);font-weight:700;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.lbl{display:flex;flex-direction:column;gap:4px;font-size:.875rem;font-weight:800;color:var(--muted)}
+.grab{width:var(--touch);height:var(--sp-4);border-radius:var(--r-8);background:var(--line);margin:var(--sp-4) auto 0}
+.sh{display:flex;align-items:center;gap:var(--sp-12)}
+.sh .ic{width:var(--touch);height:var(--touch);border-radius:var(--r-full);background:var(--c);display:grid;place-items:center;font-size:var(--fs-number);flex:none}
+.sh h2{flex:1;font-size:var(--fs-title)}
+.sh .x{width:var(--icon-m);height:var(--icon-m);border-radius:var(--r-full);background:var(--surface2);font-size:var(--fs-text);font-weight:var(--fw-strong)}
+.field{display:flex;flex-direction:column;gap:var(--sp-8)}
+.flabel{font-weight:var(--fw-strong);font-size:var(--fs-body);color:var(--muted);}
+.chips{display:flex;flex-wrap:wrap;gap:var(--sp-8);align-items:center}
+.chip{padding:var(--sp-12) var(--sp-16);border-radius:var(--r-12);background:var(--surface);border:var(--bw-1) solid var(--line);font-weight:var(--fw-strong);font-size:var(--fs-body);min-height:var(--touch)}
+.chip.on{background:var(--c,var(--accent));border-color:transparent;color:var(--on)}
+.tinput{width:auto;min-height:var(--touch);font-weight:var(--fw-strong)}
+.tinput.on{border-color:var(--c,var(--accent));border-width:var(--bw-2)}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(var(--col-m),1fr));gap:var(--sp-12)}
+.choice{display:flex;flex-direction:column;align-items:center;gap:var(--sp-8);padding:var(--sp-16) var(--sp-8);border-radius:var(--r-16);background:color-mix(in srgb,var(--c) 14%,var(--surface));border:var(--bw-2) solid color-mix(in srgb,var(--c) 45%,transparent);font-weight:var(--fw-strong);font-size:var(--fs-text);position:relative}
+.choice .e{font-size:var(--fs-clock);line-height:var(--lh-one)}
+.choice small{font-size:var(--fs-label);color:var(--muted);font-weight:var(--fw-text)}
+.choice.on{background:var(--c);color:var(--on);border-color:transparent} .choice.on small{color:var(--on)}
+.badge{position:absolute;top:var(--sp-8);right:var(--sp-8);background:var(--fg);color:var(--bg);font-size:var(--fs-label);font-weight:var(--fw-strong);padding:var(--sp-2) var(--sp-8);border-radius:var(--r-full)}
+.amount{display:flex;align-items:center;justify-content:center;gap:var(--sp-16)}
+.amount button{width:var(--icon-l);height:var(--icon-l);border-radius:var(--r-full);background:var(--surface);border:var(--bw-2) solid var(--line);font-size:var(--fs-clock);font-weight:var(--fw-strong)}
+.amount .val{font-size:var(--fs-hero);font-weight:var(--fw-strong);min-width:var(--col-l);text-align:center;font-variant-numeric:tabular-nums}
+.amount .val small{font-size:var(--fs-text);color:var(--muted)}
+.swatches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-8)}
+.sw{display:flex;align-items:center;gap:var(--sp-8);padding:var(--sp-8);border-radius:var(--r-12);background:var(--surface);border:var(--bw-2) solid var(--line);font-weight:var(--fw-strong);font-size:var(--fs-body);text-align:left;line-height:var(--lh-tight)}
+.sw i{width:var(--icon-s);height:var(--icon-s);border-radius:var(--r-full);flex:none;border:var(--bw-1) solid var(--line)}
+.sw.on{border-color:var(--fg);box-shadow:0 0 0 var(--bw-2) var(--fg) inset}
+.save{position:sticky;bottom:0;padding-top:var(--sp-8);background:linear-gradient(transparent,var(--bg) 30%)}
+.save .btn{background:var(--c,var(--accent));color:var(--on);border-color:transparent;padding:var(--sp-16);font-size:var(--fs-text)}
+.hint{font-size:var(--fs-body);color:var(--muted);font-weight:var(--fw-text);background:var(--surface);border:var(--bw-1) solid var(--line);border-radius:var(--r-12);padding:var(--sp-12) var(--sp-12)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-12)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-12)}
+.lbl{display:flex;flex-direction:column;gap:var(--sp-4);font-size:var(--fs-body);font-weight:var(--fw-strong);color:var(--muted)}
 
 /* toasts */
-.toasts{position:fixed;left:0;right:0;bottom:calc(var(--tabh) + 12px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.toast{pointer-events:auto;max-width:528px;width:100%;display:flex;align-items:center;gap:10px;background:var(--fg);color:var(--bg);padding:12px 16px;border-radius:16px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:tin .2s}
-.toast.warn{background:var(--warn);color:#1b1300} .toast.bad{background:var(--bad);color:#fff}
+.toasts{position:fixed;left:0;right:0;bottom:calc(var(--tabh) + var(--sp-12) + env(safe-area-inset-bottom,0px));z-index:60;display:flex;flex-direction:column;align-items:center;gap:var(--sp-8);pointer-events:none;padding-left:max(var(--margin),env(safe-area-inset-left,0));padding-right:max(var(--margin),env(safe-area-inset-right,0))}
+.toast{pointer-events:auto;max-width:var(--w-sheet);width:100%;display:flex;align-items:center;gap:var(--sp-12);background:var(--fg);color:var(--bg);padding:var(--sp-12) var(--sp-16);border-radius:var(--r-16);font-weight:var(--fw-text);box-shadow:var(--shadow);animation:tin .2s}
+.toast.warn{background:var(--warn);color:var(--on-warn)} .toast.bad{background:var(--bad);color:var(--on)}
 .toast span{flex:1}
-.toast button{font-weight:800;padding:6px 10px;border-radius:12px;background:rgba(127,127,127,.25)}
-@keyframes tin{from{transform:translateY(10px);opacity:0}}
+.toast button{font-weight:var(--fw-strong);padding:var(--sp-8) var(--sp-12);border-radius:var(--r-12);background:color-mix(in srgb,var(--bg) 25%,transparent)}
+@keyframes tin{from{transform:translateY(var(--sp-8));opacity:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-@media (min-width:520px){.small4{gap:10px}.small4 .tile{min-height:96px}}
 /* guía de sueño: reloj de 24 h, módulos plegables y lista compartida */
-.gcard{display:flex;flex-direction:column;gap:12px}
-.ghead{display:flex;flex-direction:column;gap:2px}
-.ghead h2{font-size:1.25rem}
-.ghead p{margin:0;color:var(--muted);font-size:.875rem;font-weight:700}
-.gseg button{font-size:.875rem;padding:8px 4px}
+.gcard{display:flex;flex-direction:column;gap:var(--sp-12)}
+.ghead{display:flex;flex-direction:column;gap:var(--sp-2)}
+.ghead h2{font-size:var(--fs-title)}
+.ghead p{margin:0;color:var(--muted);font-size:var(--fs-body);font-weight:var(--fw-text)}
+.gseg button{font-size:var(--fs-body);padding:var(--sp-8) var(--sp-4)}
 .gfig{position:relative;height:clamp(270px,78vw,330px)}
 .gfig svg{position:absolute;inset:0;width:100%;height:100%}
-.gfig text{font:700 12.5px var(--f-body);fill:var(--muted)}
+.gfig text{font:700 12.5px var(--font);fill:var(--muted)}
 .gfig .gn{fill:var(--c-sleep)}
 .gfig .gd{fill:color-mix(in srgb,var(--c-sleep) 45%,var(--surface))}
 .gfig .gf{fill:var(--c-breast)}
 .gfig .gt{fill:none;stroke:var(--surface2)}
 .gfig .gk{stroke:var(--line)}
 .gfig .gnow{stroke:var(--fg);stroke-width:2.5;stroke-linecap:round}
-.gfig .big{font:600 26px var(--f-display);fill:var(--fg)}
+.gfig .big{font:600 26px var(--font);fill:var(--fg)}
 .gfig .acc{fill:var(--c-breast);font-weight:800}
-.glegend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.875rem;font-weight:700;color:var(--muted)}
-.glegend i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-inline-end:4px;vertical-align:-1px}
-.gfacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.gfacts div{background:var(--surface2);border-radius:12px;padding:8px 10px}
-.gfacts b{display:block;font:600 1rem var(--f-display);white-space:nowrap}
-.gfacts span{font-size:.75rem;color:var(--muted);font-weight:700;line-height:1.2;display:block}
-.gtxt{font-size:.875rem;line-height:1.5}
-.gtxt p{margin:0 0 8px}.gtxt ul,.gtxt ol{margin:0 0 8px;padding-inline-start:20px}.gtxt li{margin:4px 0}
-.gtxt h4{font:600 1rem var(--f-display);margin:12px 0 4px}
-.gbox{background:var(--surface2);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:.875rem}
-.gbox b:first-child{display:block;font-family:var(--f-display);font-weight:600;font-size:.875rem;margin-bottom:2px}
+.glegend{display:flex;flex-wrap:wrap;gap:var(--sp-4) var(--sp-16);font-size:var(--fs-body);font-weight:var(--fw-text);color:var(--muted)}
+.glegend i{display:inline-block;width:var(--sp-12);height:var(--sp-12);border-radius:var(--r-4);margin-inline-end:var(--sp-4);vertical-align:-1px}
+.gfacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-8)}
+.gfacts div{background:var(--surface2);border-radius:var(--r-12);padding:var(--sp-8) var(--sp-12)}
+.gfacts b{display:block;font:var(--fw-strong) var(--fs-text)/var(--lh-tight) var(--font);white-space:nowrap}
+.gfacts span{font-size:var(--fs-label);color:var(--muted);font-weight:var(--fw-text);line-height:var(--lh-tight);display:block}
+.gtxt{font-size:var(--fs-body);line-height:var(--lh-text)}
+.gtxt p{margin:0 0 var(--sp-8)}.gtxt ul,.gtxt ol{margin:0 0 var(--sp-8);padding-inline-start:var(--sp-16)}.gtxt li{margin:var(--sp-4) 0}
+.gtxt h4{font:var(--fw-strong) var(--fs-text)/var(--lh-tight) var(--font);margin:var(--sp-12) 0 var(--sp-4)}
+.gbox{background:var(--surface2);border-radius:var(--r-12);padding:var(--sp-12) var(--sp-12);margin:var(--sp-8) 0;font-size:var(--fs-body)}
+.gbox b:first-child{display:block;font-weight:var(--fw-strong);font-size:var(--fs-body);margin-bottom:var(--sp-2)}
 .gbox.bad{background:color-mix(in srgb,var(--bad) 12%,var(--surface))}
-.gcalc{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.gcalc input{width:auto;min-height:46px;font-weight:800;font-size:1rem}
-.gcalc output{font:600 1.125rem var(--f-display);color:var(--c-sleep)}
-.gstage{display:grid;gap:8px}
-.gstage div{font-size:.875rem}.gstage b{font-family:var(--f-display);font-weight:600}
-details.gmod{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
-details.gmod>summary{list-style:none;cursor:pointer;padding:16px;display:flex;align-items:center;gap:12px;min-height:56px}
+.gcalc{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-12)}
+.gcalc input{width:auto;min-height:var(--touch);font-weight:var(--fw-strong);font-size:var(--fs-text)}
+.gcalc output{font:var(--fw-strong) var(--fs-text)/var(--lh-tight) var(--font);color:var(--c-sleep)}
+.gstage{display:grid;gap:var(--sp-8)}
+.gstage div{font-size:var(--fs-body)}.gstage b{font-weight:var(--fw-strong)}
+details.gmod{background:var(--surface);border:var(--bw-1) solid var(--line);border-radius:var(--r-16)}
+details.gmod>summary{list-style:none;cursor:pointer;padding:var(--sp-16);display:flex;align-items:center;gap:var(--sp-12);min-height:var(--icon-l)}
 details.gmod>summary::-webkit-details-marker{display:none}
-details.gmod>summary .e{font-size:1.5rem;flex:none;width:30px;text-align:center}
+details.gmod>summary .e{font-size:var(--fs-number);flex:none;width:var(--sp-32);text-align:center}
 details.gmod>summary .t{flex:1;min-width:0}
-details.gmod>summary .t b{display:block;font:600 1rem var(--f-display);line-height:1.2}
-details.gmod>summary .t span{font-size:.875rem;color:var(--muted);font-weight:700}
-details.gmod>summary::after{content:"›";font-size:1.5rem;color:var(--muted);transform:rotate(90deg);transition:transform .15s}
+details.gmod>summary .t b{display:block;font:var(--fw-strong) var(--fs-text)/var(--lh-tight) var(--font);line-height:var(--lh-tight)}
+details.gmod>summary .t span{font-size:var(--fs-body);color:var(--muted);font-weight:var(--fw-text)}
+details.gmod>summary::after{content:"›";font-size:var(--fs-number);color:var(--muted);transform:rotate(90deg);transition:transform .15s}
 details.gmod[open]>summary::after{transform:rotate(-90deg)}
-details.gmod>summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;border-radius:var(--r)}
-details.gmod>.gtxt{padding:0 16px 16px}
+details.gmod>summary:focus-visible{outline:var(--bw-2) solid var(--accent);outline-offset:calc(var(--bw-2) * -1);border-radius:var(--r-16)}
+details.gmod>.gtxt{padding:0 var(--sp-16) var(--sp-16)}
 .gtbl{overflow-x:auto}
-.gtbl table{border-collapse:collapse;width:100%;font-size:.875rem}
-.gtbl th,.gtbl td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-.gtbl th{color:var(--muted);font-size:.75rem}
+.gtbl table{border-collapse:collapse;width:100%;font-size:var(--fs-body)}
+.gtbl th,.gtbl td{text-align:left;padding:var(--sp-8) var(--sp-8);border-bottom:var(--bw-1) solid var(--line);vertical-align:top}
+.gtbl th{color:var(--muted);font-size:var(--fs-label)}
 .gtbl td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
-.gplan>div{border-top:1px solid var(--line);padding:10px 0}
-.gplan>div.on{background:color-mix(in srgb,var(--accent) 9%,transparent);border-radius:12px;padding:10px;border-top-color:transparent}
-.gplan h4{margin:0 0 4px}
+.gplan>div{border-top:var(--bw-1) solid var(--line);padding:var(--sp-12) 0}
+.gplan>div.on{background:color-mix(in srgb,var(--accent) 9%,transparent);border-radius:var(--r-12);padding:var(--sp-12);border-top-color:transparent}
+.gplan h4{margin:0 0 var(--sp-4)}
 .gchk{list-style:none;padding:0;margin:0}
-.rxcard{display:flex;flex-direction:column;gap:10px}
-.rxh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.rxh h3{font-size:1rem}
-.supp.prn{border-style:solid;border-color:var(--line);font-weight:700}
-.rxcita{text-align:left;background:color-mix(in srgb,var(--warn) 12%,var(--surface));border:1.5px solid color-mix(in srgb,var(--warn) 45%,transparent);border-radius:12px;padding:8px 12px;font-size:.875rem;font-weight:600;color:var(--fg)}
-.rxdots{display:flex;gap:4px;align-items:center;margin-top:4px}
-.rxdots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.rxcard{display:flex;flex-direction:column;gap:var(--sp-12)}
+.rxh{display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-8)}
+.rxh h3{font-size:var(--fs-text)}
+.supp.prn{border-style:solid;border-color:var(--line);font-weight:var(--fw-text)}
+.rxcita{text-align:left;background:color-mix(in srgb,var(--warn) 12%,var(--surface));border:var(--bw-1) solid color-mix(in srgb,var(--warn) 45%,transparent);border-radius:var(--r-12);padding:var(--sp-8) var(--sp-12);font-size:var(--fs-body);font-weight:var(--fw-text);color:var(--fg)}
+.rxdots{display:flex;gap:var(--sp-4);align-items:center;margin-top:var(--sp-4)}
+.rxdots i{width:var(--sp-8);height:var(--sp-8);border-radius:var(--r-full);background:var(--line)}
 .rxdots i.y{background:var(--ok)}
-.rxdots i.t{background:none;border:1.5px dashed var(--muted)}
-.rxdots span{font-size:.75rem;color:var(--muted);font-weight:700;margin-left:4px}
-label.chk{display:flex;gap:10px;align-items:center;font-weight:700;font-size:.875rem}
-label.chk input{width:22px;height:22px;accent-color:var(--accent)}
-.hbar{position:relative;font-size:.875rem;font-weight:700;color:var(--muted);padding-bottom:10px}
+.rxdots i.t{background:none;border:var(--bw-1) dashed var(--muted)}
+.rxdots span{font-size:var(--fs-label);color:var(--muted);font-weight:var(--fw-text);margin-left:var(--sp-4)}
+label.chk{display:flex;gap:var(--sp-12);align-items:center;font-weight:var(--fw-text);font-size:var(--fs-body)}
+label.chk input{width:var(--icon-s);height:var(--icon-s);accent-color:var(--accent)}
+.hbar{position:relative;font-size:var(--fs-body);font-weight:var(--fw-text);color:var(--muted);padding-bottom:var(--sp-12)}
 .hbar b{color:var(--fg)}
-.hbar i{position:absolute;left:0;right:0;bottom:0;height:6px;border-radius:4px;background:linear-gradient(90deg,var(--accent) var(--p),var(--surface2) var(--p))}
-.hwhen{display:block;color:var(--ok-t);font-weight:700;font-size:.875rem;margin-top:2px}
+.hbar i{position:absolute;left:0;right:0;bottom:0;height:var(--sp-8);border-radius:var(--r-4);background:linear-gradient(90deg,var(--accent) var(--p),var(--surface2) var(--p))}
+.hwhen{display:block;color:var(--ok-t);font-weight:var(--fw-text);font-size:var(--fs-body);margin-top:var(--sp-2)}
 #g-hitos .gbox{margin:0}
-.hlog{display:flex;flex-direction:column;gap:6px}
-.hlog>div{display:grid;grid-template-columns:24px 1fr;column-gap:8px;font-size:.875rem;align-items:start}
-.hlog b{font-weight:600}
-.hlog small{grid-column:2;color:var(--muted);font-weight:700;font-size:.875rem}
-.gchk label{display:flex;gap:12px;align-items:flex-start;padding:8px 0;min-height:44px;cursor:pointer;font-size:.875rem;font-weight:600}
-.gchk input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--accent);padding:0}
-.gexp>div{border-top:1px solid var(--line);padding:8px 0}
-.gexp b{font-family:var(--f-display);font-weight:600}
-.gexp span{display:block;font-size:.875rem;color:var(--muted);font-weight:600}
-.grow{display:flex;gap:12px;align-items:flex-start;padding:8px 0;min-height:44px;cursor:pointer}
-.grow input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--c-sleep);padding:0}
-.grow span{display:flex;flex-direction:column;gap:2px;min-width:0}
-.grow b{font-size:.875rem}
-.grow small{font-size:.875rem;color:var(--muted);font-weight:600;line-height:1.3}
-.gck{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:.875rem;font-weight:800;color:transparent;margin-top:2px}
-.gck.on{background:var(--ok);border-color:var(--ok);color:#fff}
-.grut{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
-.grut .e{font-size:1.5rem;flex:none}
-.grut .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.grut b{font-family:var(--f-display);font-weight:600;font-size:1rem}
-.grut small{font-size:.875rem;color:var(--muted);font-weight:700}
-.grut .bar{margin-top:6px}
-.grut .go{font-size:1.5rem;color:var(--muted)}
+.hlog{display:flex;flex-direction:column;gap:var(--sp-8)}
+.hlog>div{display:grid;grid-template-columns:var(--icon-s) 1fr;column-gap:var(--sp-8);font-size:var(--fs-body);align-items:start}
+.hlog b{font-weight:var(--fw-text)}
+.hlog small{grid-column:2;color:var(--muted);font-weight:var(--fw-text);font-size:var(--fs-body)}
+.gchk label{display:flex;gap:var(--sp-12);align-items:flex-start;padding:var(--sp-8) 0;min-height:var(--touch);cursor:pointer;font-size:var(--fs-body);font-weight:var(--fw-text)}
+.gchk input{width:var(--icon-s);height:var(--icon-s);flex:none;margin-top:var(--sp-2);accent-color:var(--accent);padding:0}
+.gexp>div{border-top:var(--bw-1) solid var(--line);padding:var(--sp-8) 0}
+.gexp b{font-weight:var(--fw-strong)}
+.gexp span{display:block;font-size:var(--fs-body);color:var(--muted);font-weight:var(--fw-text)}
+.grow{display:flex;gap:var(--sp-12);align-items:flex-start;padding:var(--sp-8) 0;min-height:var(--touch);cursor:pointer}
+.grow input{width:var(--icon-s);height:var(--icon-s);flex:none;margin-top:var(--sp-2);accent-color:var(--c-sleep);padding:0}
+.grow span{display:flex;flex-direction:column;gap:var(--sp-2);min-width:0}
+.grow b{font-size:var(--fs-body)}
+.grow small{font-size:var(--fs-body);color:var(--muted);font-weight:var(--fw-text);line-height:var(--lh-text)}
+.gck{width:var(--icon-s);height:var(--icon-s);flex:none;border-radius:var(--r-full);border:var(--bw-2) solid var(--line);display:grid;place-items:center;font-style:normal;font-size:var(--fs-body);font-weight:var(--fw-strong);color:transparent;margin-top:var(--sp-2)}
+.gck.on{background:var(--ok);border-color:var(--ok);color:var(--on)}
+.grut{display:flex;align-items:center;gap:var(--sp-12);width:100%;text-align:left}
+.grut .e{font-size:var(--fs-number);flex:none}
+.grut .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--sp-2)}
+.grut b{font-weight:var(--fw-strong);font-size:var(--fs-text)}
+.grut small{font-size:var(--fs-body);color:var(--muted);font-weight:var(--fw-text)}
+.grut .bar{margin-top:var(--sp-8)}
+.grut .go{font-size:var(--fs-number);color:var(--muted)}
 /* v2: reloj de 24 h en Inicio con los botones principales en las esquinas */
-.dial{padding:8px 8px 12px;display:flex;flex-direction:column;gap:10px}
+.dial{padding:var(--sp-8) var(--sp-8) var(--sp-12);display:flex;flex-direction:column;gap:var(--sp-12)}
 .dwrap{position:relative;width:100%;aspect-ratio:1/1}
 .dwrap svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .dtrack{fill:none;stroke:var(--surface2)}
 .dedge{fill:none;stroke:var(--line);stroke-width:1}
 .dtk{stroke:var(--muted);opacity:.45}
-.dlab{font:800 12px var(--f-body);fill:var(--muted)}
+.dlab{font:800 12px var(--font);fill:var(--muted)}
 .dref{fill:var(--muted);opacity:.28}
 .ds{cursor:pointer}
 .ds.n{fill:var(--c-night)}
@@ -347,7 +359,7 @@ label.chk input{width:22px;height:22px;accent-color:var(--accent)}
 .dbg{stroke-width:3;fill:var(--surface)}
 .dbg.b{stroke:var(--c-breast)}.dbg.o{stroke:var(--c-bottle)}.dbg.p{stroke:var(--c-bath)}.dbg.c{stroke:var(--c-poo)}
 .dbg.dsel{stroke:var(--fg);stroke-width:3.5}
-.dcnt{fill:var(--fg);pointer-events:none}.dcntt{font:800 11.5px var(--f-body);fill:var(--surface);dominant-baseline:central;text-anchor:middle;pointer-events:none}
+.dcnt{fill:var(--fg);pointer-events:none}.dcntt{font:800 11.5px var(--font);fill:var(--surface);dominant-baseline:central;text-anchor:middle;pointer-events:none}
 .dbadge{cursor:pointer}
 .ds.live{fill:var(--c-sleep);stroke:var(--fg);stroke-width:2;stroke-dasharray:5 3;animation:dpulse 2s ease-in-out infinite}
 @keyframes dpulse{50%{opacity:.6}}
@@ -365,68 +377,68 @@ label.chk input{width:22px;height:22px;accent-color:var(--accent)}
 .dnow{stroke:var(--fg);stroke-width:2.5;stroke-linecap:round;pointer-events:none}
 .dnowc{fill:var(--fg);pointer-events:none}
 .dc{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
-.dc>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;max-width:36%}
-.dc .k{font-size:.75rem;font-weight:800;line-height:1.15}
+.dc>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--sp-2);max-width:32%}
+.dc .k{font-size:var(--fs-label);font-weight:var(--fw-strong);line-height:var(--lh-tight)}
 .dc .k.good{color:var(--ok-t)}.dc .k.mid{color:var(--warn-t)}.dc .k.hi{color:var(--bad-t)}.dc .k.sleep{color:var(--c-sleep)}.dc .k.none{color:var(--muted)}
-.dc b{font:600 clamp(19px,5.6vw,28px)/1.1 var(--f-display);white-space:nowrap}
-.dc small{font-size:.75rem;font-weight:700;color:var(--muted);line-height:1.2}
-.dnf{align-self:center;font-weight:800;font-size:.875rem;padding:6px 16px;border-radius:999px;background:color-mix(in srgb,var(--c-breast) 14%,var(--surface));border:1.5px solid color-mix(in srgb,var(--c-breast) 45%,transparent);cursor:pointer}
+.dc b{font:var(--fw-strong) var(--fs-title)/var(--lh-tight) var(--font);white-space:nowrap}
+.dc small{font-size:var(--fs-label);font-weight:var(--fw-text);color:var(--muted);line-height:var(--lh-tight)}
+.dnf{align-self:center;font-weight:var(--fw-strong);font-size:var(--fs-body);padding:var(--sp-8) var(--sp-16);border-radius:var(--r-full);background:color-mix(in srgb,var(--c-breast) 14%,var(--surface));border:var(--bw-1) solid color-mix(in srgb,var(--c-breast) 45%,transparent);cursor:pointer}
 .dnf.hi{background:color-mix(in srgb,var(--bad) 16%,var(--surface));border-color:var(--bad);color:var(--bad-t)}
-.dk{position:absolute;display:flex;flex-direction:column;align-items:center;gap:2px;width:24%;padding:0;z-index:2}
+.dk{position:absolute;display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);width:24%;padding:0;z-index:2}
 .dk.tl{top:0;left:0}.dk.tr{top:0;right:0}.dk.bl{bottom:0;left:0}.dk.br{bottom:0;right:0}
-.dk .ic{width:clamp(44px,12vw,60px);height:clamp(44px,12vw,60px);border-radius:50%;background:color-mix(in srgb,var(--c) 20%,var(--surface));border:2.5px solid var(--c);display:grid;place-items:center;font-size:clamp(22px,6vw,28px);transition:transform .1s}
+.dk .ic{width:clamp(var(--touch),12vw,var(--col-s));height:clamp(var(--touch),12vw,var(--col-s));border-radius:var(--r-full);background:color-mix(in srgb,var(--c) 20%,var(--surface));border:var(--bw-2) solid var(--c);display:grid;place-items:center;font-size:var(--fs-number);transition:transform .1s}
 .dk:active .ic{transform:scale(.92)}
-.dk .lb{font:600 .875rem/1.15 var(--f-display)}
-.dk .sb{font-size:.75rem;color:var(--muted);font-weight:700;line-height:1.15;white-space:nowrap}
-.dk.on .ic{background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 28%,transparent)}
+.dk .lb{font:var(--fw-strong) var(--fs-body)/var(--lh-tight) var(--font)}
+.dk .sb{font-size:var(--fs-label);color:var(--muted);font-weight:var(--fw-text);line-height:var(--lh-tight);white-space:nowrap}
+.dk.on .ic{background:var(--c);box-shadow:0 0 0 var(--sp-4) color-mix(in srgb,var(--c) 28%,transparent)}
 .dk.on .lb{color:var(--c)}
-.ddet{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--c,var(--accent)) 12%,var(--surface));border:1.5px solid color-mix(in srgb,var(--c,var(--accent)) 45%,transparent)}
-.ddet.hint0{background:var(--surface2);border-color:transparent;color:var(--muted);font-weight:700;font-size:.875rem;justify-content:center;text-align:center}
-.ddet .ei{font-size:1.5rem;flex:none}
-.ddet .dt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.ddet .dt b{font:600 1rem var(--f-display)}
-.ddet .dt span{font-size:.875rem;font-weight:700;color:var(--muted)}
-.ddet .chip{min-height:40px;padding:8px 12px;font-size:.875rem}
-.ddet .x{width:36px;height:36px;border-radius:50%;background:var(--surface2);font-weight:800;flex:none}
-.dleg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;font-size:.875rem;font-weight:700;color:var(--muted)}
-.dleg i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-inline-end:4px;vertical-align:-1px}
-.dleg i.o{border-radius:50%}
+.ddet{display:flex;align-items:center;gap:var(--sp-12);padding:var(--sp-12) var(--sp-12);border-radius:var(--r-16);background:color-mix(in srgb,var(--c,var(--accent)) 12%,var(--surface));border:var(--bw-1) solid color-mix(in srgb,var(--c,var(--accent)) 45%,transparent)}
+.ddet.hint0{background:var(--surface2);border-color:transparent;color:var(--muted);font-weight:var(--fw-text);font-size:var(--fs-body);justify-content:center;text-align:center}
+.ddet .ei{font-size:var(--fs-number);flex:none}
+.ddet .dt{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--sp-2)}
+.ddet .dt b{font:var(--fw-strong) var(--fs-text)/var(--lh-tight) var(--font)}
+.ddet .dt span{font-size:var(--fs-body);font-weight:var(--fw-text);color:var(--muted)}
+.ddet .chip{min-height:var(--icon-m);padding:var(--sp-8) var(--sp-12);font-size:var(--fs-body)}
+.ddet .x{width:var(--touch);height:var(--touch);border-radius:var(--r-full);background:var(--surface2);font-weight:var(--fw-strong);flex:none}
+.dleg{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--sp-4) var(--sp-12);font-size:var(--fs-body);font-weight:var(--fw-text);color:var(--muted)}
+.dleg i{display:inline-block;width:var(--sp-12);height:var(--sp-12);border-radius:var(--r-4);margin-inline-end:var(--sp-4);vertical-align:-1px}
+.dleg i.o{border-radius:var(--r-full)}
 @media (prefers-reduced-motion:reduce){.ds.live{animation:none}}
 /* v2.1: modo noche cálido y tenue, tarjeta «Ahora», registro rápido y resumen semanal */
 html:root.night{--bg:#0c0604;--surface:#170d08;--surface2:#24140c;--fg:#ffd2bd;--muted:#c08a72;--line:#3a2216;--accent:#ff8a5c;--ok:#6fbf83;--warn:#e8a13a;--bad:#ff6a55;--ok-t:#6fbf83;--warn-t:#e8a13a;--bad-t:#ff7d6a;--on:#1a0c06;--textmax:1;--c-breast:#ff7f63;--c-bottle:#e39a45;--c-diaper:#d8b448;--c-poo:#ad7b55;--c-sleep:#a08ae6;--c-bath:#5b9bcc;--c-pump:#d9739c;--c-med:#a283d6;--c-sym:#d98a45;--c-note:#a08a80;--c-night:#6a52b8;--c-nap:#7fb6d9;color-scheme:dark}
 html.night .dayonly{display:none!important}
-.cl{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:var(--r);background:var(--surface);border:1.5px solid var(--line)}
-.cl .ch{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.875rem;color:var(--muted)}
-.cl .cav{width:28px;height:28px;border-radius:50%;background:#c96442;color:#fff;display:grid;place-items:center;font-size:1rem;flex:none}
-.cl p{margin:0;font-size:1rem;line-height:1.5;white-space:pre-wrap}
-.cl .cq{font-size:.875rem;color:var(--muted);font-weight:700}
-.cl .cb{display:flex;gap:8px;flex-wrap:wrap}
-.cl .cb button{min-height:44px;padding:8px 12px;border-radius:12px;font-weight:800;font-size:.875rem;background:var(--surface2);color:var(--fg)}
-.now{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:var(--r);background:color-mix(in srgb,var(--c) 13%,var(--surface));border:2px solid color-mix(in srgb,var(--c) 50%,transparent)}
-.now .ni{font-size:1.75rem;line-height:1;flex:none}
-.now .nt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-.now .nk{font-size:.75rem;font-weight:800;color:var(--c);text-transform:uppercase;letter-spacing:.5px}
-.now b{font:600 1.125rem/1.2 var(--f-display)}
-.now p{margin:0;font-size:.875rem;font-weight:600;line-height:1.4}
-.now .nb{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-.now .nb button{min-height:46px;padding:10px 16px;border-radius:12px;font-weight:800;font-size:1rem;background:var(--c);color:#fff}
-.now .nb button.sec{background:var(--surface);color:var(--fg);border:1.5px solid var(--line)}
-html.night .now p{font-size:1rem}
-.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.quick button{min-height:64px;border-radius:16px;font-weight:800;font-size:1rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:color-mix(in srgb,var(--c) 18%,var(--surface));border:2px solid color-mix(in srgb,var(--c) 55%,transparent)}
-.quick button span{font-size:1.5rem;line-height:1}
-.wk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.wk div{background:var(--surface2);border-radius:12px;padding:10px}
-.wk b{display:block;font:600 1.125rem var(--f-display);white-space:nowrap}
-.wk span{display:block;font-size:.75rem;color:var(--muted);font-weight:700;line-height:1.2}
-.wk i{font-style:normal;font-size:.75rem;font-weight:800;white-space:nowrap}
+.cl{display:flex;flex-direction:column;gap:var(--sp-8);padding:var(--sp-16);border-radius:var(--r-16);background:var(--surface);border:var(--bw-1) solid var(--line)}
+.cl .ch{display:flex;align-items:center;gap:var(--sp-8);font-weight:var(--fw-strong);font-size:var(--fs-body);color:var(--muted)}
+.cl .cav{width:var(--icon-s);height:var(--icon-s);border-radius:var(--r-full);background:var(--claude);color:var(--on);display:grid;place-items:center;font-size:var(--fs-text);flex:none}
+.cl p{margin:0;font-size:var(--fs-text);line-height:var(--lh-text);white-space:pre-wrap}
+.cl .cq{font-size:var(--fs-body);color:var(--muted);font-weight:var(--fw-text)}
+.cl .cb{display:flex;gap:var(--sp-8);flex-wrap:wrap}
+.cl .cb button{min-height:var(--touch);padding:var(--sp-8) var(--sp-12);border-radius:var(--r-12);font-weight:var(--fw-strong);font-size:var(--fs-body);background:var(--surface2);color:var(--fg)}
+.now{display:flex;gap:var(--sp-12);align-items:flex-start;padding:var(--sp-16);border-radius:var(--r-16);background:color-mix(in srgb,var(--c) 13%,var(--surface));border:var(--bw-2) solid color-mix(in srgb,var(--c) 50%,transparent)}
+.now .ni{font-size:var(--fs-clock);line-height:var(--lh-one);flex:none}
+.now .nt{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--sp-4)}
+.now .nk{font-size:var(--fs-label);font-weight:var(--fw-strong);color:var(--c);}
+.now b{font:var(--fw-strong) var(--fs-text)/var(--lh-tight) var(--font)}
+.now p{margin:0;font-size:var(--fs-body);font-weight:var(--fw-text);line-height:var(--lh-text)}
+.now .nb{display:flex;flex-wrap:wrap;gap:var(--sp-8);margin-top:var(--sp-8)}
+.now .nb button{min-height:var(--touch);padding:var(--sp-12) var(--sp-16);border-radius:var(--r-12);font-weight:var(--fw-strong);font-size:var(--fs-text);background:var(--c);color:var(--on)}
+.now .nb button.sec{background:var(--surface);color:var(--fg);border:var(--bw-1) solid var(--line)}
+html.night .now p{font-size:var(--fs-text)}
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-8)}
+.quick button{min-height:var(--tile-s);border-radius:var(--r-16);font-weight:var(--fw-strong);font-size:var(--fs-text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-2);background:color-mix(in srgb,var(--c) 18%,var(--surface));border:var(--bw-2) solid color-mix(in srgb,var(--c) 55%,transparent)}
+.quick button span{font-size:var(--fs-number);line-height:var(--lh-one)}
+.wk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-8)}
+.wk div{background:var(--surface2);border-radius:var(--r-12);padding:var(--sp-12)}
+.wk b{display:block;font:var(--fw-strong) var(--fs-text)/var(--lh-tight) var(--font);white-space:nowrap}
+.wk span{display:block;font-size:var(--fs-label);color:var(--muted);font-weight:var(--fw-text);line-height:var(--lh-tight)}
+.wk i{font-style:normal;font-size:var(--fs-label);font-weight:var(--fw-strong);white-space:nowrap}
 .wk i.up{color:var(--ok-t)} .wk i.down{color:var(--warn-t)}
 button.sm{display:block;width:100%;text-align:left;cursor:pointer;transition:transform .1s}
 button.sm:active{transform:scale(.97)}
-.sm.on{border:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--surface))}
-.sm .sf{display:block;margin-top:6px;font-size:.75rem;font-weight:800;color:var(--c)}
-.hsum{font-size:.875rem;font-weight:700;color:var(--muted);background:var(--surface2);border-radius:12px;padding:10px 12px}
-.hgap{align-self:center;font-size:.75rem;font-weight:800;color:var(--c-breast);padding:0 10px;border-left:2px dashed color-mix(in srgb,var(--c-breast) 50%,transparent);margin:-2px 0}
+.sm.on{border:var(--bw-2) solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--surface))}
+.sm .sf{display:block;margin-top:var(--sp-8);font-size:var(--fs-label);font-weight:var(--fw-strong);color:var(--c)}
+.hsum{font-size:var(--fs-body);font-weight:var(--fw-text);color:var(--muted);background:var(--surface2);border-radius:var(--r-12);padding:var(--sp-12) var(--sp-12)}
+.hgap{align-self:center;font-size:var(--fs-label);font-weight:var(--fw-strong);color:var(--c-breast);padding:0 var(--sp-12);border-left:var(--bw-2) dashed color-mix(in srgb,var(--c-breast) 50%,transparent);margin:calc(var(--sp-2) * -1) 0}
 /* v2.2: reglas de Apple HIG, Material 3 y Fluent 2 — espacios de 4 en 4, 8 tamaños de letra, toque de 44 o más, contraste 4.5:1 */
 .chip.on,.save .btn,.choice.on,.now .nb button:not(.sec),.pcard .pgo,.tbtns button.stop,.tile.on,.btn.pri,.btn.danger.arm,.toast.bad,.avatar,.gck.on{color:var(--on)}
 .choice.on small,.tile.on .sb{color:inherit;opacity:1}
@@ -436,53 +448,85 @@ button.sm:active{transform:scale(.97)}
 .now .nk,.sm .sf,.hgap,.dk.on .lb{color:oklch(from var(--c,var(--c-breast)) min(l,var(--textmax)) c h)}
 }
 .toast.warn button,.toast.bad button{color:inherit}
-.small.muted,.cl .cq,.hint,.ev .ed,.row .rd,.sm .d,.pcard .s{font-weight:600!important}
-/* zona de toque de 44 aunque el botón se vea más chico */
+.small.muted,.cl .cq,.hint,.ev .ed,.row .rd,.sm .d,.pcard .s{font-weight:var(--fw-text)!important}
+/* zona de toque de 48 aunque el botón se vea más chico */
 .pill,.dnf,.link,.sh .x,.ddet .x{position:relative}
-.pill::after,.dnf::after,.link::after,.sh .x::after,.ddet .x::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
-.sh .x,.ddet .x{width:44px;height:44px}
-.seg button,.gseg button,select,.daynav button.nav,.ddet .chip,.tbtns button,.toast button{min-height:44px}
-.pcard .pgo{min-height:44px;display:grid;place-items:center}
-.chip,.tinput,.btn,.supp{min-height:48px}
-.topchips{gap:8px}
+.pill::after,.dnf::after,.link::after,.sh .x::after,.ddet .x::after{content:"";position:absolute;left:0;right:0;top:50%;height:var(--touch);transform:translateY(-50%)}
+.sh .x,.ddet .x{width:var(--touch);height:var(--touch)}
+.seg button,.gseg button,select,.daynav button.nav,.ddet .chip,.tbtns button,.toast button{min-height:var(--touch)}
+.pcard .pgo{min-height:var(--touch);display:grid;place-items:center}
+.chip,.tinput,.btn,.supp{min-height:var(--touch)}
+.topchips{gap:var(--sp-8)}
 /* opciones alineadas en columnas iguales, no en escalera */
-.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,96px),1fr))}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--tile)),1fr))}
 .chips.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.chips.c2{grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr))}
-.chips.c3{grid-template-columns:repeat(auto-fit,minmax(min(100%,5.75rem),1fr))}
-.chip{padding:8px;line-height:1.2;overflow-wrap:anywhere;min-width:0}
-.ddet .chip{padding:8px 12px;overflow-wrap:normal}
-.tinput{width:100%;min-width:0;padding:8px}
+.chips.c2{grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--col-l)),1fr))}
+.chips.c3{grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--col-m)),1fr))}
+.chip{padding:var(--sp-8);line-height:var(--lh-tight);overflow-wrap:anywhere;min-width:0}
+.ddet .chip{padding:var(--sp-8) var(--sp-12);overflow-wrap:normal}
+.tinput{width:100%;min-width:0;padding:var(--sp-8)}
 .supps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .supps.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .supps>span{grid-column:1/-1}
 .chips,.supps{align-items:stretch}
-.supp{border-radius:12px;padding:8px 12px;text-align:left;line-height:1.2;min-width:0;overflow-wrap:anywhere}
-.supp.prn{justify-content:center;text-align:center;padding:8px}
+.supp{border-radius:var(--r-12);padding:var(--sp-8) var(--sp-12);text-align:left;line-height:var(--lh-tight);min-width:0;overflow-wrap:anywhere}
+.supp.prn{justify-content:center;text-align:center;padding:var(--sp-8)}
 /* grupos: más aire entre secciones que dentro de ellas */
-.h2row{margin-top:8px}
+.h2row{margin-top:var(--sp-8)}
 /* se muestra por partes: la explicación larga se abre al tocarla */
-details.more>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;font-weight:800;font-size:.875rem;color:var(--accent)}
+details.more>summary{list-style:none;cursor:pointer;min-height:var(--touch);display:flex;align-items:center;gap:var(--sp-8);font-weight:var(--fw-strong);font-size:var(--fs-body);color:var(--accent)}
 details.more>summary::-webkit-details-marker{display:none}
 details.more>summary::after{content:"▾"}
 details.more[open]>summary::after{transform:rotate(180deg)}
-details.more>summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+details.more>summary:focus-visible{outline:var(--bw-2) solid var(--accent);outline-offset:var(--bw-2);border-radius:var(--r-8)}
 .dial details.more>summary{justify-content:center;color:var(--muted)}
-.ddet.hint0{background:none;padding:0 8px;font-weight:600}
+.ddet.hint0{background:none;padding:0 var(--sp-8);font-weight:var(--fw-text)}
 .dk .sb{white-space:normal}
 .dnf,.btn{text-align:center}
 .small4 .tile{padding-inline:0}
-@media (max-width:360px){.small4 .tile .lb{font-size:.75rem}}
+@media (max-width:360px){.small4 .tile .lb,.seg button{font-size:var(--fs-label)}}
 .supps:not(.c3) .supp{display:block}
-.supps:not(.c3) .supp .muted{display:block;padding-left:24px;margin-top:2px;white-space:nowrap}
-.chips.hora{grid-template-columns:repeat(auto-fit,minmax(60px,1fr))}
-.chips.hora .chip{padding:8px 2px}
-.chips.hora .tinput{grid-column:1/-1;text-align:center;padding:8px 16px}
-.choices{grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
-.choice{text-align:center;line-height:1.2}
+.supps:not(.c3) .supp .muted{display:block;padding-left:var(--sp-24);margin-top:var(--sp-2);white-space:nowrap}
+.chips.hora{grid-template-columns:repeat(auto-fit,minmax(var(--col-s),1fr))}
+.chips.hora .chip{padding:var(--sp-8) var(--sp-2)}
+.chips.hora .tinput{grid-column:1/-1;text-align:center;padding:var(--sp-8) var(--sp-16)}
+.choices{grid-template-columns:repeat(auto-fit,minmax(var(--col-m),1fr));gap:var(--sp-8)}
+.choice{text-align:center;line-height:var(--lh-tight)}
 .swatches{grid-template-columns:repeat(2,minmax(0,1fr))}
-.sw{min-height:48px;padding:8px}
-input:not([type=checkbox]):not([type=radio]){min-height:48px}
+.sw{min-height:var(--touch);padding:var(--sp-8)}
+input:not([type=checkbox]):not([type=radio]){min-height:var(--touch)}
+/* ajustes de la revisión visual */
+.seg,.small4{display:grid;grid-template-columns:repeat(auto-fit,minmax(var(--col-tab),1fr))}
+.seg button{padding-inline:var(--sp-2);min-width:0}
+.link{padding:0;text-align:left}
+.grab{flex:none}
+button.sm{display:flex;flex-direction:column;justify-content:flex-start}
+.choice .e{padding:var(--sp-4) var(--sp-8);border-radius:var(--r-full)}
+.choice.on .e{background:color-mix(in srgb,var(--surface) 80%,transparent)}
+.dc small{white-space:pre-line}
+
+/* ===== puntos de ruptura: compacto < 600 · medio 600–839 · amplio 840 o más ===== */
+@media (min-width:600px){
+:root{--margin:24px;--tabh:0px;--side:calc(var(--rail) + env(safe-area-inset-left,0px))}
+.wrap{max-width:calc(var(--w-page) + var(--margin) * 2);padding-inline:var(--margin)}
+body{padding-left:var(--side)}
+.baby{flex:1 1 0}
+.tabs{top:0;right:auto;width:var(--side);border-top:0;border-right:var(--bw-1) solid var(--line);padding-top:env(safe-area-inset-top,0px);padding-right:0}
+.tabs .in{height:100%;grid-template-columns:1fr;grid-auto-rows:var(--bar);align-content:center}
+.bd{align-items:center;padding:var(--margin)}
+.sheet{border-radius:var(--r-24);max-height:100%;padding:var(--sp-8) var(--sp-24) var(--sp-24)}
+.grab{visibility:hidden}
+.toasts{left:var(--side)}
+}
+@media (min-width:840px){
+.wrap{max-width:calc(var(--w-wide) + var(--margin) * 2)}
+#v-inicio:not([hidden]),#v-bitacora:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-24);align-items:start}
+.pane{display:flex;flex-direction:column;gap:var(--sp-16);min-width:0}
+#v-ajustes:not([hidden]){display:block;columns:2;column-gap:var(--sp-24)}
+#v-ajustes>*{break-inside:avoid;margin-bottom:var(--sp-16)}
+.grp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-8) var(--sp-16)}
+.grp>h3,.grp>.btn,.grp>.empty{grid-column:1/-1}
+}
 </style>
 
 <div class="wrap">
@@ -1042,14 +1086,14 @@ async function mergeDump(j) {
 function renderLogin() {
   ['bitacora', 'salud', 'ajustes'].forEach(n => { $('#v-' + n).hidden = true; $('#t-' + n).classList.remove('on'); }); $('#v-inicio').hidden = false;
   if ($('#login')) return;
-  $('#v-inicio').innerHTML = `<div class="card" id="login" style="display:flex;flex-direction:column;gap:12px;margin-top:8px">
-  <h2 style="font-size:1.25rem">Entrar a la bitácora compartida</h2>
-  <div class="small muted" style="font-weight:700">Usa el correo y la contraseña que se dieron de alta en Firebase. Solo se hace una vez en cada teléfono.</div>
+  $('#v-inicio').innerHTML = `<div class="card" id="login" style="display:flex;flex-direction:column;gap:var(--sp-12);margin-top:var(--sp-8)">
+  <h2 style="font-size:var(--fs-title)">Entrar a la bitácora compartida</h2>
+  <div class="small muted" style="font-weight:var(--fw-text)">Usa el correo y la contraseña que se dieron de alta en Firebase. Solo se hace una vez en cada teléfono.</div>
   <label class="lbl">Correo<input type="email" id="l-email" autocomplete="username" inputmode="email" autocapitalize="off"></label>
   <label class="lbl">Contraseña<input type="password" id="l-pass" autocomplete="current-password"></label>
-  <div id="l-msg" class="small" style="font-weight:800;color:var(--bad-t)" aria-live="polite"></div>
+  <div id="l-msg" class="small" style="font-weight:var(--fw-strong);color:var(--bad-t)" aria-live="polite"></div>
   <button class="btn pri" data-a="fb-login">Entrar</button>
-  <button class="link" data-a="fb-reset" style="align-self:center;padding:8px">Olvidé mi contraseña</button></div>`;
+  <button class="link" data-a="fb-reset" style="align-self:center;padding:var(--sp-8)">Olvidé mi contraseña</button></div>`;
 }
 
 /* ============ registrar eventos ============ */
@@ -1199,19 +1243,20 @@ function renderHome() {
   const sr = sleepRec(), tg = tummyGoal(), wt = wetTarget();
   const supps = (S.meta.prefs && S.meta.prefs.supps) || ['Vitamina D'];
   const todayStart = parseKey(todayKey());
-  const suppHtml = supps.length ? `<div class="supps"><span class="small muted" style="font-weight:800">Diario:</span>${supps.map(n => { const g = events().find(e => e.type === 'med' && norm(e.name) === norm(n) && e.t >= todayStart); return `<button class="supp ${g ? 'done' : ''}" data-a="supp" data-v="${esc(n)}">${g ? '✅' : '◻️'} ${esc(n)}${g ? ' · ' + fmtT(g.t) : ''}</button>`; }).join('')}</div>` : '';
+  const suppHtml = supps.length ? `<div class="supps"><span class="small muted" style="font-weight:var(--fw-strong)">Diario:</span>${supps.map(n => { const g = events().find(e => e.type === 'med' && norm(e.name) === norm(n) && e.t >= todayStart); return `<button class="supp ${g ? 'done' : ''}" data-a="supp" data-v="${esc(n)}">${g ? '✅' : '◻️'} ${esc(n)}${g ? ' · ' + fmtT(g.t) : ''}</button>`; }).join('')}</div>` : '';
   const recent = events().slice(0, 5);
   const isBreastOn = !!a.breast, isSleepOn = !!a.sleep, isTummyOn = !!a.tummy;
-  $('#v-inicio').innerHTML = `
-  ${!S.me ? `<div class="alert info"><div class="ai">👋</div><div><b>¿Quién está usando este teléfono?</b><span>Así cada registro dice quién lo hizo.</span><div class="btns" style="margin-top:8px"><button class="btn" data-a="setme" data-v="Mamá">Soy Mamá</button><button class="btn" data-a="setme" data-v="Papá">Soy Papá</button></div></div></div>` : ''}
-  ${!birthMs() ? `<div class="alert info"><div class="ai">🎂</div><div><b>Agrega la fecha de nacimiento</b><span>Con ella calculo vacunas, ventanas de sueño, metas de pañales y percentiles.</span><div class="btns" style="margin-top:8px"><button class="btn pri" data-a="profile">Completar perfil</button></div></div></div>` : ''}
-  ${S.mode === 'cloud' && S.localPending ? `<div class="alert info"><div class="ai">📲</div><div><b>${S.localPending === 1 ? 'Hay 1 registro guardado' : 'Hay ' + S.localPending + ' registros guardados'} solo en este teléfono</b><span>Súbelos para que tu pareja también los vea.</span><div class="btns" style="margin-top:8px"><button class="btn pri" data-a="local-upload">Subir a la bitácora compartida</button><button class="btn" data-a="local-dismiss">Ignorar</button></div></div></div>` : ''}
+  $('#v-inicio').innerHTML = `<div class="pane">
+  ${!S.me ? `<div class="alert info"><div class="ai">👋</div><div><b>¿Quién está usando este teléfono?</b><span>Así cada registro dice quién lo hizo.</span><div class="btns" style="margin-top:var(--sp-8)"><button class="btn" data-a="setme" data-v="Mamá">Soy Mamá</button><button class="btn" data-a="setme" data-v="Papá">Soy Papá</button></div></div></div>` : ''}
+  ${!birthMs() ? `<div class="alert info"><div class="ai">🎂</div><div><b>Agrega la fecha de nacimiento</b><span>Con ella calculo vacunas, ventanas de sueño, metas de pañales y percentiles.</span><div class="btns" style="margin-top:var(--sp-8)"><button class="btn pri" data-a="profile">Completar perfil</button></div></div></div>` : ''}
+  ${S.mode === 'cloud' && S.localPending ? `<div class="alert info"><div class="ai">📲</div><div><b>${S.localPending === 1 ? 'Hay 1 registro guardado' : 'Hay ' + S.localPending + ' registros guardados'} solo en este teléfono</b><span>Súbelos para que tu pareja también los vea.</span><div class="btns" style="margin-top:var(--sp-8)"><button class="btn pri" data-a="local-upload">Subir a la bitácora compartida</button><button class="btn" data-a="local-dismiss">Ignorar</button></div></div></div>` : ''}
   ${alertsHtml()}
   ${momentCard()}
   ${nightQuick()}
   ${timerCards()}
   ${dialHtml()}
   <div class="small4">${['pump', 'med', 'symptom', 'note', ...OPT.filter(t => !isHidden(t))].map(t => tileHtml(t, t === 'tummy' && isTummyOn ? 'En curso' : '', t === 'tummy' && isTummyOn)).join('')}</div>
+  </div><div class="pane">
   ${claudeCard()}
   ${pumpCard()}
   <div class="dayonly" style="display:contents">
@@ -1225,7 +1270,7 @@ function renderHome() {
     ${isHidden('tummy') ? hoyTile('pump', 'c-pump', `<div class="k"><i></i>Extracción</div><div class="v">${vol(st.pumpMl)}</div><div class="d">💊 ${st.meds} ${st.meds === 1 ? 'medicina' : 'medicinas'} hoy</div>`) : hoyTile('tummy', 'c-tummy', `<div class="k"><i></i>Barriga</div><div class="v">${Math.round(st.tummyMin)} <small>/ ${tg} min</small></div><div class="bar"><i style="width:${Math.min(100, st.tummyMin / tg * 100)}%"></i></div><div class="d">Siempre despierto y vigilado</div>`)}
   </div>
   ${hoyList(recent)}
-  </div>`;
+  </div></div>`;
   dialMount();
   rxSeed();
   if (S.metaLoaded && !(S.meta.prefs || {}).hide && !D.init) { D.init = true; const hide = Object.assign({}, HIDE_DEF); S.meta.prefs = Object.assign({}, S.meta.prefs, { hide }); B.patchMeta('prefs', { hide }).catch(() => { }); }
@@ -1242,7 +1287,7 @@ function renderLog() {
   // tendencia 7 días
   const rows = []; for (let i = 6; i >= 0; i--) { const dk = addDays(todayKey(), -i); rows.push([dk, dayStats(dk)]); }
   const maxSleep = Math.max(16, ...rows.map(r => r[1].sleepMin / 60));
-  $('#v-bitacora').innerHTML = `
+  $('#v-bitacora').innerHTML = `<div class="pane">
   <div class="daynav"><button class="nav" data-a="day" data-v="-1" aria-label="Día anterior">‹</button><div class="dt"><b>${isToday ? 'Hoy' : k === addDays(todayKey(), -1) ? 'Ayer' : esc(DIAS[new Date(start).getDay()])}</b><span>${fmtD(start)}${birthMs() ? ' · día ' + (Math.floor((start - parseKey(keyOf(birthMs()))) / DAY) + 1) + ' de vida' : ''}</span></div><button class="nav" data-a="day" data-v="1" ${isToday ? 'disabled style="opacity:.35"' : ''} aria-label="Día siguiente">›</button></div>
   <div class="sum">
     <div class="sm" style="--c:var(--c-breast)"><div class="k"><i></i>Tomas</div><div class="v">${st.feeds}</div><div class="d">🤱 ${durTxt(st.breastMin)} · 🍼 ${vol(st.ml)}${st.ml ? ` (${vol(st.mlMat)} materna, ${vol(st.mlFor)} fórmula)` : ''}</div></div>
@@ -1250,13 +1295,14 @@ function renderLog() {
     <div class="sm" style="--c:var(--c-sleep)"><div class="k"><i></i>Sueño</div><div class="v">${(st.sleepMin / 60).toFixed(1)} h</div><div class="d">${st.naps} periodos</div></div>
     ${isHidden('tummy') ? `<div class="sm" style="--c:var(--c-pump)"><div class="k"><i></i>Extracción</div><div class="v">${vol(st.pumpMl)}</div><div class="d">💊 ${st.meds} ${st.meds === 1 ? 'medicina' : 'medicinas'}</div></div>` : `<div class="sm" style="--c:var(--c-tummy)"><div class="k"><i></i>Barriga</div><div class="v">${Math.round(st.tummyMin)} min</div><div class="d">${st.temps.length ? '🌡️ máx ' + Math.max(...st.temps).toFixed(1) + ' °C' : '&nbsp;'}</div></div>`}
   </div>
-  <div class="h2row"><h2>Registros del día</h2><span class="small muted" style="font-weight:800">${list.length}</span></div>
+  <div class="h2row"><h2>Registros del día</h2><span class="small muted" style="font-weight:var(--fw-strong)">${list.length}</span></div>
   <div class="tl">${list.length ? list.map(evRow).join('') : `<div class="empty">No hay registros este día.</div>`}</div>
+  </div><div class="pane">
   ${weekCard()}
   <div class="h2row"><h2>Últimos 7 días</h2></div>
   <div class="card scrollx"><table class="trend num"><thead><tr><th>Día</th><th style="width:40%">Sueño</th><th>Tomas</th><th>💧</th><th>💩</th></tr></thead><tbody>
   ${rows.map(([dk, s]) => `<tr><td>${esc(fmtDs(parseKey(dk)))}</td><td><span class="tb" style="width:${s.sleepMin / 60 / maxSleep * 100}%"></span><span class="small muted">${(s.sleepMin / 60).toFixed(1)} h</span></td><td>${s.feeds}</td><td>${s.wet}</td><td>${s.dirty}</td></tr>`).join('')}
-  </tbody></table></div>`;
+  </tbody></table></div></div>`;
 }
 
 /* ---- Salud ---- */
@@ -1275,7 +1321,7 @@ function renderHealth() {
   const t = S.saludTab;
   let body = '';
   if (t === 'vacunas') body = renderVax(); else if (t === 'crecimiento') body = renderGrowth(); else if (t === 'medicinas') body = renderMeds(); else body = renderVisits();
-  $('#v-salud').innerHTML = `<div class="seg" role="tablist"><button class="${t === 'vacunas' ? 'on' : ''}" data-a="stab" data-v="vacunas">💉 Vacunas</button><button class="${t === 'crecimiento' ? 'on' : ''}" data-a="stab" data-v="crecimiento">📈 Crecimiento</button><button class="${t === 'consultas' ? 'on' : ''}" data-a="stab" data-v="consultas">🩺 Consultas</button><button class="${t === 'medicinas' ? 'on' : ''}" data-a="stab" data-v="medicinas">💊 Medicinas</button></div>${body}`;
+  $('#v-salud').innerHTML = `<div class="seg" role="tablist"><button class="${t === 'vacunas' ? 'on' : ''}" data-a="stab" data-v="vacunas">💉<br>Vacunas</button><button class="${t === 'crecimiento' ? 'on' : ''}" data-a="stab" data-v="crecimiento">📈<br>Crecimiento</button><button class="${t === 'consultas' ? 'on' : ''}" data-a="stab" data-v="consultas">🩺<br>Consultas</button><button class="${t === 'medicinas' ? 'on' : ''}" data-a="stab" data-v="medicinas">💊<br>Medicinas</button></div>${body}`;
 }
 function ageLabel(m) { return m === 0 ? 'Al nacer' : m < 24 ? m + ' meses' : (m / 12) + ' años'; }
 function renderVax() {
@@ -1284,7 +1330,7 @@ function renderVax() {
   const groups = {}; VAX.forEach(v => { (groups[v.m] = groups[v.m] || []).push(v); });
   const row = v => { const [cls, txt] = vaxStatus(v, rec[v.id]); return `<button class="row" data-a="vax" data-v="${v.id}"><div><div class="rt">${esc(v.n)} <span class="muted small">· ${esc(v.d)}</span></div><div class="rd">${esc(v.p)}</div></div><span class="tag ${cls}">${esc(txt)}</span></button>`; };
   const customs = Object.keys(rec).filter(k => k.startsWith('x_') && rec[k]).map(k => ({ id: k, n: rec[k].name, p: rec[k].lote ? 'Lote ' + rec[k].lote : 'Agregada por ustedes', d: rec[k].dose || '', extra: true }));
-  return `<div class="card"><div class="prog"><b class="num">${done} de ${VAX.length}</b><div class="bar" style="--c:var(--c-vax)"><i style="width:${done / VAX.length * 100}%"></i></div></div><div class="small muted" style="margin-top:6px;font-weight:700">Esquema de Vacunación Universal de la Secretaría de Salud (Cartilla Nacional de Salud). Las edades exactas pueden variar según la campaña o la vacuna disponible; confirma con su cartilla.</div></div>
+  return `<div class="card"><div class="prog"><b class="num">${done} de ${VAX.length}</b><div class="bar" style="--c:var(--c-vax)"><i style="width:${done / VAX.length * 100}%"></i></div></div><div class="small muted" style="margin-top:var(--sp-8);font-weight:var(--fw-text)">Esquema de Vacunación Universal de la Secretaría de Salud (Cartilla Nacional de Salud). Las edades exactas pueden variar según la campaña o la vacuna disponible; confirma con su cartilla.</div></div>
   ${Object.keys(groups).map(Number).sort((a, b) => a - b).map(m => `<div class="grp"><h3>${m === 19 ? 'Temporada de influenza' : ageLabel(m)}</h3>${groups[m].map(row).join('')}</div>`).join('')}
   <div class="grp"><h3>Complementarias (sector privado o según disponibilidad)</h3>${VAX_EXTRA.map(v => row(Object.assign({ extra: true }, v))).join('')}${customs.map(v => row(v)).join('')}
   <button class="btn" data-a="vax-add">＋ Agregar otra vacuna</button></div>`;
@@ -1312,9 +1358,9 @@ function renderGrowth() {
   const list = growthList(); const last = list[0];
   const cell = (metric, e) => e && e[metric] ? `<div class="sm" style="--c:var(--c-growth)"><div class="k"><i></i>${METRIC_N[metric]}</div><div class="v">${e[metric]} <small>${WHO[metric].u}</small></div><div class="d">${pctTxt(metric, parseKey(e.date), Number(e[metric])) || '&nbsp;'}</div></div>` : `<div class="sm" style="--c:var(--c-growth)"><div class="k"><i></i>${METRIC_N[metric]}</div><div class="v">—</div><div class="d">&nbsp;</div></div>`;
   return `<button class="btn pri" data-a="growth-add">＋ Registrar peso y medidas</button>
-  ${last ? `<div class="sum">${cell('peso', last)}${cell('talla', last)}${cell('pc', last)}<div class="sm"><div class="k">Última medición</div><div class="v" style="font-size:1.125rem">${fmtD(parseKey(last.date))}</div><div class="d">${esc(last.note || '')}</div></div></div>` : ''}
-  <div class="card chart"><div class="chips c3" style="margin-bottom:8px">${['peso', 'talla', 'pc'].map(mm => `<button class="chip ${S.chart === mm ? 'on' : ''}" style="--c:var(--c-growth)" data-a="chart" data-v="${mm}">${METRIC_N[mm]}</button>`).join('')}</div>${chartSvg(S.chart, list)}
-  <div class="small muted" style="font-weight:700">Curvas OMS para niños, 0–12 meses: percentiles 3, 15, 50, 85 y 97. ${(gaWeeks((S.meta.profile || {}).ga) < 37) ? 'Se usa edad corregida.' : ''} El percentil es aproximado; lo importante es que siga su propia curva.</div></div>
+  ${last ? `<div class="sum">${cell('peso', last)}${cell('talla', last)}${cell('pc', last)}<div class="sm"><div class="k">Última medición</div><div class="v" style="font-size:var(--fs-text)">${fmtD(parseKey(last.date))}</div><div class="d">${esc(last.note || '')}</div></div></div>` : ''}
+  <div class="card chart"><div class="chips c3" style="margin-bottom:var(--sp-8)">${['peso', 'talla', 'pc'].map(mm => `<button class="chip ${S.chart === mm ? 'on' : ''}" style="--c:var(--c-growth)" data-a="chart" data-v="${mm}">${METRIC_N[mm]}</button>`).join('')}</div>${chartSvg(S.chart, list)}
+  <div class="small muted" style="font-weight:var(--fw-text)">Curvas OMS para niños, 0–12 meses: percentiles 3, 15, 50, 85 y 97. ${(gaWeeks((S.meta.profile || {}).ga) < 37) ? 'Se usa edad corregida.' : ''} El percentil es aproximado; lo importante es que siga su propia curva.</div></div>
   <div class="tl">${list.map(e => `<button class="row" ${e.fixed ? 'data-a="profile"' : `data-a="growth-edit" data-v="${esc(e.id)}"`}><div><div class="rt">${fmtD(parseKey(e.date))}${e.note ? ' · ' + esc(e.note) : ''}</div><div class="rd">${[e.peso ? e.peso + ' kg ' + pctTxt('peso', parseKey(e.date), Number(e.peso)) : '', e.talla ? e.talla + ' cm ' + pctTxt('talla', parseKey(e.date), Number(e.talla)) : '', e.pc ? 'PC ' + e.pc + ' cm ' + pctTxt('pc', parseKey(e.date), Number(e.pc)) : ''].filter(Boolean).join(' · ')}</div></div><span class="muted">›</span></button>`).join('') || '<div class="empty">Sin mediciones todavía. Registra el peso de cada consulta.</div>'}</div>`;
 }
 function chartSvg(metric, list) {
@@ -1346,7 +1392,7 @@ function renderVisits() {
   <div class="grp"><h3>Consultas y estudios</h3>${visits.length ? visits.map(v => `<button class="row" data-a="visit-edit" data-v="${esc(v.id)}"><div><div class="rt">${esc(v.title || v.kind)}</div><div class="rd">${fmtD(parseKey(v.date))} · ${esc(v.kind)}${v.notes ? ' · ' + esc(v.notes.slice(0, 80)) + (v.notes.length > 80 ? '…' : '') : ''}</div></div><span class="muted">›</span></button>`).join('') : '<div class="empty">Aquí quedan las consultas, laboratorios y lo que indicó el médico.</div>'}</div>
   <div class="grp"><h3>Tamizajes y cuidados al nacer</h3>${SCREEN.map(i => { const [c, t] = st(i); return `<button class="row" data-a="check" data-v="${i.id}"><div><div class="rt">${esc(i.n)}</div><div class="rd">${esc(i.w)}</div></div><span class="tag ${c}">${esc(t)}</span></button>`; }).join('')}</div>
   <div class="grp"><h3>Consultas de niño sano</h3>${VISITS.map(i => { const [c, t] = st(i); return `<button class="row" data-a="check" data-v="${i.id}"><div><div class="rt">${esc(i.n)}</div><div class="rd">Peso, talla, desarrollo y vacunas</div></div><span class="tag ${c}">${esc(t)}</span></button>`; }).join('')}</div>
-  <div class="card"><h3 style="font-size:1rem;margin-bottom:6px">🚨 Cuándo ir a urgencias o llamar al pediatra</h3><div class="small" style="font-weight:600;display:flex;flex-direction:column;gap:4px">
+  <div class="card"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">🚨 Cuándo ir a urgencias o llamar al pediatra</h3><div class="small" style="font-weight:var(--fw-text);display:flex;flex-direction:column;gap:var(--sp-4)">
   <div>• Fiebre de 38 °C o más en menores de 3 meses.</div><div>• Dificultad para respirar, labios morados o pausas al respirar.</div><div>• Vómito verde, con sangre o en proyectil repetido.</div><div>• Menos de 4 pañales mojados en 24 h (después del día 5) o boca seca.</div><div>• Heces blancas, grises o color arcilla.</div><div>• Piel amarilla que se extiende al abdomen o piernas, o que aparece en las primeras 24 h.</div><div>• Muy somnoliento, difícil de despertar o llanto inconsolable que no es habitual.</div><div>• Fontanela (mollera) hundida o abombada.</div><div>• Convulsiones.</div></div></div>`;
 }
 function settingsPlans() {
@@ -1354,59 +1400,59 @@ function settingsPlans() {
   const on = Object.assign({ feed: true, pump: true, sleep: true, supp: true, clinical: true, rutina: true }, prefs.notif || {});
   const CATS = [['feed', '🍼 Tomas'], ['pump', '🫙 Extracción'], ['sleep', '😴 Ventana de sueño'], ['supp', '💊 Medicinas y citas'], ['clinical', '🚨 Alertas de salud'], ['rutina', '🌙 Rutina de sueño']];
   let avisos;
-  if (B.kind !== 'sheets') avisos = `<div class="small muted" style="font-weight:700">Los avisos al teléfono funcionan con la sincronización de Google Sheets (versión de GitHub).</div>`;
-  else if (!S.ntfy) avisos = `<div class="small muted" style="font-weight:700">Falta actualizar el código de la hoja (Apps Script) para activar los avisos. ${S.offline ? 'Ahora mismo no hay conexión con la hoja.' : ''}</div>`;
-  else avisos = `<div class="small" style="font-weight:700;display:flex;flex-direction:column;gap:6px">
+  if (B.kind !== 'sheets') avisos = `<div class="small muted" style="font-weight:var(--fw-text)">Los avisos al teléfono funcionan con la sincronización de Google Sheets (versión de GitHub).</div>`;
+  else if (!S.ntfy) avisos = `<div class="small muted" style="font-weight:var(--fw-text)">Falta actualizar el código de la hoja (Apps Script) para activar los avisos. ${S.offline ? 'Ahora mismo no hay conexión con la hoja.' : ''}</div>`;
+  else avisos = `<div class="small" style="font-weight:var(--fw-text);display:flex;flex-direction:column;gap:var(--sp-8)">
       <div>1. Instala la app <b>ntfy</b> (App Store o Google Play).</div>
       <div>2. En ntfy toca <b>＋</b> y suscríbete a este canal (deja el servidor como ntfy.sh):</div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><code class="num" style="background:var(--surface2);padding:8px 10px;border-radius:12px;font-weight:800;overflow-wrap:anywhere">${esc(S.ntfy)}</code><button class="chip" data-a="ntfy-copy">Copiar</button></div>
+      <div style="display:flex;gap:var(--sp-8);align-items:center;flex-wrap:wrap"><code class="num" style="background:var(--surface2);padding:var(--sp-8) var(--sp-12);border-radius:var(--r-12);font-weight:var(--fw-strong);overflow-wrap:anywhere">${esc(S.ntfy)}</code><button class="chip" data-a="ntfy-copy">Copiar</button></div>
       <div>3. Toca <b>Enviar aviso de prueba</b>. Tu pareja hace lo mismo en su teléfono.</div>
       ${S.avisos ? '' : '<div style="color:var(--warn-t)">La revisión automática cada 5 min aún no está activa: ejecuta «instalar» en Apps Script.</div>'}
     </div>
-    <div class="btns" style="margin-top:10px"><button class="btn" data-a="ntfy-test">🔔 Enviar aviso de prueba</button></div>
-    <div class="flabel" style="margin-top:12px">Qué avisar</div>
-    <div class="chips c2" style="margin-top:6px">${CATS.map(([k, l]) => `<button class="chip ${on[k] ? 'on' : ''}" data-a="notif-toggle" data-v="${k}" aria-pressed="${on[k]}">${l}</button>`).join('')}</div>
-    <div class="flabel" style="margin-top:16px">Cuenta de ntfy ${S.ntfyTok ? '<span style="color:var(--ok-t)">· conectada ✓</span>' : ''}</div>
-    <div class="small muted" style="font-weight:700;margin-top:4px">Sin cuenta, ntfy rechaza los avisos que salen de Google (límite diario compartido). Con una cuenta gratuita el límite es solo de ustedes: en el navegador entra a <b>ntfy.sh/signup</b>, crea usuario y contraseña; luego en <b>ntfy.sh/account</b> → <b>Tokens de acceso</b> → <b>Crear</b>, copia el token (empieza con <code>tk_</code>) y pégalo aquí. Se guarda solo en el código de la hoja, nunca en la hoja ni en GitHub.</div>
-    <div style="display:flex;gap:8px;margin-top:8px"><input id="ntfy-token" type="password" autocomplete="off" autocapitalize="off" placeholder="${S.ntfyTok ? 'Token guardado · pega otro para cambiarlo' : 'tk_…'}"><button class="btn pri" style="width:auto" data-a="ntfy-token">Guardar</button></div>
-    <div class="flabel" style="margin-top:16px">Correo de respaldo</div>
-    <div class="small muted" style="font-weight:700;margin-top:4px">Si ntfy falla, el aviso llega por correo a estas direcciones (sepáralas con coma). Si lo dejas vacío, se envía al correo dueño de la hoja.</div>
-    <div style="display:flex;gap:8px;margin-top:8px"><input id="ntfy-emails" type="email" multiple autocapitalize="off" value="${esc(((S.meta.prefs || {}).emails || []).join(', '))}" placeholder="mama@gmail.com, papa@gmail.com"><button class="btn" style="width:auto" data-a="ntfy-emails">Guardar</button></div>
-    <div class="small muted" style="font-weight:700;margin-top:8px">Los avisos no incluyen el nombre del bebé. El canal es privado mientras solo ustedes lo conozcan.</div>`;
+    <div class="btns" style="margin-top:var(--sp-12)"><button class="btn" data-a="ntfy-test">🔔 Enviar aviso de prueba</button></div>
+    <div class="flabel" style="margin-top:var(--sp-12)">Qué avisar</div>
+    <div class="chips c2" style="margin-top:var(--sp-8)">${CATS.map(([k, l]) => `<button class="chip ${on[k] ? 'on' : ''}" data-a="notif-toggle" data-v="${k}" aria-pressed="${on[k]}">${l}</button>`).join('')}</div>
+    <div class="flabel" style="margin-top:var(--sp-16)">Cuenta de ntfy ${S.ntfyTok ? '<span style="color:var(--ok-t)">· conectada ✓</span>' : ''}</div>
+    <div class="small muted" style="font-weight:var(--fw-text);margin-top:var(--sp-4)">Sin cuenta, ntfy rechaza los avisos que salen de Google (límite diario compartido). Con una cuenta gratuita el límite es solo de ustedes: en el navegador entra a <b>ntfy.sh/signup</b>, crea usuario y contraseña; luego en <b>ntfy.sh/account</b> → <b>Tokens de acceso</b> → <b>Crear</b>, copia el token (empieza con <code>tk_</code>) y pégalo aquí. Se guarda solo en el código de la hoja, nunca en la hoja ni en GitHub.</div>
+    <div style="display:flex;gap:var(--sp-8);margin-top:var(--sp-8)"><input id="ntfy-token" type="password" autocomplete="off" autocapitalize="off" placeholder="${S.ntfyTok ? 'Token guardado · pega otro para cambiarlo' : 'tk_…'}"><button class="btn pri" style="width:auto" data-a="ntfy-token">Guardar</button></div>
+    <div class="flabel" style="margin-top:var(--sp-16)">Correo de respaldo</div>
+    <div class="small muted" style="font-weight:var(--fw-text);margin-top:var(--sp-4)">Si ntfy falla, el aviso llega por correo a estas direcciones (sepáralas con coma). Si lo dejas vacío, se envía al correo dueño de la hoja.</div>
+    <div style="display:flex;gap:var(--sp-8);margin-top:var(--sp-8)"><input id="ntfy-emails" type="email" multiple autocapitalize="off" value="${esc(((S.meta.prefs || {}).emails || []).join(', '))}" placeholder="mama@gmail.com, papa@gmail.com"><button class="btn" style="width:auto" data-a="ntfy-emails">Guardar</button></div>
+    <div class="small muted" style="font-weight:var(--fw-text);margin-top:var(--sp-8)">Los avisos no incluyen el nombre del bebé. El canal es privado mientras solo ustedes lo conozcan.</div>`;
   const nud = Number(prefs.ssNudge) || 0, wwz = wakeWindow(), ssz = sweetSpot(), fcz = feedForecast();
-  return `<div class="card"><h3 style="font-size:1rem;margin-bottom:6px">Siesta ideal y toma probable</h3>
-    <div class="small" style="font-weight:700">${ssz ? (ssz.own ? 'Aguanta unos <b>' + Math.round(ssz.ownMin) + ' min</b> despierto antes de una buena siesta.' : 'Por ahora se calcula con su edad.') : 'La siesta ideal aparece cuando despierta de un sueño registrado.'}${fcz ? ' ' + (fcz.night ? 'De noche' : 'De día') + ' suele pedir cada <b>' + durTxt(fcz.med) + '</b>.' : ''}</div>
-    <details class="more" data-k="ss" ${OPEN.ss ? 'open' : ''}><summary>Cómo se calcula</summary><div class="small muted" style="font-weight:700;margin:4px 0 10px">Funciona como SweetSpot de Huckleberry: parte de la ventana de su edad${wwz ? ' (' + wwz[0] + '–' + wwz[1] + ' min)' : ''} y la afina con sus siestas de 45 min o más de los últimos 6 días, con más peso a lo reciente; después de una siesta corta adelanta la siguiente. La toma probable usa sus intervalos de los últimos 4 días (sin los huecos de más de 5 h) y nunca pasa del máximo del plan.</div></details>
-    <div class="small muted" style="font-weight:600;margin:0 0 8px">Si la siesta ideal siempre llega antes o después de que se duerma, ajústenla:</div>
+  return `<div class="card"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">Siesta ideal y toma probable</h3>
+    <div class="small" style="font-weight:var(--fw-text)">${ssz ? (ssz.own ? 'Aguanta unos <b>' + Math.round(ssz.ownMin) + ' min</b> despierto antes de una buena siesta.' : 'Por ahora se calcula con su edad.') : 'La siesta ideal aparece cuando despierta de un sueño registrado.'}${fcz ? ' ' + (fcz.night ? 'De noche' : 'De día') + ' suele pedir cada <b>' + durTxt(fcz.med) + '</b>.' : ''}</div>
+    <details class="more" data-k="ss" ${OPEN.ss ? 'open' : ''}><summary>Cómo se calcula</summary><div class="small muted" style="font-weight:var(--fw-text);margin:var(--sp-4) 0 var(--sp-12)">Funciona como SweetSpot de Huckleberry: parte de la ventana de su edad${wwz ? ' (' + wwz[0] + '–' + wwz[1] + ' min)' : ''} y la afina con sus siestas de 45 min o más de los últimos 6 días, con más peso a lo reciente; después de una siesta corta adelanta la siguiente. La toma probable usa sus intervalos de los últimos 4 días (sin los huecos de más de 5 h) y nunca pasa del máximo del plan.</div></details>
+    <div class="small muted" style="font-weight:var(--fw-text);margin:0 0 var(--sp-8)">Si la siesta ideal siempre llega antes o después de que se duerma, ajústenla:</div>
     <div class="chips c3">${[[-15, '15 min antes'], [0, 'Sin ajuste'], [15, '15 min después']].map(([v, l]) => `<button class="chip ${nud === v ? 'on' : ''}" data-a="ssnudge" data-v="${v}">${l}</button>`).join('')}</div></div>
-  <div class="card"><h3 style="font-size:1rem;margin-bottom:6px">Plan de tomas</h3>
-    <div class="small" style="font-weight:700">Máximo entre tomas ahora: <b>${durTxt(fp.day)}</b> de día${fp.night !== fp.day ? ' · ' + (fp.night ? durTxt(fp.night) : 'libre demanda') + ' de noche' : ''}.</div>
-    <div class="small muted" style="font-weight:700;margin:4px 0 10px">${esc(fp.why)}</div>
+  <div class="card"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">Plan de tomas</h3>
+    <div class="small" style="font-weight:var(--fw-text)">Máximo entre tomas ahora: <b>${durTxt(fp.day)}</b> de día${fp.night !== fp.day ? ' · ' + (fp.night ? durTxt(fp.night) : 'libre demanda') + ' de noche' : ''}.</div>
+    <div class="small muted" style="font-weight:var(--fw-text);margin:var(--sp-4) 0 var(--sp-12)">${esc(fp.why)}</div>
     <div class="chips">${[[0, 'Automático'], [150, '2 h 30'], [180, '3 h'], [210, '3 h 30'], [240, '4 h']].map(([v, l]) => `<button class="chip ${fm === v ? 'on' : ''}" data-a="feedmax" data-v="${v}">${l}</button>`).join('')}</div></div>
-  <div class="card" style="--c:var(--c-pump)"><h3 style="font-size:1rem;margin-bottom:6px">Plan de extracción</h3>
+  <div class="card" style="--c:var(--c-pump)"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">Plan de extracción</h3>
     <div class="chips c2">${Object.keys(PUMP_MODES).map(k => `<button class="chip ${mode === k ? 'on' : ''}" data-a="pumpmode" data-v="${k}">${PUMP_MODES[k][0]}</button>`).join('')}</div>
-    <div class="small muted" style="font-weight:700;margin-top:8px">${esc(PUMP_MODES[mode][1])}</div>
-    <div class="small muted" style="font-weight:700;margin-top:6px">Para la congestión: si el seno está duro antes de la toma, extrae 2–3 min solo para ablandar la areola; compresas frías 10–15 min después de cada toma. Fiebre de 38.3 °C o más, una zona roja y dolorosa o grietas con sangre: consulta al médico.</div></div>
-  <div class="card"><h3 style="font-size:1rem;margin-bottom:6px">Avisos al teléfono</h3>${avisos}</div>`;
+    <div class="small muted" style="font-weight:var(--fw-text);margin-top:var(--sp-8)">${esc(PUMP_MODES[mode][1])}</div>
+    <div class="small muted" style="font-weight:var(--fw-text);margin-top:var(--sp-8)">Para la congestión: si el seno está duro antes de la toma, extrae 2–3 min solo para ablandar la areola; compresas frías 10–15 min después de cada toma. Fiebre de 38.3 °C o más, una zona roja y dolorosa o grietas con sangre: consulta al médico.</div></div>
+  <div class="card"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">Avisos al teléfono</h3>${avisos}</div>`;
 }
 function renderSettings() {
   const p = S.meta.profile || {}; const supps = (S.meta.prefs && S.meta.prefs.supps) || ['Vitamina D'];
   const sc = LS.get('bb_sheet');
   const modeTxt = B.kind === 'sheets' ? `<b>Sincronizada con Google Sheets.</b> ${S.offline ? 'Ahora mismo sin conexión; ' + ((B.outbox || []).length) + ' cambios esperan para enviarse.' : S.lastSync ? 'Última sincronización: ' + fmtT(S.lastSync) + '.' : 'Conectando…'} Los registros de los dos teléfonos se juntan en la hoja y aparecen en el otro en unos segundos.
-    <div class="btns" style="margin-top:10px">${sc && sc.s ? `<a class="btn" href="${esc(sc.s)}" target="_blank" rel="noopener">📊 Abrir la hoja</a>` : ''}<button class="btn" data-a="sheet-copy">🔗 Copiar enlace</button><button class="btn danger" data-a="sheet-off">Desconectar este teléfono</button></div>`
-    : B.kind === 'firebase' ? `<b>Sincronizada con Firebase.</b> Sesión: ${esc(S.fbUser || '')}. Lo que registren en cualquier teléfono aparece en el otro en segundos; sin conexión se guarda y se envía al volver.${S.offline ? ' Ahora mismo no hay conexión.' : ''}<div class="btns" style="margin-top:10px"><button class="btn" data-a="fb-logout">Cerrar sesión</button></div>` : S.mode === 'cloud' ? `<b>Bitácora compartida.</b> Todo lo que registran se sincroniza en vivo entre los teléfonos que abren esta página. Para que tu pareja pueda registrar, compártele la página con permiso de <b>Editor</b> (botón Compartir de Claude).${S.offline ? ' Ahora mismo no hay conexión: lo que registres se enviará al reconectar.' : ''}` : `<b>Solo en este dispositivo.</b> Los datos se guardan en este navegador. Para sincronizar los dos teléfonos, abre el enlace de conexión que te dio Claude o pégalo aquí:
-    <div style="display:flex;gap:8px;margin-top:10px"><input id="sheet-link" placeholder="Enlace de conexión o dirección de Apps Script" autocapitalize="off"><button class="btn pri" style="width:auto" data-a="sheet-connect">Conectar</button></div>`;
+    <div class="btns" style="margin-top:var(--sp-12)">${sc && sc.s ? `<a class="btn" href="${esc(sc.s)}" target="_blank" rel="noopener">📊 Abrir la hoja</a>` : ''}<button class="btn" data-a="sheet-copy">🔗 Copiar enlace</button><button class="btn danger" data-a="sheet-off">Desconectar este teléfono</button></div>`
+    : B.kind === 'firebase' ? `<b>Sincronizada con Firebase.</b> Sesión: ${esc(S.fbUser || '')}. Lo que registren en cualquier teléfono aparece en el otro en segundos; sin conexión se guarda y se envía al volver.${S.offline ? ' Ahora mismo no hay conexión.' : ''}<div class="btns" style="margin-top:var(--sp-12)"><button class="btn" data-a="fb-logout">Cerrar sesión</button></div>` : S.mode === 'cloud' ? `<b>Bitácora compartida.</b> Todo lo que registran se sincroniza en vivo entre los teléfonos que abren esta página. Para que tu pareja pueda registrar, compártele la página con permiso de <b>Editor</b> (botón Compartir de Claude).${S.offline ? ' Ahora mismo no hay conexión: lo que registres se enviará al reconectar.' : ''}` : `<b>Solo en este dispositivo.</b> Los datos se guardan en este navegador. Para sincronizar los dos teléfonos, abre el enlace de conexión que te dio Claude o pégalo aquí:
+    <div style="display:flex;gap:var(--sp-8);margin-top:var(--sp-12)"><input id="sheet-link" placeholder="Enlace de conexión o dirección de Apps Script" autocapitalize="off"><button class="btn pri" style="width:auto" data-a="sheet-connect">Conectar</button></div>`;
   $('#v-ajustes').innerHTML = `
-  <div class="card"><h3 style="font-size:1rem;margin-bottom:6px">Sincronización</h3><div class="small" style="font-weight:600">${modeTxt}</div></div>
-  <div class="card"><h3 style="font-size:1rem;margin-bottom:8px">¿Quién usa este teléfono?</h3><div class="chips c3">${['Mamá', 'Papá'].map(n => `<button class="chip ${S.me === n ? 'on' : ''}" data-a="setme" data-v="${n}">${n}</button>`).join('')}<button class="chip ${S.me && !['Mamá', 'Papá'].includes(S.me) ? 'on' : ''}" data-a="who">${S.me && !['Mamá', 'Papá'].includes(S.me) ? esc(S.me) : 'Otro cuidador…'}</button></div></div>
+  <div class="card"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">Sincronización</h3><div class="small" style="font-weight:var(--fw-text)">${modeTxt}</div></div>
+  <div class="card"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">¿Quién usa este teléfono?</h3><div class="chips c3">${['Mamá', 'Papá'].map(n => `<button class="chip ${S.me === n ? 'on' : ''}" data-a="setme" data-v="${n}">${n}</button>`).join('')}<button class="chip ${S.me && !['Mamá', 'Papá'].includes(S.me) ? 'on' : ''}" data-a="who">${S.me && !['Mamá', 'Papá'].includes(S.me) ? esc(S.me) : 'Otro cuidador…'}</button></div></div>
   ${featuresCard()}
   ${nightCard()}
   ${settingsPlans()}
-  <div class="card"><h3 style="font-size:1rem;margin-bottom:6px">Unidad de biberón y extracción</h3><div class="small muted" style="font-weight:700;margin-bottom:10px">Solo cambia cómo se ve en este teléfono; tu pareja puede usar la otra. 1 oz = 29.6 ml.</div>${unitToggle()}</div>
-  <div class="card"><h3 style="font-size:1rem;margin-bottom:6px">Perfil del bebé</h3><div class="small muted" style="font-weight:700;margin-bottom:10px">${esc(p.name || 'José Gabriel')} · ${p.birth ? 'nació el ' + fmtD(birthMs()) : 'sin fecha de nacimiento'}${p.ga ? ' · ' + p.ga + ' SDG' : ''}${p.bw ? ' · ' + p.bw + ' kg al nacer' : ''}</div><button class="btn" data-a="profile">Editar perfil</button></div>
-  ${rxPlan().length ? `<div class="card"><h3 style="font-size:1rem;margin-bottom:6px">💊 Medicinas y suplementos</h3><div class="small muted" style="font-weight:700;margin-bottom:10px">Se manejan desde la receta: dosis, hora, hasta cuándo y avisos.</div><button class="btn" data-a="rxmanage">Abrir Salud → Medicinas</button></div>` : `<div class="card"><h3 style="font-size:1rem;margin-bottom:6px">Suplementos diarios</h3><div class="small muted" style="font-weight:700;margin-bottom:10px">Aparecen en Inicio para marcarlos con un toque. La AAP recomienda 400 UI de vitamina D al día a bebés con leche materna; el hierro, solo si lo indica su pediatra.</div><div class="chips">${['Vitamina D', 'Hierro', 'Probiótico', 'Multivitamínico'].map(n => `<button class="chip ${supps.includes(n) ? 'on' : ''}" style="--c:var(--c-med)" data-a="supp-toggle" data-v="${n}">${n}</button>`).join('')}</div></div>`}
-  <div class="card"><h3 style="font-size:1rem;margin-bottom:6px">Respaldo</h3><div class="small muted" style="font-weight:700;margin-bottom:10px">Descarga todo en un archivo .json, o importa un respaldo (se combina con lo que ya existe).</div><div class="btns"><button class="btn" data-a="export">⬇️ Exportar</button><button class="btn" data-a="import">⬆️ Importar</button></div></div>
-  <div class="small muted" style="font-weight:700;padding:0 4px">Esta bitácora ayuda a observar patrones; no sustituye la valoración de su pediatra. Referencias: Secretaría de Salud (Cartilla Nacional de Salud y NOM-031-SSA2), OMS (curvas de crecimiento) y AAP (sueño seguro, vitamina D, tiempo boca abajo).</div>`;
+  <div class="card"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">Unidad de biberón y extracción</h3><div class="small muted" style="font-weight:var(--fw-text);margin-bottom:var(--sp-12)">Solo cambia cómo se ve en este teléfono; tu pareja puede usar la otra. 1 oz = 29.6 ml.</div>${unitToggle()}</div>
+  <div class="card"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">Perfil del bebé</h3><div class="small muted" style="font-weight:var(--fw-text);margin-bottom:var(--sp-12)">${esc(p.name || 'José Gabriel')} · ${p.birth ? 'nació el ' + fmtD(birthMs()) : 'sin fecha de nacimiento'}${p.ga ? ' · ' + p.ga + ' SDG' : ''}${p.bw ? ' · ' + p.bw + ' kg al nacer' : ''}</div><button class="btn" data-a="profile">Editar perfil</button></div>
+  ${rxPlan().length ? `<div class="card"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">💊 Medicinas y suplementos</h3><div class="small muted" style="font-weight:var(--fw-text);margin-bottom:var(--sp-12)">Se manejan desde la receta: dosis, hora, hasta cuándo y avisos.</div><button class="btn" data-a="rxmanage">Abrir Salud → Medicinas</button></div>` : `<div class="card"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">Suplementos diarios</h3><div class="small muted" style="font-weight:var(--fw-text);margin-bottom:var(--sp-12)">Aparecen en Inicio para marcarlos con un toque. La AAP recomienda 400 UI de vitamina D al día a bebés con leche materna; el hierro, solo si lo indica su pediatra.</div><div class="chips">${['Vitamina D', 'Hierro', 'Probiótico', 'Multivitamínico'].map(n => `<button class="chip ${supps.includes(n) ? 'on' : ''}" style="--c:var(--c-med)" data-a="supp-toggle" data-v="${n}">${n}</button>`).join('')}</div></div>`}
+  <div class="card"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">Respaldo</h3><div class="small muted" style="font-weight:var(--fw-text);margin-bottom:var(--sp-12)">Descarga todo en un archivo .json, o importa un respaldo (se combina con lo que ya existe).</div><div class="btns"><button class="btn" data-a="export">⬇️ Exportar</button><button class="btn" data-a="import">⬆️ Importar</button></div></div>
+  <div class="small muted" style="font-weight:var(--fw-text);padding:0 var(--sp-4)">Esta bitácora ayuda a observar patrones; no sustituye la valoración de su pediatra. Referencias: Secretaría de Salud (Cartilla Nacional de Salud y NOM-031-SSA2), OMS (curvas de crecimiento) y AAP (sueño seguro, vitamina D, tiempo boca abajo).</div>`;
 }
 
 /* ============ hojas de captura ============ */
@@ -1433,11 +1479,11 @@ function unitToggle() { return `<div class="seg" role="group" aria-label="Unidad
 function volumeBox(n) {
   const oz = S.unit === 'oz'; const list = (oz ? OZ_CHIPS : ML_CHIPS).slice(0, n);
   return unitToggle() + `<div class="amount"><button data-a="vnum" data-v="-1" aria-label="Menos">−</button><div class="val">${oz ? fmtOz(F.ml / OZ) : Math.round(F.ml)}<small> ${oz ? 'oz' : 'ml'}</small></div><button data-a="vnum" data-v="1" aria-label="Más">＋</button></div>
-  <div class="small muted num" style="text-align:center;font-weight:800;margin-top:-8px">= ${oz ? Math.round(F.ml) + ' ml' : fmtOz(F.ml / OZ) + ' oz'}</div>
+  <div class="small muted num" style="text-align:center;font-weight:var(--fw-strong);margin-top:calc(var(--sp-8) * -1)">= ${oz ? Math.round(F.ml) + ' ml' : fmtOz(F.ml / OZ) + ' oz'}</div>
   <div class="chips n4" style="justify-content:center">${list.map(v => { const ml = oz ? Math.round(v * OZ) : v; return `<button class="chip ${Math.abs(F.ml - ml) <= 1 ? 'on' : ''}" data-a="vset" data-v="${ml}">${v}${oz ? ' oz' : ''}</button>`; }).join('')}</div>`;
 }
 function setUnit(u) { S.unit = u === 'oz' ? 'oz' : 'ml'; LS.set('bb_unit', S.unit); render(); }
-const wrapC = (c, html) => `<div style="--c:var(--c-${c});display:flex;flex-direction:column;gap:16px">${html}</div>`;
+const wrapC = (c, html) => `<div style="--c:var(--c-${c});display:flex;flex-direction:column;gap:var(--sp-16)">${html}</div>`;
 
 const SHEETS = {
   diaper: {
@@ -1445,7 +1491,7 @@ const SHEETS = {
     render() {
       const k = F.kind;
       const cr = rxPlan().filter(x => x.how === 'panal' && rxOn(x));
-      return head('Pañal', '🧷', 'diaper') + wrapC('diaper', timeRow() + (cr.length ? `<div class="small muted" style="font-weight:700;margin-top:-6px">🧴 Recuerda: ${cr.map(x => esc(x.n)).join(', ')}</div>` : '') + `
+      return head('Pañal', '🧷', 'diaper') + wrapC('diaper', timeRow() + (cr.length ? `<div class="small muted" style="font-weight:var(--fw-text);margin-top:calc(var(--sp-8) * -1)">🧴 Recuerda: ${cr.map(x => esc(x.n)).join(', ')}</div>` : '') + `
       <div class="choices">
         <button class="choice" style="--c:var(--c-diaper)" data-a="diaper-pee"><span class="e">💧</span>Pipí<small>Se guarda al tocar</small></button>
         <button class="choice ${k === 'poo' ? 'on' : ''}" style="--c:var(--c-poo)" data-a="set" data-k="kind" data-v="poo"><span class="e">💩</span>Popó</button>
@@ -1475,7 +1521,7 @@ const SHEETS = {
       <div class="field"><div class="flabel">¿Ya terminó? Registro rápido</div>
         <div class="grid2"><label class="lbl">Izquierdo (min)<select id="f-L">${[0, 3, 5, 7, 10, 12, 15, 20, 25, 30, 40].map(v => `<option ${F.msideL === v ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
         <label class="lbl">Derecho (min)<select id="f-R">${[0, 3, 5, 7, 10, 12, 15, 20, 25, 30, 40].map(v => `<option ${F.msideR === v ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div>
-        <div class="small muted" style="font-weight:700">La hora de arriba se toma como inicio de la toma.</div>
+        <div class="small muted" style="font-weight:var(--fw-text)">La hora de arriba se toma como inicio de la toma.</div>
       </div>
       ${saveBtn('Guardar toma')}`);
     },
@@ -1544,7 +1590,7 @@ const SHEETS = {
       return head('Sólidos', '🥣', 'solid') + wrapC('solid', `
       ${m != null && m < 6 ? `<div class="alert warn"><div class="ai">ℹ️</div><div><b>Aún no cumple 6 meses</b><span>OMS y AAP recomiendan iniciar alimentos alrededor de los 6 meses, cuando se sienta con apoyo y muestra interés. Consulta a su pediatra.</span></div></div>` : ''}
       <div class="field"><div class="flabel">¿Qué comió?</div><div class="chips">${all.map(f => `<button class="chip ${F.foods.includes(f) ? 'on' : ''}" data-a="mset" data-k="foods" data-v="${esc(f)}">${esc(f)}${!known.has(f) ? '' : ''}</button>`).join('')}</div>
-      <div style="display:flex;gap:8px"><input id="f-newfood" placeholder="Otro alimento" value="${esc(F.newFood)}"><button class="chip" data-a="addfood">Agregar</button></div></div>
+      <div style="display:flex;gap:var(--sp-8)"><input id="f-newfood" placeholder="Otro alimento" value="${esc(F.newFood)}"><button class="chip" data-a="addfood">Agregar</button></div></div>
       <div class="field"><div class="flabel">Cantidad</div>${chips('amount', ['Probó', 'Poco', 'La mitad', 'Todo'])}</div>
       <div class="field"><div class="flabel">Reacción</div>${chips('reaction', [['Le gustó', '😋 Le gustó'], ['Neutral', '😐 Neutral'], ['Rechazó', '🙅 Rechazó'], ['Posible alergia', '⚠️ Posible alergia']])}</div>
       ${F.foods.filter(f => !known.has(f)).length ? `<div class="hint">Nuevo: ${esc(F.foods.filter(f => !known.has(f)).join(', '))}. Introduce un alimento nuevo a la vez y espera 2–3 días para identificar reacciones.</div>` : ''}
@@ -1871,20 +1917,20 @@ function gSkeleton() {
   return `<div class="card gcard">
   <div class="ghead"><h2>Guía de sueño y cuidado</h2><p id="g-head"></p></div>
   <div class="seg gseg" role="group" aria-label="Etapa" id="g-seg1"></div>
-  <div class="small muted" style="font-weight:700">Su día real está en el reloj de Inicio; la franja gris interior es esta referencia.</div>
+  <div class="small muted" style="font-weight:var(--fw-text)">Su día real está en el reloj de Inicio; la franja gris interior es esta referencia.</div>
   <div class="gfacts" id="g-facts"></div>
   <div class="gtxt" id="g-focus"></div>
 </div>
 <div class="card gcard" id="g-today"></div>
 <div class="card gcard">
-  <h3 style="font-size:1rem">⏱️ ¿Cuándo toca la siguiente siesta?</h3>
+  <h3 style="font-size:var(--fs-text)">⏱️ ¿Cuándo toca la siguiente siesta?</h3>
   <div class="gcalc"><label class="lbl" for="g-wake" style="flex:none">Despertó a las<input type="time" id="g-wake"></label><output id="g-out" for="g-wake" aria-live="polite"></output></div>
-  <div class="small muted" style="font-weight:700" id="g-calcnote"></div>
+  <div class="small muted" style="font-weight:var(--fw-text)" id="g-calcnote"></div>
 </div>
 <div class="h2row"><h2>Desarrollo: lo que va logrando</h2></div>
 <div class="card gcard" id="g-hitos"></div>
 <div class="h2row"><h2>Curso por módulos</h2></div>
-${gMod('🗓️', 'Plan por etapas', 'Objetivo, qué hacer y qué esperar', `<div class="gplan" id="g-plan">${GPLAN.map((p, i) => `<div data-i="${i}"><h4>${p.w} · ${p.s}<span class="g-now small" style="color:var(--accent);font-weight:800"></span></h4><p><b>Objetivo:</b> ${p.o}</p><p><b>Qué hacer:</b> ${p.h}</p><p style="margin:0"><b>Qué esperar:</b> ${p.e}</p></div>`).join('')}</div><p class="small muted">Si nació prematuro, avanza según la edad corregida (la bitácora ya la calcula).</p>`)}
+${gMod('🗓️', 'Plan por etapas', 'Objetivo, qué hacer y qué esperar', `<div class="gplan" id="g-plan">${GPLAN.map((p, i) => `<div data-i="${i}"><h4>${p.w} · ${p.s}<span class="g-now small" style="color:var(--accent);font-weight:var(--fw-strong)"></span></h4><p><b>Objetivo:</b> ${p.o}</p><p><b>Qué hacer:</b> ${p.h}</p><p style="margin:0"><b>Qué esperar:</b> ${p.e}</p></div>`).join('')}</div><p class="small muted">Si nació prematuro, avanza según la edad corregida (la bitácora ya la calcula).</p>`)}
 ${gMod('🌙', '1 · Cómo duerme un recién nacido', 'Mucho, en tramos cortos y sin distinguir día y noche', `
 <ul><li><b>14–17 h en 24 h</b> de 0 a 3 meses, en tramos de 1 a 4 h.</li><li><b>Ciclos de 45–50 min</b> (el adulto, unos 90); al final de cada uno hay un microdespertar.</li><li><b>La mitad es sueño activo:</b> gruñe, hace muecas y abre los ojos… y sigue dormido.</li><li><b>Sin reloj interno al nacer:</b> el ritmo circadiano aparece entre las 6 y 12 semanas y la melatonina propia se organiza hacia los 3 meses.</li><li><b>Estómago pequeño:</b> despierta a comer cada 2–3 h, de día y de noche.</li></ul>
 <h4>El «cuarto trimestre»</h4><p>Los primeros 3 meses sigue esperando lo del útero: contención, movimiento, ruido y succión. Por eso duerme mejor en brazos; usarlo a tu favor no crea malos hábitos a esta edad.</p>
@@ -1934,8 +1980,8 @@ ${gMod('💛', '10 · Cuidar a quien cuida', 'Turnos, apoyo y salud mental', `
 <ul><li><b>Turnos:</b> uno cubre de 21:00 a 2:00 y el otro de 2:00 a 7:00. Con leche extraída o fórmula, quien no amamanta da una toma; la bitácora muestra quién registró cada cosa.</li><li><b>Un bloque de 4–5 h seguidas</b> vale más que horas sueltas.</li><li><b>Delegar</b> comidas, ropa y visitas.</li><li><b>Tristeza posparto:</b> llanto fácil e irritabilidad los primeros días; mejora sola en unas 2 semanas.</li><li><b>Depresión o ansiedad posparto:</b> si dura más de 2 semanas, impide funcionar o aparecen pensamientos de hacerse daño o hacerle daño al bebé, busquen ayuda ese día. También le pasa a papás.</li></ul>
 ${gBox('Ayuda inmediata en México', '<p style="margin:0">Emergencias: <b class="num">911</b><br>Línea de la Vida (24 h, gratuita): <b class="num">800 911 2000</b></p>', 1)}`)}
 ${gMod('🧩', 'Casos prácticos', 'Los seis problemas más comunes', `
-${gBox('«Solo duerme en brazos»', '<p style="margin:0 0 4px">Cuarto trimestre: contacto, calor y movimiento lo calman.</p><ul style="margin:0"><li>Espera sueño profundo (10–20 min, brazos flojos) antes de pasarlo.</li><li>Calienta la sábana con la mano; baja primero los pies.</li><li>Mano en el pecho 1 min y retírala despacio.</li><li>Meta: una siesta al día en la cuna.</li></ul>')}
-${gBox('«Las siestas duran 30–45 min»', '<p style="margin:0 0 4px">Un solo ciclo; aún no sabe enlazarlos.</p><ul style="margin:0"><li>Revisa la ventana con la calculadora de arriba.</li><li>Oscuridad total y ruido blanco.</li><li>Espera 5–10 min antes de entrar.</li></ul>')}
+${gBox('«Solo duerme en brazos»', '<p style="margin:0 0 var(--sp-4)">Cuarto trimestre: contacto, calor y movimiento lo calman.</p><ul style="margin:0"><li>Espera sueño profundo (10–20 min, brazos flojos) antes de pasarlo.</li><li>Calienta la sábana con la mano; baja primero los pies.</li><li>Mano en el pecho 1 min y retírala despacio.</li><li>Meta: una siesta al día en la cuna.</li></ul>')}
+${gBox('«Las siestas duran 30–45 min»', '<p style="margin:0 0 var(--sp-4)">Un solo ciclo; aún no sabe enlazarlos.</p><ul style="margin:0"><li>Revisa la ventana con la calculadora de arriba.</li><li>Oscuridad total y ruido blanco.</li><li>Espera 5–10 min antes de entrar.</li></ul>')}
 ${gBox('«Confunde el día con la noche»', '<ul style="margin:0"><li>Luz natural por la mañana.</li><li>Siestas de día de máximo 2–2.5 h sin ofrecer toma.</li><li>Noches oscuras, calladas y aburridas.</li><li>Suele resolverse hacia las 6–8 semanas.</li></ul>')}
 ${gBox('«Llora cada tarde de 17 a 22 h»', '<ul style="margin:0"><li>Pico de llanto normal y tomas en racimo: ofrece pecho o toma seguido.</li><li>Adelanta la siesta de la tarde; una en portabebés.</li><li>5 S y luz tenue desde las 17 h.</li><li>Con fiebre, vómitos o llanto distinto, al pediatra.</li></ul>')}
 ${gBox('«Despierta en cuanto lo acuesto»', '<ul style="margin:0"><li>Reflejo de Moro: envolverlo si aún no intenta girarse.</li><li>No lo sueltes de golpe: mano en el pecho.</li><li>Ruido blanco encendido antes de bajarlo.</li></ul>')}
@@ -1944,7 +1990,7 @@ ${gMod('🚨', 'Señales de alarma', 'Cuándo ir a urgencias o llamar al pediatr
 <ul><li>Fiebre de 38 °C o más en menores de 3 meses.</li><li>Dificultad para respirar, labios morados o pausas al respirar.</li><li>Muy somnoliento, difícil de despertar o llanto inconsolable distinto al habitual.</li><li>Vómito verde, con sangre o en proyectil repetido.</li><li>Pocos pañales mojados, piel amarilla que se extiende o heces pálidas.</li></ul>
 <p><b>México: <span class="num">911</span></b> · <span id="g-ped"></span></p>
 <button class="btn" data-a="gsalud">Ver la lista completa en Salud → Consultas</button>`)}
-${gMod('✅', 'Lista de preparación', 'Compartida entre los dos teléfonos', `<p class="small muted" style="font-weight:700" id="g-cnt"></p><ul class="gchk" id="g-chk">${GCHK.map(c => `<li><label><input type="checkbox" id="g-${c[0]}" data-g="${c[0]}"><span>${c[1]}</span></label></li>`).join('')}</ul>`, 'g-lista')}
+${gMod('✅', 'Lista de preparación', 'Compartida entre los dos teléfonos', `<p class="small muted" style="font-weight:var(--fw-text)" id="g-cnt"></p><ul class="gchk" id="g-chk">${GCHK.map(c => `<li><label><input type="checkbox" id="g-${c[0]}" data-g="${c[0]}"><span>${c[1]}</span></label></li>`).join('')}</ul>`, 'g-lista')}
 ${gMod('📚', 'Otros expertos y fuentes', 'Para complementar con cursos o libros', `
 <div class="gexp">
 <div><b>Dulces Noches</b> · Michelle Grinberg, México<span>Hábitos de sueño por etapas y asesoría a familias; en español.</span></div>
@@ -1992,7 +2038,7 @@ function gDraw() {
   if (now != null) { const [a, b] = pt(r0 - 2, now), [c, d] = pt(R + 2, now); o += `<line class="gnow" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`; }
   const tot = sl.reduce((a, x) => a + x[1] - x[0], 0) * 60;
   o += sl.length ? `<text class="big" x="${cx}" y="${cy - 14}" text-anchor="middle">${durTxt(tot)}</text><text x="${cx}" y="${cy + 12}" text-anchor="middle">de sueño en 24 h</text><text class="acc" x="${cx}" y="${cy + 32}" text-anchor="middle">${fd.length} ${fd.length === 1 ? 'toma' : 'tomas'}</text>`
-    : `<text class="big" x="${cx}" y="${cy - 6}" text-anchor="middle" style="font-size:1.25rem">Sin registros</text><text x="${cx}" y="${cy + 18}" text-anchor="middle">de sueño en 24 h</text>`;
+    : `<text class="big" x="${cx}" y="${cy - 6}" text-anchor="middle" style="font-size:var(--fs-title)">Sin registros</text><text x="${cx}" y="${cy + 18}" text-anchor="middle">de sueño en 24 h</text>`;
   s.innerHTML = o; s.setAttribute('aria-label', `Reloj de 24 horas: ${durTxt(tot)} de sueño y ${fd.length} tomas`);
 }
 let gRO = null;
@@ -2008,7 +2054,7 @@ function renderGuide() {
   G.ring = G.view === 'real' ? gReal() : { sl: st.sl, fd: st.fd, now: null };
   const nap = G.ring.sl.filter(x => x[2] === 'd').reduce((a, x) => a + x[1] - x[0], 0) * 60, night = G.ring.sl.filter(x => x[2] === 'n').reduce((a, x) => a + x[1] - x[0], 0) * 60, tag = G.view === 'real' ? 'real' : 'ejemplo';
   $('#g-facts').innerHTML = [[gWW(ww), 'ventana de vigilia'], [st.naps, 'siestas al día'], [st.feeds, 'tomas en 24 h'], [st.bed, 'hora de dormir'], [durTxt(night), 'noche (' + tag + ')'], [durTxt(nap), 'siestas (' + tag + ')']].map(f => `<div><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('');
-  $('#g-focus').innerHTML = `<p style="margin:0"><b>Enfoque de la etapa:</b> ${esc(st.focus)}</p>` + (G.view === 'real' ? `<p class="small muted" style="margin:6px 0 0;font-weight:700">Sueño registrado de las ${fmtT(Date.now() - DAY)} de ayer a ahora (la línea marca la hora actual). Noche = sueño que empezó entre 19:00 y 6:00.</p>` : '');
+  $('#g-focus').innerHTML = `<p style="margin:0"><b>Enfoque de la etapa:</b> ${esc(st.focus)}</p>` + (G.view === 'real' ? `<p class="small muted" style="margin:var(--sp-8) 0 0;font-weight:var(--fw-text)">Sueño registrado de las ${fmtT(Date.now() - DAY)} de ayer a ahora (la línea marca la hora actual). Noche = sueño que empezó entre 19:00 y 6:00.</p>` : '');
   gDraw(); gCalc(ww); gChecks(); $('#g-today').innerHTML = rutinaHtml();
   const pi = m == null ? -1 : GPLAN.findIndex(x => m < x.to);
   document.querySelectorAll('#g-plan>div').forEach((d, k) => { d.classList.toggle('on', k === pi); d.querySelector('.g-now').textContent = k === pi ? ' · etapa actual' : ''; });
@@ -2114,19 +2160,19 @@ function hitosHtml() {
   const done = (S.meta.prefs || {}).hitos || {}, auto = hAuto(), i = HS != null ? HS : auto, st = HITOS[i];
   const total = st.items.length, n = st.items.filter(x => done[x[0]]).length, b = birthMs(), ga = gaWeeks((S.meta.profile || {}).ga), corr = ga < 37 ? Math.round((40 - ga) * 7) : 0;
   const when = k => { const [y, mo, da] = k.split('-').map(Number), ms = new Date(y, mo - 1, da).getTime(); if (b == null) return fmtDs(ms); const cd = Math.floor((ms - b) / DAY) - corr; if (cd < 0) return fmtDs(ms); const n = cd < 61 ? Math.floor(cd / 7) : Math.floor(cd / 30.4375); return fmtDs(ms) + ' · ' + n + (cd < 61 ? ' sem.' : n === 1 ? ' mes' : ' meses') + (corr ? (n === 1 ? ' corregida' : ' corregidas').replace(/a$/, cd < 61 ? 'a' : 'o').replace(/as$/, cd < 61 ? 'as' : 'os') : ''); };
-  let out = `<div class="ghead"><h3 style="font-size:1rem">🌱 ¿Qué va logrando?</h3><p class="small muted" style="margin:0;font-weight:700">${esc(hCorrTxt())}</p></div>
+  let out = `<div class="ghead"><h3 style="font-size:var(--fs-text)">🌱 ¿Qué va logrando?</h3><p class="small muted" style="margin:0;font-weight:var(--fw-text)">${esc(hCorrTxt())}</p></div>
   <div class="seg gseg" role="group" aria-label="Etapa de desarrollo">${HITOS.map((x, k) => `<button class="${k === i ? 'on' : ''}" data-a="hstage" data-v="${k}" aria-pressed="${k === i}">${x.tab}</button>`).join('')}</div>
   <div class="hbar"><b>${n} de ${total}</b> logros de ${st.t}${k0(i, auto)}<i style="--p:${Math.round(n / total * 100)}%"></i></div>`;
   for (const a of Object.keys(HAREAS)) {
     const L = st.items.filter(x => x[1] === a); if (!L.length) continue;
-    out += `<div class="flabel" style="margin-top:4px">${HAREAS[a][0]} ${HAREAS[a][1]}</div><ul class="gchk">` + L.map(x => `<li><label><input type="checkbox" data-h="${x[0]}"${done[x[0]] ? ' checked' : ''}><span>${esc(x[2])}${done[x[0]] ? `<small class="hwhen">Lo logró el ${esc(when(done[x[0]]))}</small>` : ''}</span></label></li>`).join('') + '</ul>';
+    out += `<div class="flabel" style="margin-top:var(--sp-4)">${HAREAS[a][0]} ${HAREAS[a][1]}</div><ul class="gchk">` + L.map(x => `<li><label><input type="checkbox" data-h="${x[0]}"${done[x[0]] ? ' checked' : ''}><span>${esc(x[2])}${done[x[0]] ? `<small class="hwhen">Lo logró el ${esc(when(done[x[0]]))}</small>` : ''}</span></label></li>`).join('') + '</ul>';
   }
   out += gBox('Boca abajo (tummy time)', `<p style="margin:0">${esc(st.tummy)}</p>`);
   out += gBox('Cómo ayudarlo', '<ul style="margin:0">' + st.help.map(h => `<li>${esc(h)}</li>`).join('') + '</ul>');
   out += gBox('Coméntalo con el pediatra si…', '<ul style="margin:0">' + st.alert.map(h => `<li>${esc(h)}</li>`).join('') + '<li>En cualquier edad: pierde algo que ya hacía.</li></ul>', 1);
   const log = HITOS.flatMap(x => x.items).filter(x => done[x[0]]).sort((p, q) => done[p[0]] < done[q[0]] ? -1 : 1);
-  if (log.length) out += `<div class="flabel" style="margin-top:4px">📒 Sus logros (${log.length})</div><div class="hlog">${log.map(x => `<div><span>${HAREAS[x[1]][0]}</span><b>${esc(x[2])}</b><small>${esc(when(done[x[0]]))}</small></div>`).join('')}</div>`;
-  out += `<p class="small muted" style="margin:0;font-weight:600">Cada bebé tiene su ritmo. Desde los 2 meses son los hitos de los CDC (2022): lo que ya hace al menos el 75% de los bebés a esa edad, así que no lograr uno a tiempo no es diagnóstico, pero vale la pena comentarlo. Lo que marque uno lo ve el otro.</p>`;
+  if (log.length) out += `<div class="flabel" style="margin-top:var(--sp-4)">📒 Sus logros (${log.length})</div><div class="hlog">${log.map(x => `<div><span>${HAREAS[x[1]][0]}</span><b>${esc(x[2])}</b><small>${esc(when(done[x[0]]))}</small></div>`).join('')}</div>`;
+  out += `<p class="small muted" style="margin:0;font-weight:var(--fw-text)">Cada bebé tiene su ritmo. Desde los 2 meses son los hitos de los CDC (2022): lo que ya hace al menos el 75% de los bebés a esa edad, así que no lograr uno a tiempo no es diagnóstico, pero vale la pena comentarlo. Lo que marque uno lo ve el otro.</p>`;
   return out;
 }
 function k0(i, auto) { return i === auto ? ' · su etapa' : i < auto ? ' · etapa anterior' : ' · lo que viene'; }
@@ -2202,14 +2248,14 @@ function rxCard() {
   const sch = plan.filter(rxDaily).sort((a, b) => (a.how === 'toma' ? 0 : 1) - (b.how === 'toma' ? 0 : 1) || (a.at || '').localeCompare(b.at || '') || (a.o || 99) - (b.o || 99));
   const prn = plan.filter(x => x.how === 'prn'), pan = plan.filter(x => x.how === 'panal');
   const done = sch.filter(x => rxGiven(x)).length, iron = sch.find(x => x.how === 'toma' && !rxGiven(x)), tm = iron ? rxToma() : null;
-  const chip = x => { const g = rxGiven(x); return `<button class="supp ${g ? 'done' : ''}" data-a="rxgive" data-v="${esc(x.id)}">${g ? '✅' : '◻️'} ${esc(x.n)} <span class="muted" style="font-weight:700">${g ? fmtT(g.t) : x.how === 'toma' ? tm.short : esc(x.at || '')}</span></button>`; };
+  const chip = x => { const g = rxGiven(x); return `<button class="supp ${g ? 'done' : ''}" data-a="rxgive" data-v="${esc(x.id)}">${g ? '✅' : '◻️'} ${esc(x.n)} <span class="muted" style="font-weight:var(--fw-text)">${g ? fmtT(g.t) : x.how === 'toma' ? tm.short : esc(x.at || '')}</span></button>`; };
   return `<div class="card rxcard">
     ${soon.map(c => `<button class="rxcita" data-a="cita-edit" data-v="${esc(c.id)}">📅 <b>${citaWhen(c)[1]}: ${esc(c.title)}</b>${c.approx ? ' (por confirmar)' : ''}${c.time ? ' · ' + esc(c.time) : ''}${c.who ? ' · ' + esc(c.who) : ''}</button>`).join('')}
-    ${sch.length ? `<div class="rxh"><h3>💊 Medicinas de hoy</h3><span class="small muted" style="font-weight:800">${done} de ${sch.length}</span></div>
+    ${sch.length ? `<div class="rxh"><h3>💊 Medicinas de hoy</h3><span class="small muted" style="font-weight:var(--fw-strong)">${done} de ${sch.length}</span></div>
     <div class="supps">${sch.map(chip).join('')}</div>
-    ${iron ? `<div class="small" style="font-weight:700">🩸 <b>${esc(iron.n)}:</b> ${esc(tm.txt)}</div>` : ''}` : ''}
-    ${pan.length ? `<div class="small muted" style="font-weight:700">🧴 ${pan.map(x => esc(x.n)).join(', ')}: en cada cambio de pañal.</div>` : ''}
-    ${prn.length ? `<div class="supps c3"><span class="small muted" style="font-weight:800">Si hace falta:</span>${prn.map(x => `<button class="supp prn" data-a="rxprn" data-v="${esc(x.id)}">${esc(x.n.replace(/ (solución|spray|pediátrico).*$/i, ''))}</button>`).join('')}</div>` : ''}
+    ${iron ? `<div class="small" style="font-weight:var(--fw-text)">🩸 <b>${esc(iron.n)}:</b> ${esc(tm.txt)}</div>` : ''}` : ''}
+    ${pan.length ? `<div class="small muted" style="font-weight:var(--fw-text)">🧴 ${pan.map(x => esc(x.n)).join(', ')}: en cada cambio de pañal.</div>` : ''}
+    ${prn.length ? `<div class="supps c3"><span class="small muted" style="font-weight:var(--fw-strong)">Si hace falta:</span>${prn.map(x => `<button class="supp prn" data-a="rxprn" data-v="${esc(x.id)}">${esc(x.n.replace(/ (solución|spray|pediátrico).*$/i, ''))}</button>`).join('')}</div>` : ''}
     <button class="link" style="align-self:flex-start" data-a="rxmanage">Receta y agregar medicamentos →</button>
   </div>`;
 }
@@ -2224,7 +2270,7 @@ function renderMeds() {
   return `<button class="btn pri" data-a="rx-add">＋ Agregar medicamento</button>
   ${all.length ? '' : '<div class="empty">Agrega lo que le recete el pediatra: dosis, a qué hora y hasta cuándo. La app avisa a los dos teléfonos y lo muestra en Inicio para marcarlo con un toque.</div>'}
   ${grp('⏰ Todos los días', on.filter(rxDaily))}${grp('🧷 En cada cambio de pañal', on.filter(x => x.how === 'panal'))}${grp('🆘 Solo si hace falta', on.filter(x => x.how === 'prn'))}${grp('Terminados o por empezar', off)}
-  <div class="card small muted" style="font-weight:700">Los avisos llegan a los dos teléfonos (categoría 💊 Medicinas y citas en Ajustes → Avisos): a la hora indicada y un segundo aviso si aún no se marca. Los de «antes de una toma» avisan unos 30 min antes de la toma calculada, de 7:00 a 21:00, solo si ese día no se ha dado. Sigue siempre la dosis de la receta; ante cualquier duda, pregunta a su pediatra.</div>`;
+  <div class="card small muted" style="font-weight:var(--fw-text)">Los avisos llegan a los dos teléfonos (categoría 💊 Medicinas y citas en Ajustes → Avisos): a la hora indicada y un segundo aviso si aún no se marca. Los de «antes de una toma» avisan unos 30 min antes de la toma calculada, de 7:00 a 21:00, solo si ese día no se ha dado. Sigue siempre la dosis de la receta; ante cualquier duda, pregunta a su pediatra.</div>`;
 }
 /* --- hojas: medicamento del plan y cita --- */
 Object.assign(SHEETS, {
@@ -2236,9 +2282,9 @@ Object.assign(SHEETS, {
       <label class="lbl">Nombre<input id="rx-n" value="${esc(F.n)}" placeholder="Ej. Fer-in-Sol"></label>
       <label class="lbl">Dosis (como dice la receta)<input id="rx-d" value="${esc(F.dose)}" placeholder="Ej. 0.5 ml, 5 gotas"></label>
       <div class="field"><div class="flabel">¿Cuándo se da?</div>${chips('how', Object.keys(RX_HOW).map(k => [k, RX_HOW[k][0] + ' ' + RX_HOW[k][1]]))}</div>
-      ${F.how === 'hora' ? `<label class="lbl">Hora<input type="time" id="rx-at" value="${esc(F.at || '09:00')}"></label><div class="small muted" style="font-weight:700;margin-top:-6px">Si no se marca, llega un segundo aviso ${F.re ? Math.round(F.re / 60 * 10) / 10 + ' h' : '1 ½ h'} después.</div>` : ''}
+      ${F.how === 'hora' ? `<label class="lbl">Hora<input type="time" id="rx-at" value="${esc(F.at || '09:00')}"></label><div class="small muted" style="font-weight:var(--fw-text);margin-top:calc(var(--sp-8) * -1)">Si no se marca, llega un segundo aviso ${F.re ? Math.round(F.re / 60 * 10) / 10 + ' h' : '1 ½ h'} después.</div>` : ''}
       ${F.how === 'toma' ? '<div class="hint">Avisa unos 30 min antes de su siguiente toma calculada (7:00–21:00), solo si ese día no se ha dado.</div>' : ''}
-      <div class="field"><div class="flabel">¿Hasta cuándo?</div>${chips('um', [['none', 'Sin fecha'], ['y1', 'Hasta cumplir 1 año'], ['date', 'Hasta una fecha'], ['frasco', 'Hasta terminar el frasco']])}${F.um === 'date' ? `<input type="date" id="rx-until" style="margin-top:8px" value="${esc(F.untilDate || todayKey())}">` : ''}${F.um === 'y1' && y1 ? `<div class="small muted" style="font-weight:700;margin-top:6px">Hasta el ${fmtD(parseKey(y1))}</div>` : ''}</div>
+      <div class="field"><div class="flabel">¿Hasta cuándo?</div>${chips('um', [['none', 'Sin fecha'], ['y1', 'Hasta cumplir 1 año'], ['date', 'Hasta una fecha'], ['frasco', 'Hasta terminar el frasco']])}${F.um === 'date' ? `<input type="date" id="rx-until" style="margin-top:var(--sp-8)" value="${esc(F.untilDate || todayKey())}">` : ''}${F.um === 'y1' && y1 ? `<div class="small muted" style="font-weight:var(--fw-text);margin-top:var(--sp-8)">Hasta el ${fmtD(parseKey(y1))}</div>` : ''}</div>
       <label class="lbl">Indicación o nota (opcional)<input id="rx-ind" value="${esc(F.ind)}" placeholder="Ej. en caso de cólicos, después del baño"></label>
       ${F.id ? `<div class="btns">${r.off ? '<button class="btn" data-a="rx-off" data-v="0">↩️ Reactivar</button>' : `<button class="btn" data-a="rx-off" data-v="1">⏹ ${r.frasco ? 'Se terminó el frasco' : 'Terminar tratamiento'}</button>`}<button class="btn danger ${F.arm ? 'arm' : ''}" data-a="rx-del">${F.arm ? 'Toca otra vez para eliminar' : '🗑 Eliminar'}</button></div>` : ''}
       ${saveBtn('Guardar', 'rx-save')}`);
@@ -2253,7 +2299,7 @@ Object.assign(SHEETS, {
       <div class="grid2"><label class="lbl">Fecha<input type="date" id="ct-date" value="${esc(c.date || '')}"></label><label class="lbl">Hora<input type="time" id="ct-time" value="${esc(c.time || '')}"></label></div>
       <label class="chk"><input type="checkbox" id="ct-approx"${c.approx ? ' checked' : ''}> Fecha por confirmar</label>
       <label class="lbl">Notas<textarea id="ct-note" placeholder="Qué llevar, indicaciones…">${esc(c.note || '')}</textarea></label>
-      <div class="small muted" style="font-weight:700">Aviso la noche anterior (19:00) y el mismo día a las 8:00.</div>
+      <div class="small muted" style="font-weight:var(--fw-text)">Aviso la noche anterior (19:00) y el mismo día a las 8:00.</div>
       ${F.id ? `<div class="btns"><button class="btn" data-a="cita-done">✅ Ya se hizo</button><button class="btn danger ${F.arm ? 'arm' : ''}" data-a="cita-del">${F.arm ? 'Toca otra vez para eliminar' : '🗑 Eliminar'}</button></div>` : ''}
       ${saveBtn('Guardar', 'cita-save')}`);
     }
@@ -2329,17 +2375,17 @@ function rutinaHtml() {
   const auto = (() => { const m = ageMonths(); return m == null || m < 1.38 ? null : m < 2.76 ? '20:00' : m < 4 ? '19:30' : '19:00'; })();
   let g = '', out = '';
   I.forEach(x => {
-    if (x.g !== g) { g = x.g; out += `<div class="flabel" style="margin-top:6px">${g}</div>`; }
+    if (x.g !== g) { g = x.g; out += `<div class="flabel" style="margin-top:var(--sp-8)">${g}</div>`; }
     out += x.auto
       ? `<div class="grow"><i class="gck${x.done ? ' on' : ''}" aria-hidden="true">✓</i><span><b>${esc(x.t)}</b><small>${esc(x.d)} · se marca solo</small></span></div>`
       : `<label class="grow"><input type="checkbox" data-r="${x.k}"${x.done ? ' checked' : ''}><span><b>${esc(x.t)}</b><small>${esc(x.d)}</small></span></label>`;
   });
-  return `<div class="ghead"><h2 style="font-size:1.125rem">🌙 Sueño de hoy</h2><p>Se reinicia cada día. Lo que marque uno lo ve el otro.</p></div>
+  return `<div class="ghead"><h2 style="font-size:var(--fs-text)">🌙 Sueño de hoy</h2><p>Se reinicia cada día. Lo que marque uno lo ve el otro.</p></div>
   <div class="prog"><b class="num">${done} de ${I.length}</b><div class="bar" style="--c:var(--c-sleep)"><i style="width:${Math.round(done / I.length * 100)}%"></i></div></div>
   <div>${out}</div>
-  <div class="flabel" style="margin-top:6px">Hora de dormir objetivo</div>
+  <div class="flabel" style="margin-top:var(--sp-8)">Hora de dormir objetivo</div>
   <div class="chips">${[['', 'Automática' + (auto ? ' · ' + auto : '')], ['19:00', '19:00'], ['19:30', '19:30'], ['20:00', '20:00'], ['20:30', '20:30'], ['21:00', '21:00']].map(([v, l]) => `<button class="chip ${cur === v ? 'on' : ''}" data-a="gbed" data-v="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>
-  <div class="small muted" style="font-weight:700">${bt ? 'Con los avisos activos, 30 min antes de las ' + bt + ' llega «Hora de la rutina de noche».' : 'Antes de las 6 semanas no se fija hora de dormir: suele ser tarde y variable.'} Avisos de rutina: <button class="link" data-a="tab" data-v="ajustes">Ajustes → Avisos</button></div>`;
+  <div class="small muted" style="font-weight:var(--fw-text)">${bt ? 'Con los avisos activos, 30 min antes de las ' + bt + ' llega «Hora de la rutina de noche».' : 'Antes de las 6 semanas no se fija hora de dormir: suele ser tarde y variable.'} Avisos de rutina: <button class="link" data-a="tab" data-v="ajustes">Ajustes → Avisos</button></div>`;
 }
 function rutinaCard() {
   if (!birthMs()) return '';
@@ -2388,7 +2434,7 @@ function dialHtml() {
   const nf = a.breast ? null : nextFeed(now);
   let k, big, sub;
   if (st.k === 'sleep') { k = 'Dormido'; big = dShort((now - st.a.t) / MIN); sub = 'desde ' + fmtT(st.a.t); }
-  else if (st.ls) { k = st.k === 'good' ? 'En rango' : st.k === 'mid' ? 'Busca señales' : st.k === 'hi' ? 'Ventana superada' : 'Despierto'; big = dShort(st.aw); const ss = sweetSpot(); sub = ss ? 'siesta ideal ' + fmtT(ss.from) + '\u2060–\u2060' + fmtT(ss.to) : 'desde ' + fmtT(st.ls.end); }
+  else if (st.ls) { k = st.k === 'good' ? 'En rango' : st.k === 'mid' ? 'Busca señales' : st.k === 'hi' ? 'Ventana superada' : 'Despierto'; big = dShort(st.aw); const ss = sweetSpot(); sub = ss ? 'siesta ideal\n' + fmtT(ss.from) + '\u2060–\u2060' + fmtT(ss.to) : 'desde ' + fmtT(st.ls.end); }
   else { k = 'Sin sueño registrado'; big = '—'; sub = 'Toca Sueño para empezar'; }
   const late = nf && nf.due && now >= nf.due;
   const fc = a.breast || late ? null : feedForecast(now);
@@ -2473,9 +2519,9 @@ function drawDial() {
 }
 function dialMount() { const s = $('#d-ring'); if (!s) return; if (!dRO) dRO = new ResizeObserver(drawDial); dRO.disconnect(); dRO.observe(s); drawDial(); }
 function featuresCard() {
-  return `<div class="card"><h3 style="font-size:1rem;margin-bottom:6px">Funciones en Inicio</h3><div class="small muted" style="font-weight:700;margin-bottom:10px">Las apagadas no aparecen en Inicio ni en los resúmenes; lo ya registrado se conserva. Actívalas cuando le toquen (por ejemplo, sólidos hacia los 6 meses). Aplica a los dos teléfonos.</div>
+  return `<div class="card"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">Funciones en Inicio</h3><div class="small muted" style="font-weight:var(--fw-text);margin-bottom:var(--sp-12)">Las apagadas no aparecen en Inicio ni en los resúmenes; lo ya registrado se conserva. Actívalas cuando le toquen (por ejemplo, sólidos hacia los 6 meses). Aplica a los dos teléfonos.</div>
   <div class="chips c2">${OPT.map(t => `<button class="chip ${isHidden(t) ? '' : 'on'}" data-a="feat" data-v="${t}" aria-pressed="${!isHidden(t)}">${TYPES[t].e} ${TYPES[t].n}</button>`).join('')}</div>
-  <div class="small muted" style="font-weight:700;margin-top:10px">Versión 2 · <a href="../" style="color:var(--accent)">abrir la versión anterior</a></div></div>`;
+  <div class="small muted" style="font-weight:var(--fw-text);margin-top:var(--sp-12)">Versión 2 · <a href="../" style="color:var(--accent)">abrir la versión anterior</a></div></div>`;
 }
 Object.assign(ACT, {
   dsel: v => { const ids = (v || '').split(',').filter(Boolean); if (ids.length > 1) { const i = ids.indexOf(D.sel); D.sel = i === ids.length - 1 ? null : ids[i + 1]; } else D.sel = v && D.sel !== v ? v : null; render(); },
@@ -2635,11 +2681,11 @@ function weekCard() {
   <div><span>Tramo más largo de noche</span><b>${L1 != null ? durTxt(L1) : '—'}</b>${delta(L1, L0, durTxt, true)}</div>
   <div><span>Sueño por día</span><b>${S1 != null ? (S1 / 60).toFixed(1) + ' h' : '—'}</b>${delta(S1, S0, x => (x / 60).toFixed(1) + ' h', true)}</div>
   <div><span>Tomas por día</span><b>${F1 != null ? F1.toFixed(1) : '—'}</b>${delta(F1, F0, x => x.toFixed(1), true)}</div></div>
-  <div class="small muted" style="font-weight:700">Promedios de los días con registros. Más tomas no es malo: en picos de crecimiento piden más.</div>`;
+  <div class="small muted" style="font-weight:var(--fw-text)">Promedios de los días con registros. Más tomas no es malo: en picos de crecimiento piden más.</div>`;
 }
 function nightCard() {
   const v = nightPref();
-  return `<div class="card"><h3 style="font-size:1rem;margin-bottom:6px">🌙 Modo noche (este teléfono)</h3><div class="small muted" style="font-weight:700;margin-bottom:10px">Colores cálidos y tenues que no deslumbran, botones grandes de registro rápido y solo lo esencial en Inicio.</div>
+  return `<div class="card"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">🌙 Modo noche (este teléfono)</h3><div class="small muted" style="font-weight:var(--fw-text);margin-bottom:var(--sp-12)">Colores cálidos y tenues que no deslumbran, botones grandes de registro rápido y solo lo esencial en Inicio.</div>
   <div class="chips c3">${[['auto', 'Automático 21:00–6:00'], ['on', 'Siempre'], ['off', 'Nunca']].map(([k, l]) => `<button class="chip ${v === k ? 'on' : ''}" data-a="nightpref" data-v="${k}" aria-pressed="${v === k}">${l}</button>`).join('')}</div></div>`;
 }
 Object.assign(ACT, {
