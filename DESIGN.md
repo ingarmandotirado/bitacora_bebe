@@ -64,7 +64,7 @@ La app se recorre por pantallas, no deslizando: **dos toques antes que una pági
 - Los renglones de una lista van juntos en una sola superficie (`.li`), separados por una línea; no son tarjetas sueltas. Las tarjetas no llevan borde.
 - Iconos: siempre de línea, con `ico()` (24 de lado, trazo 2; Lucide, y Tabler para los de bebé). **Ningún emoji en pantalla**: traen sus propios colores y formas. Un icono va solo donde ayuda a reconocer (tipo de registro, estado, menú); si la opción ya se entiende con su texto, no lleva.
 - El encabezado no anuncia lo normal. Si se pierde la conexión o el teléfono no está conectado, aparece una franja (`.tira`) que lleva a Sincronización.
-- Instalada desde `manifest.webmanifest`, abre sin la barra del navegador.
+- Instalada desde `manifest.webmanifest`, abre sin la barra del navegador, y sin internet gracias a `sw.js`. El manifiesto y los iconos se enlazan dentro de `<head>`: fuera de ahí Android no los ve. El logo es el reloj con el bebé dormido; todo cabe en el círculo central del 80 %, que es lo que Android no recorta.
 
 ## 4. Espacio y agrupación
 

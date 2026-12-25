@@ -19,7 +19,7 @@ App de un solo archivo (`index.html`) para registrar la rutina y la salud del be
 - **Nota de Claude:** Claude revisa la hoja varias veces al día (6:30, 9:30, 12:30, 15:30, 18:30 y 21:30) y deja una nota con lo que ve; desde **💬 Preguntarle a Claude** se le pueden dejar preguntas, que responde en la siguiente revisión. La nota y las respuestas viven en las filas `claude` y `preguntas` de la pestaña *Datos*; la app las revisa cada 4 min. No sustituye al pediatra: lo urgente, al pediatra o a urgencias.
 - **Diseño:** las reglas están en [`DESIGN.md`](DESIGN.md); la revisión automática, en `.claude/skills/diseno-frontend` (`node .claude/skills/diseno-frontend/scripts/revisar.js`).
 - **Pantallas:** cada pestaña es una portada corta y cada tema se abre en su propia pantalla; el botón de regresar del teléfono funciona dentro de la app.
-- **Instalarla como app:** abre la dirección v2 en el teléfono. Android (Chrome): menú ⋮ → **Agregar a la pantalla principal**. iPhone (Safari): Compartir → **Agregar a inicio**. En iPhone la app instalada empieza vacía: conéctala en **Ajustes → Sincronización y respaldo**.
+- **Instalarla como app:** abre la dirección v2 en el teléfono. Android (Chrome): botón **Instalar en este teléfono** en Inicio, o menú ⋮ → **Agregar a la pantalla principal** → **Instalar**. iPhone (Safari): Compartir → **Agregar a inicio**. En iPhone la app instalada empieza vacía: conéctala en **Ajustes → Sincronización y respaldo**.
 
 ## Qué registra
 - **Alimentación:** pecho (temporizador por lado y lado sugerido), biberón (leche materna o fórmula, en **ml u oz**), sólidos y extracción de leche.

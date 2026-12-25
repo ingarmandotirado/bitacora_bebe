@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Bitácora</title><meta name="apple-mobile-web-app-title" content="Bitácora"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-180.png">
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>Bitácora</title><meta name="apple-mobile-web-app-title" content="Bitácora"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-180.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#f2f4fa">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -510,6 +510,7 @@ input:not([type=checkbox]):not([type=radio]){min-height:var(--touch)}
 .pt b{font-size:var(--fs-body)}
 .pt.now,.pt.late,.pt.todo{background:color-mix(in srgb,var(--c) 16%,var(--surface))}
 .avi{display:flex;align-items:center;gap:var(--sp-8);width:100%;min-height:var(--touch);padding:var(--sp-4) var(--sp-12);border-radius:var(--r-12);text-align:left;font-weight:var(--fw-strong);font-size:var(--fs-body);background:color-mix(in srgb,var(--warn) 14%,var(--surface))}
+.avi.inst{background:color-mix(in srgb,var(--accent) 12%,var(--surface))}.avi.inst .ico{color:var(--accent)}
 .avi .tx{flex:1;min-width:0}
 .avi::after{content:"›";color:var(--muted)}
 .filt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-4)}
@@ -560,6 +561,7 @@ body{padding-left:var(--side)}
 .dh{display:flex;align-items:center;min-height:var(--ctl)}
 }
 </style>
+</head><body>
 
 <div class="wrap">
   <header class="top" id="top"></header>
@@ -2675,10 +2677,12 @@ Object.assign(ACT, {
   hoyf: v => { HF = HF === v ? '' : v; render(); },
   logtab: v => { S.logTab = v; render(); },
   vaxtab: v => { S.vaxTab = v; render(); },
-  instalar: async () => { if (!INST) return; INST.prompt(); await INST.userChoice; INST = null; render(); },
+  instalar: async () => { if (!INST) return; const i = INST; INST = null; i.prompt(); await i.userChoice; LS.set('bb_inst', 1); render(); },
 });
 let INST = null; // instalación directa que ofrece Android
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INST = e; if (S.view === 'ajustes') render(); });
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INST = e; if (['inicio', 'ajustes'].includes(S.view)) render(); });
+window.addEventListener('appinstalled', () => { INST = null; LS.set('bb_inst', 1); render(); });
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });
 const instalada = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
 /* --- Inicio: lo pendiente, en una mirada --- */
@@ -2692,7 +2696,7 @@ function renderHome() {
   ${!S.me ? aviso('info', 'hand', '¿Quién está usando este teléfono?', 'Así cada registro dice quién lo hizo.', '<button class="btn" data-a="setme" data-v="Mamá">Soy Mamá</button><button class="btn" data-a="setme" data-v="Papá">Soy Papá</button>') : ''}
   ${!S.loaded ? sinDatos() : !birthMs() ? aviso('info', 'cake', 'Agrega la fecha de nacimiento', 'Con ella calculo vacunas, ventanas de sueño, metas de pañales y percentiles.', '<button class="btn pri" data-a="profile">Completar perfil</button>') : ''}
   ${S.mode === 'cloud' && S.localPending ? aviso('info', 'upload', (S.localPending === 1 ? 'Hay 1 registro guardado' : 'Hay ' + S.localPending + ' registros guardados') + ' solo en este teléfono', 'Súbelos para que tu pareja también los vea.', '<button class="btn pri" data-a="local-upload">Subirlos</button><button class="btn" data-a="local-dismiss">Ignorar</button>') : ''}
-  ${alertsHtml()}${dialHtml()}${timerCards()}${nightQuick()}${dockHtml()}${momentCard()}
+  ${alertsHtml()}${dialHtml()}${timerCards()}${nightQuick()}${dockHtml()}${INST && !instalada() && !LS.get('bb_inst') ? `<button class="avi inst" data-a="instalar">${ico('smartphone')}<span class="tx">Instalar en este teléfono</span></button>` : ''}${momentCard()}
   ${w ? '' : pendientes()}</div>${w ? `<div class="pane">${pumpCard()}${claudeCard()}<div class="pane dayonly">${rxCard() || suppHtml()}${lista('', [I.length ? fila('guia/hoy', 'moon', 'c-sleep', 'Rutina de hoy', I.filter(x => x.done).length + ' de ' + I.length) : ''])}<div class="h2row"><h2>Hoy</h2><button class="link" data-a="ir" data-v="bitacora">Ver bitácora →</button></div>${resumenDia(todayKey())}</div></div>` : ''}`;
   dialMount();
 }
@@ -2833,8 +2837,8 @@ const cardS = h => `<div class="card pila">${h}</div>`;
 const sinAvisos = () => B.kind !== 'sheets' ? '<div class="small muted">Los avisos funcionan con la sincronización de Google Sheets.</div>' : !S.ntfy ? `<div class="small muted">Falta actualizar el código de la hoja (Apps Script) para activar los avisos. ${S.offline ? 'Ahora mismo no hay conexión con la hoja.' : ''}</div>` : '';
 const AJ = {
   usuario: () => cardS(`<div class="chips c3">${['Mamá', 'Papá'].map(n => `<button class="chip ${S.me === n ? 'on' : ''}" data-a="setme" data-v="${n}">${n}</button>`).join('')}<button class="chip ${S.me && !['Mamá', 'Papá'].includes(S.me) ? 'on' : ''}" data-a="who">${S.me && !['Mamá', 'Papá'].includes(S.me) ? esc(S.me) : 'Otro…'}</button></div><div class="small muted">Cada registro lleva el nombre de quien lo hizo.</div>`),
-  instalar: () => cardS(`<div class="small">Se abre a pantalla completa, sin la barra del navegador.</div>${INST ? '<button class="btn pri" data-a="instalar">Instalar ahora</button>' : ''}
-    <ol class="pasos"><li><b>Android (Chrome):</b> menú ⋮ → «Agregar a pantalla principal» → Instalar.</li><li><b>iPhone (Safari):</b> botón Compartir → «Agregar a inicio».</li></ol>${B.kind === 'sheets' ? '<div class="small muted">En iPhone la app instalada empieza vacía. Antes, copia el enlace de aquí abajo; al abrirla, pégalo en Ajustes → Sincronización y respaldo.</div><button class="btn" data-a="sheet-copy">Copiar enlace de conexión</button>' : ''}`),
+  instalar: () => instalada() ? cardS('<div class="small">Ya estás usando la app instalada.</div>') : cardS(`<div class="small">Se abre a pantalla completa, con su propio icono y también sin internet.</div>${INST ? '<button class="btn pri" data-a="instalar">Instalar ahora</button>' : ''}
+    <ol class="pasos"><li><b>Android (Chrome):</b> menú ⋮ → «Agregar a la pantalla principal» → «Instalar».</li><li><b>iPhone (Safari):</b> botón Compartir → «Agregar a inicio».</li></ol><div class="small muted">¿No aparece? Si abriste el enlace desde WhatsApp u otra app, ábrelo en Chrome. Si ya tenías un acceso directo, bórralo primero.</div>${B.kind === 'sheets' ? '<div class="small muted">En iPhone la app instalada empieza vacía. Antes, copia el enlace de aquí abajo; al abrirla, pégalo en Ajustes → Sincronización y respaldo.</div><button class="btn" data-a="sheet-copy">Copiar enlace de conexión</button>' : ''}`),
   siesta: () => {
     const nud = Number((S.meta.prefs || {}).ssNudge) || 0, wwz = wakeWindow(), ssz = sweetSpot(), fcz = feedForecast();
     return cardS(`<div class="small">${ssz ? (ssz.own ? 'Aguanta unos <b>' + Math.round(ssz.ownMin) + ' min</b> despierto antes de una buena siesta.' : 'Por ahora se calcula con su edad.') : 'La siesta ideal aparece cuando despierta de un sueño registrado.'}${fcz ? ' ' + (fcz.night ? 'De noche' : 'De día') + ' suele pedir cada <b>' + durTxt(fcz.med) + '</b>.' : ''}</div>
