@@ -10,9 +10,9 @@ La usan dos papás cansados, de noche y con una mano. Una pantalla está bien cu
 ## 1. Antes de escribir código
 
 1. Lee completo `DESIGN.md` (raíz del repositorio). Es la única fuente de reglas.
-2. Busca si ya existe una clase para lo que necesitas (`.card`, `.btn`, `.chip`, `.row`, `.tile`, `.seg`, `.sheet`…). Reutilízala antes de crear otra.
+2. Busca si ya existe una clase para lo que necesitas (`.card`, `.li`, `.it`, `.row`, `.btn`, `.chip`, `.pl`, `.seg`, `.sheet`…). Reutilízala antes de crear otra.
 3. Pantalla nueva: mira cómo la resuelven dos apps reales de bebés y anótalo en el mandamiento 9 de `DESIGN.md`.
-4. Decide qué es lo más importante de la pantalla: va arriba y más grande. Lo secundario va después o plegado en `details.more`.
+4. Decide qué es lo más importante de la pantalla: va arriba. Lo secundario va en **otra pantalla**, no más abajo (`DESIGN.md`, sección 3, «Pantallas»).
 
 ## 2. Al escribir
 
@@ -32,7 +32,7 @@ node .claude/skills/diseno-frontend/scripts/revisar.js --codigo   # solo tokens,
 Usa un bebé ficticio (`scripts/demo.js`); nunca metas registros reales, el repositorio es público. Necesita Playwright con Chromium.
 
 1. **Corrige todas las fallas** que imprima y repite hasta `SIN FALLAS`.
-2. **Abre y mira las capturas** cuya ruta imprime (`telefono.png`, `hojas.png`, `temas.png`, `ancho.png`). El revisor no juzga si se ve bien; tú sí. Comprueba:
+2. **Abre y mira las capturas** cuya ruta imprime (`telefono`, `temas-de-salud`, `temas-varios`, `hojas`, `colores` y `ancho`). El revisor no juzga si se ve bien; tú sí. Comprueba:
    - Alineación: bordes izquierdos en una misma línea; botones de una fila con la misma altura.
    - Espacio: más aire entre grupos que dentro de cada grupo; nada pegado ni amontonado.
    - Jerarquía: lo primero que se ve es lo más importante; un solo botón principal por bloque.
@@ -41,4 +41,4 @@ Usa un bebé ficticio (`scripts/demo.js`); nunca metas registros reales, el repo
 3. **Critica y borra más** (mandamiento 5): recorre cada texto, icono y borde y quita lo que no cambie lo que hace un papá. Nunca quites avisos de seguridad; si lo que sobra es una función o una cifra, pregunta.
 4. Corrige lo que encuentres y vuelve al paso 1. No entregues con un problema visible pendiente sin decirlo.
 
-Si la pantalla es nueva, agrégala a `VISTAS` u `HOJAS` en `scripts/revisar.js` para que quede cubierta.
+Las pantallas de `PANT` se revisan solas. Una hoja nueva se agrega a `HOJAS` en `scripts/revisar.js`.

@@ -4,7 +4,8 @@
 const fs = require('fs'), os = require('os'), path = require('path');
 const RAIZ = path.resolve(__dirname, '../../../..'), args = process.argv.slice(2);
 const ARCHIVO = path.resolve(args.find(a => !a.startsWith('--')) || path.join(RAIZ, 'v2/index.html'));
-const VISTAS = ['inicio', 'bitacora', 'salud', 'salud:crecimiento', 'salud:consultas', 'salud:medicinas', 'guia', 'ajustes'];
+const RAICES = ['inicio', 'bitacora', 'salud', 'guia', 'ajustes']; // las pantallas interiores se leen de la app (PANT y GMOD)
+const LARGAS = /^(bitacora$|guia\/(curso|desarrollo|alarma|lista|fuentes))/; // listas y lectura: pueden deslizar; el resto cabe en un teléfono de 390 × 760
 const HOJAS = ['diaper', 'bottle', 'breast', 'sleep', 'med', 'symptom', 'pump', 'note', 'temp', 'bath', 'tummy', 'solid', 'who', 'rx', 'cita', 'visit', 'growth', 'claude', 'profile'];
 const fallas = new Map(); // mensaje -> dónde aparece
 const falla = (msg, donde) => { if (!fallas.has(msg)) fallas.set(msg, new Set()); fallas.get(msg).add(donde); };
@@ -71,25 +72,26 @@ const sonda = ({ letraGrande }) => {
   // mandamientos 2, 3, 6 y 8 (la Guía es lectura: no se le limita el texto)
   const guia = document.querySelector('#v-guia:not([hidden])') && raiz !== bd;
   if (!guia) raiz.querySelectorAll('.hint,.small.muted').forEach(e => { if (!visto(e) || e.closest('details')) return; const n = e.innerText.trim().split(/\s+/).length; if (n > 40) out.push(`Mandamiento 2, ayuda de ${n} palabras (máximo 40 a la vista): «${e.innerText.slice(0, 30)}»`); });
-  const rep = {}; raiz.querySelectorAll('.row').forEach(f => { const t = f.querySelector('.rt'), d = f.querySelector('.rd'); if (!t || !d) return; const x = d.innerText.trim(); if (t.innerText.startsWith(x)) out.push(`Mandamiento 2, el renglón repite su título: «${x.slice(0, 30)}»`); rep[x] = (rep[x] || 0) + 1; });
+  const rep = {}; raiz.querySelectorAll('.row').forEach(f => { const t = f.querySelector('.rt'), d = f.querySelector('.rd'); if (!t || !d || !visto(f)) return; const x = d.innerText.trim(); if (!x) return; if (t.innerText.startsWith(x)) out.push(`Mandamiento 2, el renglón repite su título: «${x.slice(0, 30)}»`); rep[x] = (rep[x] || 0) + 1; });
   for (const x in rep) if (rep[x] > 4) out.push(`Mandamiento 2, el mismo texto en ${rep[x]} renglones: «${x.slice(0, 30)}»`);
   if (raiz === bd) { const abre = Object.keys(ACT).filter(k => /openSheet\(|askWho\(/.test(String(ACT[k]))); raiz.querySelectorAll('[data-a]').forEach(e => { if (abre.includes(e.dataset.a)) out.push(`Mandamiento 3, una hoja abre otra hoja: ${nom(e)}`); }); }
   raiz.querySelectorAll('.tag').forEach(e => { if (!e.matches('.due,.late')) out.push(`Mandamiento 6, etiqueta en un estado normal: «${e.innerText}»`); });
-  raiz.querySelectorAll('.row,.ev').forEach(e => { if (!e.matches('button,a[href],label') || e.querySelector('button,a,input')) out.push(`Mandamiento 8, el renglón completo no es el botón: ${nom(e)}`); });
+  raiz.querySelectorAll('.row,.ev,.it,.pt').forEach(e => { if (!e.matches('button,a[href],label') || e.querySelector('button,a,input')) out.push(`Mandamiento 8, el renglón completo no es el botón: ${nom(e)}`); });
   if (letraGrande) return out; // con letra grande solo importa que nada se corte ni se salga
   const T = px('--touch') - .5;
   raiz.querySelectorAll('button,a,input,select,textarea,[role=button],summary').forEach(el => {
     if (!visto(el) || el.type === 'file' || el.tagName === 'A' && getComputedStyle(el).display === 'inline') return;
     const e = /checkbox|radio/.test(el.type) && el.closest('label') || el, r = e.getBoundingClientRect(), af = getComputedStyle(el, '::after');
     const alto = af.position === 'absolute' && af.content !== 'none' ? Math.max(r.height, parseFloat(af.height) || 0) : r.height;
-    if (alto < T || r.width < T) out.push(`Zona de toque chica: ${nom(el)} ${Math.round(r.width)}×${Math.round(alto)}`);
+    const largo = af.position === 'absolute' && af.content !== 'none' ? Math.max(r.width, parseFloat(af.width) || 0) : r.width;
+    if (alto < T || largo < T) out.push(`Zona de toque chica: ${nom(el)} ${Math.round(largo)}×${Math.round(alto)}`);
   });
   // alineación: bloques de una columna con el mismo borde izquierdo; filas de botones con la misma altura
   const hijos = p => [...p.children].flatMap(c => getComputedStyle(c).display === 'contents' ? hijos(c) : visto(c) ? [c] : []);
-  const col = raiz === bd ? [] : [...document.querySelectorAll('section.view:not([hidden])')].flatMap(v => { const ps = [...v.querySelectorAll(':scope>.pane')]; return ps.length && getComputedStyle(ps[0]).display !== 'contents' ? ps : getComputedStyle(v).display === 'flex' ? [v] : []; });
+  const col = raiz === bd ? [] : [...document.querySelectorAll('section.view:not([hidden])')].flatMap(v => { const ps = [...v.querySelectorAll(':scope>.pane')]; return ps.length && getComputedStyle(ps[0]).display !== 'contents' ? ps : [...(getComputedStyle(v).display === 'flex' ? [v] : []), ...v.querySelectorAll('.ld-l,.ld-d,.pz:not([hidden])')].filter(e => getComputedStyle(e).display === 'flex'); });
   for (const c of col) { const h = hijos(c), x0 = Math.min(...h.map(e => e.getBoundingClientRect().left));
     h.forEach((e, i) => { const r = e.getBoundingClientRect(); if (r.left - x0 > 1) out.push(`Bloque desalineado a la izquierda: ${nom(e)} (+${Math.round(r.left - x0)}px)`); if (i) { const g = r.top - h[i - 1].getBoundingClientRect().bottom; if (g < 7.5 || g > 32.5) out.push(`Separación entre bloques fuera de 8–32: ${nom(h[i - 1])} → ${nom(e)} (${Math.round(g)}px)`); } }); }
-  raiz.querySelectorAll('.chips,.supps,.small4,.choices,.swatches,.sum,.quick').forEach(f => { const filas = {}; hijos(f).forEach(e => { const r = e.getBoundingClientRect(); (filas[Math.round(r.top)] ||= []).push([e, r.height]); });
+  raiz.querySelectorAll('.chips,.supps,.small4,.choices,.swatches,.sum,.quick,.filt,.pend').forEach(f => { const filas = {}; hijos(f).forEach(e => { const r = e.getBoundingClientRect(); (filas[Math.round(r.top)] ||= []).push([e, r.height]); });
     for (const k in filas) { const a = filas[k].map(x => x[1]); if (Math.max(...a) - Math.min(...a) > 1.5) out.push(`Fila con alturas disparejas en ${nom(f)}: ${nom(filas[k][0][0])}`); } });
   return out;
 };
@@ -98,18 +100,26 @@ async function revisarPantallas() {
   const { AHORA, datos } = require('./demo.js'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'diseno-')), b = await chromium.launch();
   const CASOS = [['telefono', 390, 'light'], ['oscuro', 390, 'dark'], ['noche', 390, 'night'], ['chico', 360, 'light'], ['letra-grande', 390, 'light', 1.3], ['tableta', 700, 'light'], ['amplio', 1100, 'light'], ['amplio-oscuro', 1100, 'dark']];
   const caso = async ([id, ancho, tema, zoom]) => {
-    const alto = ancho < 600 ? 844 : 800, cx = await b.newContext({ viewport: { width: ancho, height: alto }, colorScheme: tema === 'light' ? 'light' : 'dark', timezoneId: 'America/Mazatlan', locale: 'es-MX' });
+    const alto = ancho < 600 ? 844 : 800, cx = await b.newContext({ viewport: { width: ancho, height: alto }, colorScheme: tema === 'light' ? 'light' : 'dark', timezoneId: 'America/Mazatlan', locale: 'es-MX', reducedMotion: 'reduce' });
     await cx.addInitScript(([d, n]) => { for (const [k, v] of [['bb_data', d], ['bb_me', 'Mamá'], ['bb_night', n]]) localStorage.setItem(k, JSON.stringify(v)); }, [datos, tema === 'night' ? 'on' : 'off']);
     const p = await cx.newPage(); p.on('pageerror', e => falla('Error de código: ' + e.message, id)); await p.clock.setSystemTime(AHORA); await p.goto('file://' + ARCHIVO); await p.waitForSelector('#v-inicio>*');
     if (zoom) await p.addStyleTag({ content: `html{font-size:${zoom * 100}%}` });
     await p.evaluate(() => { B.kind = 'sheets'; S.mode = 'cloud'; S.ntfy = 'canal-de-prueba'; S.avisos = true; render(); }); // muestra también lo que solo sale sincronizado (sin red)
     await p.evaluate(() => document.fonts.ready); const mira = async donde => { for (const m of await p.evaluate(sonda, { letraGrande: !!zoom })) falla(m, id + '/' + donde); };
-    const foto = async n => { await p.evaluate(() => { document.querySelector('#toasts').innerHTML = ''; }); await p.screenshot({ path: path.join(dir, `${id}-${n.replace(':', '-')}.png`) }); };
-    for (const v of VISTAS) { const [t, sub] = v.split(':'); await p.click('#t-' + t); if (sub) await p.click(`[data-a=stab][data-v=${sub}]`); else if (t === 'salud') await p.click('[data-a=stab][data-v=vacunas]'); await p.waitForTimeout(80); await mira(v);
-      if (!sub) { await p.setViewportSize({ width: ancho, height: ancho < 600 ? 1700 : 1100 }); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(60); await foto(v); await p.setViewportSize({ width: ancho, height: alto }); }
-      if (t === 'inicio' && ancho < 600 && !zoom && tema !== 'night' && /* de noche van antes los botones rápidos */ await p.evaluate(() => { scrollTo(0, 0); return document.querySelector('.dk.bl').getBoundingClientRect().bottom > innerHeight - document.querySelector('.tabs').offsetHeight; })) falla('El reloj con sus cuatro botones no cabe sin deslizar', id); }
+    const foto = async n => { await p.evaluate(() => { document.querySelector('#toasts').innerHTML = ''; }); await p.screenshot({ path: path.join(dir, `${id}-${n.replace(/\//g, '-')}.png`) }); };
+    const rutas = RAICES.concat(await p.evaluate(() => [...Object.keys(PANT), ...Object.keys(GMOD)])), ve = async r => { await p.evaluate(x => { location.hash = x; }, r); await p.waitForFunction(x => S.view + (S.sub ? '/' + S.sub : '') === x, r); await p.waitForTimeout(40); };
+    for (const r of rutas) { await ve(r); await mira(r); if (id === 'telefono' || RAICES.includes(r)) await foto(r); const raiz = RAICES.includes(r), cab = ancho < 600 || r.startsWith('inicio');
+      if (!raiz && cab && !await p.locator('#top .atras').count()) falla('Pantalla sin botón de regresar: ' + r, id);
+      if (id === 'telefono' && !LARGAS.test(r)) { await p.setViewportSize({ width: 390, height: 760 }); const a = await p.evaluate(() => document.documentElement.scrollHeight); if (a > 760) falla(`Pantalla que no cabe sin deslizar: ${r} (${a} de 760)`, id); await p.setViewportSize({ width: ancho, height: alto }); }
+      if (r === 'inicio' && ancho < 600 && !zoom && await p.evaluate(() => { scrollTo(0, 0); return document.querySelector('.dk.bl').getBoundingClientRect().bottom > innerHeight - document.querySelector('.tabs').offsetHeight; })) falla('El reloj con sus cuatro botones no cabe sin deslizar', id); }
+    if (id === 'telefono') { // regresar: del teléfono y de la app
+      const en = async (r, paso) => { await p.waitForTimeout(120); const x = await p.evaluate(() => [S.view + (S.sub ? '/' + S.sub : ''), !!F]); if (x[0] !== r || x[1]) falla(`Regresar no funciona (${paso}): quedó en ${x}`, id); };
+      await ve('inicio'); await ve('salud'); await p.click('#v-salud [data-v="salud/vacunas"]'); await p.click('.row[data-a=vax]'); await p.waitForTimeout(80); await p.goBack(); await en('salud/vacunas', 'cierra la hoja'); await p.goBack(); await en('salud', 'vuelve al menú');
+      await p.click('#v-salud [data-v="salud/vacunas"]'); await p.click('.row[data-a=vax]'); await p.waitForTimeout(80); await p.evaluate(() => closeSheet()); await p.waitForTimeout(220); await p.goBack(); await en('salud', 'tras cerrar la hoja con su botón');
+      await p.click('#v-salud [data-v="salud/citas"]'); await p.click('#top .atras'); await en('salud', 'flecha'); await ve('ajustes/avisos/ntfy'); await p.click('#top .atras'); await en('ajustes/avisos', 'flecha entrando directo'); }
     await p.click('#t-inicio');
-    for (const h of HOJAS) { await p.evaluate(x => { openSheet(x); if (x === 'diaper') { F.kind = 'poo'; renderSheet(); } }, h); await p.waitForTimeout(260); await mira('hoja ' + h); if (['telefono', 'tableta'].includes(id)) await foto('hoja-' + h); await p.evaluate(() => closeSheet()); await p.waitForTimeout(200); }
+    for (const h of HOJAS) { await p.evaluate(x => { openSheet(x); if (x === 'diaper') { F.kind = 'poo'; renderSheet(); } }, h); await p.waitForTimeout(60); await mira('hoja ' + h); if (['telefono', 'tableta'].includes(id)) await foto('hoja-' + h); await p.evaluate(() => closeSheet()); }
+    await p.waitForTimeout(200);
     await cx.close(); };
   // mandamientos 7 y 10: abrir con la hoja y la letra lentas, sin y con datos guardados en el teléfono
   const carga = async guardado => {
@@ -130,10 +140,12 @@ async function revisarPantallas() {
   await cargas;
   const junta = async (n, w, h, fs_) => { const p = await b.newPage({ viewport: { width: fs_.length * (w + 12) + 12, height: h } }); await p.setContent('<body style="margin:12px;display:flex;gap:12px;background:#777;align-items:flex-start">' + fs_.map(f => path.join(dir, f + '.png')).filter(f => fs.existsSync(f)).map(f => `<img style="width:${w}px" src="data:image/png;base64,${fs.readFileSync(f).toString('base64')}">`).join('')); await p.waitForTimeout(150); await p.screenshot({ path: path.join(dir, n + '.png') }); await p.close(); console.log('  ' + path.join(dir, n + '.png')); };
   console.log('Capturas para mirar:');
-  await junta('telefono', 390, 1724, ['inicio', 'bitacora', 'salud', 'guia', 'ajustes'].map(v => 'telefono-' + v));
+  await junta('telefono', 390, 868, RAICES.map(v => 'telefono-' + v));
+  await junta('temas-de-salud', 390, 868, ['vacunas', 'medicinas', 'crecimiento', 'citas', 'urgencias'].map(v => 'telefono-salud-' + v));
+  await junta('temas-varios', 390, 868, ['inicio-medicinas', 'guia-hoy', 'guia-desarrollo', 'ajustes-avisos', 'ajustes-sincronizacion'].map(v => 'telefono-' + v));
   await junta('hojas', 390, 868, ['diaper', 'bottle', 'breast', 'med', 'temp'].map(v => 'telefono-hoja-' + v));
-  await junta('temas', 390, 1724, ['oscuro-inicio', 'noche-inicio', 'oscuro-ajustes', 'chico-inicio', 'letra-grande-inicio', 'carga-vacia']);
-  await junta('ancho', 700, 1124, ['amplio-inicio', 'amplio-ajustes', 'tableta-inicio']);
+  await junta('colores', 390, 868, ['oscuro-inicio', 'noche-inicio', 'oscuro-ajustes', 'chico-inicio', 'letra-grande-inicio', 'carga-vacia']);
+  await junta('ancho', 700, 824, ['amplio-inicio', 'amplio-ajustes', 'tableta-inicio']);
   await b.close();
 }
 (async () => {

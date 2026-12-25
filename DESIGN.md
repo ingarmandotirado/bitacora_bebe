@@ -24,12 +24,12 @@ Están en `:root`, al inicio del `<style>` de `v2/index.html`. **Está prohibido
 |---|---|
 | Espacio | `--sp-2` `--sp-4` `--sp-8` `--sp-12` `--sp-16` `--sp-24` `--sp-32` |
 | Letra | `--font` (Quicksand, única familia; mientras carga se usa una de respaldo ajustada a las mismas medidas) |
-| Tamaño | `--fs-label` 12 · `--fs-body` 14 · `--fs-text` 16 · `--fs-title` 20 · `--fs-number` 24 · `--fs-clock` 28 · `--fs-hero` 48 (en `rem`: crecen con la letra del teléfono) |
+| Tamaño | `--fs-label` 12 · `--fs-body` 14 · `--fs-text` 16 · `--fs-title` 18 · `--fs-number` 20 · `--fs-clock` 24 · `--fs-hero` 40 (en `rem`: crecen con la letra del teléfono) |
 | Peso | `--fw-text` 500 · `--fw-strong` 700 |
 | Interlineado | `--lh-one` · `--lh-tight` · `--lh-text` |
 | Esquinas | `--r-4` detalles · `--r-8` etiquetas · `--r-12` botones y campos · `--r-16` tarjetas · `--r-24` hojas · `--r-full` círculos y píldoras |
 | Borde | `--bw-1` normal · `--bw-2` con color o seleccionado |
-| Componentes | `--touch` 48 · `--icon-s` 24 · `--icon-m` 40 · `--icon-l` 56 · `--tile-s` 64 · `--tile` 88 · `--bar` 64 · `--rail` 88 |
+| Componentes | `--ctl` 36 (alto que se ve) · `--touch` 44 (alto que se toca) · `--icon-s` 20 · `--icon-m` 32 · `--icon-l` 48 · `--tile-s` 56 · `--tile` 64 · `--appbar` 52 · `--bar` 56 · `--rail` 80. De noche: `--ctl` 44, `--touch` 48, `--tile-s` 72 |
 | Columnas | `--col-s` · `--col-tab` · `--col-m` · `--col-l` (ancho mínimo antes de pasar al siguiente renglón) |
 | Anchos | `--w-page` 600 · `--w-wide` 1120 · `--w-sheet` 560 |
 | Color base | `--bg` `--surface` `--surface2` `--fg` `--muted` `--line` `--accent` `--on` (texto sobre relleno) |
@@ -44,16 +44,31 @@ Excepciones: las medidas internas de los dibujos SVG (reloj y gráficas), que so
 |---|---|---|---|---|
 | Compacto, menos de 600 | 1 | Barra abajo | 16 | Hoja que sube desde abajo |
 | Medio, 600 a 839 | 1, máximo 600 de ancho | Lateral izquierda | 24 | Ventana centrada |
-| Amplio, 840 o más | 2 en Inicio, Bitácora y Ajustes; Salud en 2 columnas | Lateral izquierda | 24, y 24 entre paneles | Ventana centrada |
+| Amplio, 840 o más | 2: en Inicio y Bitácora, dos paneles; en Salud, Guía y Ajustes, menú a la izquierda y tema a la derecha | Lateral izquierda | 24, y 24 entre paneles | Ventana centrada |
 
 - Primero se diseña para 390 px y luego se adapta. Debe funcionar desde 360.
 - Se decide por el ancho disponible, no por el tipo de aparato. Las funciones son las mismas en todos.
 - En 360 px o menos, las etiquetas de pestañas y accesos bajan a `--fs-label`.
-- Un panel es un `<div class="pane">`: en el teléfono se leen uno tras otro.
+- Un panel es un `<div class="pane">`.
+
+### Pantallas
+
+La app se recorre por pantallas, no deslizando: **dos toques antes que una página larga**.
+
+- Cada pestaña es una portada corta. Salud, Guía y Ajustes son menús de renglones (`fila()` dentro de `lista()`) con el dato de hoy a la derecha; cada tema se abre en su propia pantalla.
+- **Todo cabe sin deslizar en 390 × 760.** Excepciones: la lista de registros y la lectura de la Guía (`LARGAS` en el revisor). Si algo no cabe: primero se quita, luego se separa en segmentos (`segm()`), luego se pliega por partes (`gPl()`, abierta solo la que toca) y al final se hace otra pantalla.
+- Una pantalla nueva se declara en `PANT` (título y contenido) con su ruta, por ejemplo `ajustes/avisos/ntfy`. Máximo tres niveles.
+- La barra superior muestra el título y, dentro de un tema, la flecha de regresar. El botón de regresar del teléfono hace lo mismo y, si hay una hoja abierta, la cierra.
+- Entrar desliza desde la derecha, regresar desde la izquierda, cambiar de pestaña solo aparece. Menos de 250 ms.
+- Hoja para **registrar o editar**; pantalla para **consultar o configurar**.
+- Los renglones de una lista van juntos en una sola superficie (`.li`), separados por una línea; no son tarjetas sueltas. Las tarjetas no llevan borde.
+- Iconos: de línea (Lucide, `ico()`) para navegar; emoji solo para los tipos de registro.
+- El encabezado no anuncia lo normal. Si se pierde la conexión o el teléfono no está conectado, aparece una franja (`.tira`) que lleva a Sincronización.
+- Instalada desde `manifest.webmanifest`, abre sin la barra del navegador.
 
 ## 4. Espacio y agrupación
 
-- Dentro de un componente: 4 a 8. Entre elementos de un grupo: 8. Relleno de tarjeta: 16. Entre tarjetas: 16. Antes de un título de sección: 24.
+- Dentro de un componente: 4 a 8. Entre elementos de un grupo: 8. Relleno de tarjeta: 16. Entre tarjetas: 12 (8 en Inicio).
 - Siempre hay más aire entre grupos que dentro de un grupo.
 - Se agrupa primero con espacio; el borde o la tarjeta, solo si contiene algo distinto o tocable.
 
@@ -66,7 +81,7 @@ Excepciones: las medidas internas de los dibujos SVG (reloj y gráficas), que so
 
 ## 6. Jerarquía
 
-1. Qué hacer ahora (tarjeta «Ahora»). 2. Reloj y botones de registro. 3. Lo que sigue hoy. 4. Resúmenes.
+Inicio: 1. Avisos graves, completos. 2. Qué hacer ahora. 3. Reloj y botones de registro. 4. Lo pendiente de hoy, un dato por casilla. Los resúmenes y la lista viven en Bitácora.
 - El reloj con sus cuatro botones cabe en la primera pantalla sin deslizar. De noche van antes los botones rápidos.
 - Un solo botón principal (relleno) por bloque.
 - Como máximo tres tamaños de letra por tarjeta. Primero se destaca con peso, después con tamaño.
@@ -75,7 +90,7 @@ Excepciones: las medidas internas de los dibujos SVG (reloj y gráficas), que so
 
 ## 7. Legibilidad y toque
 
-- Zona de toque de 48 × 48 o más, aunque el botón se vea más chico.
+- Los controles se ven compactos (`--ctl`, 36) y se tocan en 44 × 44 o más (`--touch`): la diferencia la da un `::after` invisible. 44 es el mínimo de Apple; de noche sube a 48.
 - Contraste de 4.5:1 en texto y 3:1 en texto grande, en los temas claro, oscuro y noche. Los rellenos claros llevan letra oscura.
 - El color nunca es la única señal: siempre va con texto o icono.
 - Con la letra 30 % más grande nada se corta ni se encima: las filas pasan a otro renglón.
@@ -98,10 +113,10 @@ Lista «How to unslop your UI, parte 1», de @gkurttech. El original solo da los
 | 9 | Estudia apps reales | Antes de una pantalla común, mira cómo la resuelven dos apps de bebés y anota qué se toma. | Ninguna | No |
 | 10 | Un solo esqueleto | `esqueleto()` es la única pantalla de carga: forma de Inicio, sin texto ni animación. Con datos guardados se muestran esos datos. Si falla, `sinDatos()` lo dice; nunca se piden datos que quizá ya existen. | Ninguna | Sí |
 
-**Mandamiento 9, lo tomado hasta hoy.** Huckleberry, según su ficha y reseñas, no por uso directo: registro de un toque, última toma y último pañal a la vista, modo noche y categorías que se apagan. Todo eso ya está en la app.
+**Mandamiento 9, lo tomado hasta hoy.** Huckleberry, según su ficha y reseñas, no por uso directo: registro de un toque, última toma y último pañal a la vista, modo noche y categorías que se apagan. Todo eso ya está en la app. De Nara, también por su ficha: interfaz limpia y tendencias aparte del registro; por eso Resumen y Semana son segmentos propios. El patrón de menú y detalle sale de la [guía de lista y detalle de Android](https://developer.android.com/develop/adaptive-apps/guides/list-detail): en pantalla chica se ve una cosa a la vez y regresar vuelve a la lista.
 
 **Fuentes.** Reglas: [Suede, unslop UI](https://skills.suedeai.ai/skills/suede-unslop-ui.html) · [Supercharge, señales de diseño genérico](https://supercharge.design/blog/60-signs-of-ai-slop-in-ui-design). 3: [ventanas anidadas](https://smart-interface-design-patterns.com/articles/the-case-against-nested-modals/). 4: [NN/g, las 3 C del texto](https://www.nngroup.com/articles/3-cs-microcopy/). 7: [web.dev, saltos de pantalla](https://web.dev/articles/optimize-cls). 8: [zona de toque](https://ishadeed.com/article/clickable-area/). 9: [Huckleberry](https://apps.apple.com/mx/app/id1169136078). 10: [NN/g, esqueletos](https://www.nngroup.com/articles/skeleton-screens/). El límite de 40 palabras es de este proyecto.
 
 ## 9. Revisión
 
-`node .claude/skills/diseno-frontend/scripts/revisar.js` comprueba tokens, letra, contraste, toque, alineación, separaciones, textos cortados, desbordes y los mandamientos marcados «Sí», en 8 combinaciones de ancho y tema, y abre la app con conexión lenta. Deja capturas y después hay que **mirarlas**: el revisor no juzga la belleza, la jerarquía ni los mandamientos 4, 5 y 9.
+`node .claude/skills/diseno-frontend/scripts/revisar.js` comprueba tokens, letra, contraste, toque, alineación, separaciones, textos cortados, desbordes y los mandamientos marcados «Sí», en todas las pantallas y 8 combinaciones de ancho y tema. También comprueba que cada pantalla quepa sin deslizar, que tenga flecha de regresar, que el botón de regresar del teléfono funcione y cómo abre con conexión lenta. Deja capturas y después hay que **mirarlas**: el revisor no juzga la belleza, la jerarquía ni los mandamientos 4, 5 y 9.
