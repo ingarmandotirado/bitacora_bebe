@@ -330,44 +330,44 @@ label.chk input{width:var(--icon-s);height:var(--icon-s);accent-color:var(--acce
 .dpie .duda::after{content:"";position:absolute;inset:calc((var(--ctl) - var(--touch)) / 2)}
 .dwrap svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .dtrack{fill:none;stroke:var(--surface2)}
-.dedge{fill:none;stroke:var(--line);stroke-width:1}
-.dtk{stroke:var(--muted);opacity:.45}
+.dtk{fill:var(--muted);opacity:.5}
 .dlab{font:800 12px var(--font);fill:var(--muted)}
-.dref{fill:var(--muted);opacity:.28}
-.ds{cursor:pointer}
-.ds.n{fill:var(--c-night)}
-.ds.d{fill:var(--c-nap)}
-.ds.old,.dbadge.old,.dem.old{opacity:.38}
+.dref{fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;opacity:.3}
+.ds{fill:var(--cs);stroke:var(--cs);stroke-width:6;stroke-linejoin:round;pointer-events:none}
+.ds.n{--cs:var(--c-night)}
+.ds.d{--cs:var(--c-nap)}
+.ds.old,.dbadge.old{opacity:.38}
 .dem{dominant-baseline:central;text-anchor:middle;pointer-events:none}
-.dbg{stroke-width:3;fill:var(--surface)}
+.dbg{stroke-width:2;fill:var(--surface)}
 .dbg.b{stroke:var(--c-breast)}.dbg.o{stroke:var(--c-bottle)}.dbg.p{stroke:var(--c-bath)}.dbg.c{stroke:var(--c-poo)}
-.dbg.dsel{stroke:var(--fg);stroke-width:3.5}
+.dbg.dsel{stroke:var(--fg);stroke-width:3}
 .dcnt{fill:var(--fg);pointer-events:none}.dcntt{font:800 11.5px var(--font);fill:var(--surface);dominant-baseline:central;text-anchor:middle;pointer-events:none}
 .dbadge{cursor:pointer}
-.ds.live{fill:var(--c-sleep);stroke:var(--fg);stroke-width:2;stroke-dasharray:5 3;animation:dpulse 2s ease-in-out infinite}
+.ds.live{--cs:var(--c-sleep);animation:dpulse 2s ease-in-out infinite}
 @keyframes dpulse{50%{opacity:.6}}
-.ds.sel,.dsel{stroke:var(--fg);stroke-width:3}
-.daw{opacity:.9}
+.ds.sel{stroke:var(--fg)}
+.dsel{stroke:var(--fg);stroke-width:3}
 .daw.good{fill:var(--ok)}
 .daw.mid{fill:var(--warn)}
 .daw.hi{fill:var(--bad)}
 .daw.none{fill:var(--muted)}
 .dwin{fill:var(--warn)}
-.dsweet{fill:var(--surface);stroke:var(--warn);stroke-width:2.5;pointer-events:none}
+.dsweet{fill:var(--surface);stroke:var(--warn);stroke-width:2;pointer-events:none}
 .dhit{fill:transparent;cursor:pointer}
 .dnext{fill:var(--surface);stroke:var(--fg);stroke-width:2;stroke-dasharray:3 2.5;cursor:pointer;opacity:.85}
 .dnext.late{stroke:var(--bad);fill:color-mix(in srgb,var(--bad) 18%,var(--surface))}
 .dnow{stroke:var(--fg);stroke-width:2.5;stroke-linecap:round;pointer-events:none}
 .dnowc{fill:var(--fg);pointer-events:none}
 .dc{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
-.dc>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--sp-2);max-width:32%}
+.dc>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--sp-2);max-width:var(--hueco,100%)}
 .dc .k{font-size:var(--fs-label);font-weight:var(--fw-strong);line-height:var(--lh-tight)}
 .dc .k.good{color:var(--ok-t)}.dc .k.mid{color:var(--warn-t)}.dc .k.hi{color:var(--bad-t)}.dc .k.sleep{color:var(--c-sleep)}.dc .k.none{color:var(--muted)}
-.dc b{font:var(--fw-strong) var(--fs-title)/var(--lh-tight) var(--font);white-space:nowrap}
+.dc b{font:var(--fw-strong) var(--fs-clock)/var(--lh-tight) var(--font);white-space:nowrap}
 .dc small{font-size:var(--fs-label);font-weight:var(--fw-text);color:var(--muted);line-height:var(--lh-tight)}
+.dc strong{font:var(--fw-strong) var(--fs-body)/var(--lh-tight) var(--font);white-space:nowrap}
 .dnf{align-self:center;font-weight:var(--fw-strong);font-size:var(--fs-body);padding:var(--sp-4) var(--sp-12);border-radius:var(--r-full);background:color-mix(in srgb,var(--c-breast) 14%,var(--surface));cursor:pointer}
 .dnf.hi{background:color-mix(in srgb,var(--bad) 16%,var(--surface));color:var(--bad-t)}
-.dk{position:absolute;display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);width:24%;padding:0;z-index:2}
+.dk{position:absolute;display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);width:20%;padding:0;z-index:2}
 .dk.tl{top:0;left:0}.dk.tr{top:0;right:0}.dk.bl{bottom:0;left:0}.dk.br{bottom:0;right:0}
 .dk .ic{width:var(--icon-l);height:var(--icon-l);border-radius:var(--r-full);background:color-mix(in srgb,var(--c) 20%,var(--surface));border:var(--bw-2) solid var(--c);display:grid;place-items:center;font-size:var(--fs-number);transition:transform .1s}
 .dk:active .ic{transform:scale(.92)}
@@ -487,7 +487,6 @@ input:not([type=checkbox]):not([type=radio]){min-height:var(--touch)}
 .grab{flex:none}
 .choice .e{padding:var(--sp-4) var(--sp-8);border-radius:var(--r-full)}
 .choice.on .e{background:color-mix(in srgb,var(--surface) 80%,transparent)}
-.dc small{white-space:pre-line}
 
 /* ===== pantallas: menú corto → tema ===== */
 .ico{width:var(--icon-s);height:var(--icon-s);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -2296,9 +2295,9 @@ function dialHtml() {
   const lb = lastOf('breast'), lbo = lastOf('bottle'), ld = lastOf('diaper');
   const next = lb ? ((lb.first || lb.side) === 'L' ? 'R' : (lb.first || lb.side) === 'R' ? 'L' : null) : null;
   const nf = a.breast ? null : nextFeed(now);
-  let k, big, sub;
+  let k, big, sub, rango = '';
   if (st.k === 'sleep') { k = 'Dormido'; big = dShort((now - st.a.t) / MIN); sub = 'desde ' + fmtT(st.a.t); }
-  else if (st.ls) { k = st.k === 'good' ? 'En rango' : st.k === 'mid' ? 'Busca señales' : st.k === 'hi' ? 'Ventana superada' : 'Despierto'; big = dShort(st.aw); const ss = sweetSpot(); sub = ss ? 'siesta ideal\n' + fmtT(ss.from) + '\u2060–\u2060' + fmtT(ss.to) : 'desde ' + fmtT(st.ls.end); }
+  else if (st.ls) { k = st.k === 'good' ? 'En rango' : st.k === 'mid' ? 'Busca señales' : st.k === 'hi' ? 'Ventana superada' : 'Despierto'; big = dShort(st.aw); const ss = sweetSpot(); sub = ss ? 'Siesta ideal' : 'desde ' + fmtT(st.ls.end); if (ss) rango = fmtT(ss.from) + '\u2060–\u2060' + fmtT(ss.to); }
   else { k = 'Sin sueño registrado'; big = '—'; sub = 'Toca Sueño para empezar'; }
   const late = nf && nf.due && now >= nf.due;
   const fc = a.breast || late ? null : feedForecast(now);
@@ -2308,7 +2307,7 @@ function dialHtml() {
   return `<div class="card dial">
   <div class="dwrap">
     <svg id="d-ring" role="img" aria-label="Reloj de las últimas 24 horas"></svg>
-    <div class="dc"><div><span class="k ${st.k}">${esc(k)}</span><b>${esc(big)}</b><small>${esc(sub)}</small></div></div>
+    <div class="dc"><div><span class="k ${st.k}">${esc(k)}</span><b>${esc(big)}</b><small>${esc(sub)}</small>${rango ? `<strong>${rango}</strong>` : ''}</div></div>
     ${corner('tl', 'breast', !!a.breast, a.breast ? 'Lactando' : 'Pecho', a.breast ? 'lado ' + sideName(a.breast.side) : next ? 'sigue ' + (next === 'L' ? 'izq.' : 'der.') : ago(lb))}
     ${corner('tr', 'bottle', false, 'Biberón', ago(lbo))}
     ${corner('bl', 'diaper', false, 'Pañal', ago(ld))}
@@ -2339,43 +2338,54 @@ function dialDetail() {
 function drawDial() {
   const s = $('#d-ring'); if (!s) return; const W = s.clientWidth, H = s.clientHeight; if (!W || !H) return;
   const now = Date.now(), from = now - DAY, mid = parseKey(todayKey()), st = dState();
-  const cx = W / 2, cy = H / 2, R = Math.max(66, Math.min(W, H) * 0.27), r0 = R * 0.7, oF = R + 17, oD = R + 41, bF = Math.max(12, R * 0.15), bD = Math.max(11, R * 0.14);
+  // aro fino: la pista mide 6 y lo dormido o despierto, 12; tomas y pañales giran por fuera
+  const cx = W / 2, cy = H / 2, R = Math.max(80, Math.min(W * 0.285, H * 0.33)), r0 = R - 12, rm = R - 6, bF = Math.min(16, Math.max(12, R * 0.13)), bD = bF - 1, oF = R + bF + 4, oD = oF + bF + bD - 1;
+  s.parentNode.style.setProperty('--hueco', Math.round((r0 - 10) * 1.76) + 'px');
   const pt = (r, h) => { const a = h / 24 * Math.PI * 2 - Math.PI / 2; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
   const band = (ra, rb, t0, t1, attrs) => { // t en ms, puede cruzar la medianoche
     if (t1 - t0 < 60000) return ''; const h0 = gHour(t0); let h1 = h0 + (t1 - t0) / 3600000; h1 = Math.min(h1, h0 + 23.99);
     const parts = h1 > 24 ? [[h0, 24], [0, h1 - 24]] : [[h0, h1]];
     return parts.map(p => `<path ${attrs} d="${gArc(cx, cy, ra, rb, p[0], p[1])}"/>`).join('');
   };
-  let o = `<circle class="dtrack" cx="${cx}" cy="${cy}" r="${(R + r0) / 2}" stroke-width="${R - r0}"/><circle class="dedge" cx="${cx}" cy="${cy}" r="${R}"/><circle class="dedge" cx="${cx}" cy="${cy}" r="${r0}"/>`;
-  const auto = gAuto(); if (auto != null) GST[auto].sl.forEach(x => { const a = x[0] % 24, b = a + (x[1] - x[0]); (b > 24 ? [[a, 24], [0, b - 24]] : [[a, b]]).forEach(p => { o += `<path class="dref" d="${gArc(cx, cy, r0 - 8, r0 - 4, p[0], p[1])}"/>`; }); });
-  for (let h = 0; h < 24; h++) { const [a, b] = pt(r0 - 1, h), [c, d] = pt(r0 + (h % 6 ? 4 : 8), h); o += `<line class="dtk" x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke-width="${h % 6 ? 1 : 1.6}"/>`; }
+  const arco = (r, h0, h1) => { const [a, b] = pt(r, h0), [c, d] = pt(r, h1); return `M${a.toFixed(1)} ${b.toFixed(1)}A${r} ${r} 0 ${h1 - h0 > 12 ? 1 : 0} 1 ${c.toFixed(1)} ${d.toFixed(1)}`; };
+  let o = `<circle class="dtrack" cx="${cx}" cy="${cy}" r="${rm}" stroke-width="6"/>`;
+  const auto = gAuto(); if (auto != null) GST[auto].sl.forEach(x => { const a = x[0] % 24, b = a + (x[1] - x[0]); o += `<path class="dref" d="${arco(r0 - 6, a + 0.1, b - 0.1)}"/>`; });
+  for (let h = 0; h < 24; h += 3) { const [x, y] = pt(rm, h); o += `<circle class="dtk" cx="${x}" cy="${y}" r="1.5"/>`; }
   const items = dialItems();
   if (st.ls && st.k !== 'sleep') {
-    o += band(r0 + 1, R - 1, Math.max(st.ls.end, from), now, `class="daw ${st.k}"`);
-    if (st.ww) o += band(R - 6, R, st.ls.end + st.ww[0] * MIN, st.ls.end + st.ww[1] * MIN, 'class="dwin"');
-    const ss = sweetSpot(); if (ss) { const [x, y] = pt((R + r0) / 2, gHour(ss.at)); o += `<circle class="dsweet" cx="${x}" cy="${y}" r="13"/><text class="dem" x="${x}" y="${y}" font-size="17">⭐</text>`; }
+    o += band(rm - 3, rm + 3, Math.max(st.ls.end, from), now, `class="daw ${st.k}"`);
+    if (st.ww) o += band(rm - 3, rm + 3, Math.max(now, st.ls.end + st.ww[0] * MIN), st.ls.end + st.ww[1] * MIN, 'class="dwin"');
   }
-  items.filter(e => e.type === 'sleep').forEach(e => { const old = e.end <= mid; o += band(r0 + 1, R - 1, Math.max(e.t, from), Math.min(e.end, now), `class="ds ${sleepKind(e.t) === 'Siesta' ? 'd' : 'n'}${old ? ' old' : ''}${D.sel === e.id ? ' sel' : ''}" data-a="dsel" data-v="${esc(e.id)}"`); });
-  if (st.k === 'sleep') o += band(r0 + 1, R - 1, Math.max(st.a.t, from), now, `class="ds live${D.sel === '_live' ? ' sel' : ''}" data-a="dsel" data-v="_live"`);
-  const slEmo = (t0, t1, old) => { if (t1 - t0 < 55 * MIN) return; const [x, y] = pt((R + r0) / 2, gHour(t0 + (t1 - t0) / 2)); o += `<text class="dem${old ? ' old' : ''}" x="${x}" y="${y}" font-size="${Math.round(Math.min(20, (R - r0) * 0.72))}">🌙</text>`; };
-  items.filter(e => e.type === 'sleep').forEach(e => slEmo(Math.max(e.t, from), Math.min(e.end, now), e.end <= mid));
-  if (st.k === 'sleep') slEmo(Math.max(st.a.t, from), now, false);
+  const franja = (t0, t1, cls, id) => { t0 = Math.max(t0, from); const m = Math.min(3 / rm * 12 / Math.PI * 3600000, (t1 - t0) / 3); // el trazo redondea las puntas sin alargar la hora
+    o += band(r0 + 3, R - 3, t0 + m, t1 - m, `class="ds ${cls}"`) + band(r0 - 12, R + 3, t0, t1, `class="dhit" data-a="dsel" data-v="${esc(id)}"`); };
+  items.filter(e => e.type === 'sleep').forEach(e => { const old = e.end <= mid; franja(e.t, Math.min(e.end, now), `${sleepKind(e.t) === 'Siesta' ? 'd' : 'n'}${old ? ' old' : ''}${D.sel === e.id ? ' sel' : ''}`, e.id); });
+  if (st.k === 'sleep') franja(st.a.t, now, 'live' + (D.sel === '_live' ? ' sel' : ''), '_live');
+  const ss = st.ls && st.k !== 'sleep' && sweetSpot(); if (ss) { const [x, y] = pt(rm, gHour(ss.at)); o += `<circle class="dsweet" cx="${x}" cy="${y}" r="10"/><text class="dem" x="${x}" y="${y}" font-size="12">⭐</text>`; }
+  const puestos = [], libre = (x, y, d) => puestos.every(p => Math.hypot(p[0] - x, p[1] - y) >= p[2] + d); // para no encimar
+  const nf = activeOf('breast') ? null : nextFeed(now), hayNf = nf && nf.due && nf.due > now - 6 * 3600000 && nf.due < now + 20 * 3600000;
+  if (hayNf) puestos.push([...pt(oF, gHour(nf.due)), bF]);
+  const marco = s.getBoundingClientRect(), esq = [...s.parentNode.querySelectorAll('.dk>span')].map(e => { const q = e.getBoundingClientRect(); return [q.left - marco.left, q.top - marco.top, q.right - marco.left, q.bottom - marco.top]; });
+  const topa = (x, y, d) => esq.some(q => Math.hypot(Math.max(q[0] - x, 0, x - q[2]), Math.max(q[1] - y, 0, y - q[3])) < d + 1);
+  const fuera = h => { // segunda vuelta: si topa con un botón de la esquina, se corre junto a su toma (menos de 1 h) o se acerca al aro
+    let mejor = pt(oD, h), costo = Infinity;
+    for (let dr = 0; dr <= oD - oF; dr += 3) for (let dh = -0.9; dh < 0.95; dh += 0.1) { const q = pt(oD - dr, h + dh), c = dr + Math.abs(dh) * 25; if (c < costo && !topa(...q, bD) && libre(...q, bD - 5)) { mejor = q; costo = c; } }
+    return mejor; };
   const badges = (list, r, rad, emo, cls) => { // list: más antiguos primero
     const gap = (2 * rad + 2) / r * 12 / Math.PI, groups = []; // horas mínimas entre insignias para no encimarse
     list.forEach(e => { const g = groups[groups.length - 1], h = gHour(e.t); if (g && Math.abs(h - g.h) < gap && e.t - g.items[g.items.length - 1].t < 3 * 3600000) { g.items.push(e); } else groups.push({ h, items: [e] }); });
     groups.forEach(g => {
-      const last = g.items[g.items.length - 1], ids = g.items.map(e => e.id), [x, y] = pt(r, gHour(last.t)), old = last.t < mid ? ' old' : '', on = ids.includes(D.sel) ? ' dsel' : '';
+      const last = g.items[g.items.length - 1], ids = g.items.map(e => e.id), cerca = pt(oF, gHour(last.t)), [x, y] = rad === bF || libre(...cerca, rad) ? cerca : fuera(gHour(last.t)), old = last.t < mid ? ' old' : '', on = ids.includes(D.sel) ? ' dsel' : '';
+      puestos.push([x, y, rad]);
       o += `<g class="dbadge${old}" data-a="dsel" data-v="${esc(ids.join(','))}"><circle class="dhit" cx="${x}" cy="${y}" r="${rad + 7}"/><circle class="dbg ${cls(g.items)}${on}" cx="${x}" cy="${y}" r="${rad}"/><text class="dem" x="${x}" y="${y}" font-size="${Math.round(rad * 1.3)}">${emo(g.items)}</text>`;
       if (g.items.length > 1) { const [cx2, cy2] = [x + rad * 0.78, y - rad * 0.78]; o += `<circle class="dcnt" cx="${cx2}" cy="${cy2}" r="8.5"/><text class="dcntt" x="${cx2}" y="${cy2}">${g.items.length}</text>`; }
       o += `</g>`;
     });
   };
   badges(items.filter(e => e.type === 'breast' || e.type === 'bottle').reverse(), oF, bF, () => '🍼', () => 'o');
-  badges(items.filter(e => e.type === 'diaper').reverse(), oD, bD, g => g.some(e => e.poo) ? '💩' : '💧', g => g.some(e => e.poo) ? 'c' : 'p');
-  const nf = activeOf('breast') ? null : nextFeed(now);
-  if (nf && nf.due && nf.due > now - 6 * 3600000 && nf.due < now + 20 * 3600000) { const [x, y] = pt(oF, gHour(nf.due)); o += `<g data-a="dsel" data-v="_next"><circle class="dhit" cx="${x}" cy="${y}" r="${bF + 7}"/><circle class="dnext${now >= nf.due ? ' late' : ''}${D.sel === '_next' ? ' dsel' : ''}" cx="${x}" cy="${y}" r="${bF}"/><text class="dem" x="${x}" y="${y}" font-size="${Math.round(bF * 1.2)}">⏰</text></g>`; }
-  const [ax, ay] = pt(r0 - 10, gHour(now)), [bx, by] = pt(oD + bD + 2, gHour(now)); o += `<line class="dnow" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}"/><circle class="dnowc" cx="${bx}" cy="${by}" r="3.5"/>`;
-  [0, 6, 12, 18].forEach(h => { const [x, y] = pt(oD + bD + 12, h); o += `<text class="dlab" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle">${h} h</text>`; });
+  badges(items.filter(e => e.type === 'diaper').reverse(), oF, bD, g => g.some(e => e.poo) ? '💩' : '💧', g => g.some(e => e.poo) ? 'c' : 'p');
+  if (hayNf) { const [x, y] = pt(oF, gHour(nf.due)); o += `<g data-a="dsel" data-v="_next"><circle class="dhit" cx="${x}" cy="${y}" r="${bF + 7}"/><circle class="dnext${now >= nf.due ? ' late' : ''}${D.sel === '_next' ? ' dsel' : ''}" cx="${x}" cy="${y}" r="${bF}"/><text class="dem" x="${x}" y="${y}" font-size="${Math.round(bF * 1.2)}">⏰</text></g>`; }
+  const [ax, ay] = pt(r0 - 5, gHour(now)), [bx, by] = pt(R + 3, gHour(now)); o += `<line class="dnow" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}"/><circle class="dnowc" cx="${ax}" cy="${ay}" r="4"/>`;
+  [0, 6, 12, 18].forEach(h => { const p = [oF - 2, oD, oD + bD + 8].map(q => pt(q, h)).find(q => libre(...q, 11) && q[1] > 5 && q[1] < H - 5 && q[0] > 12 && q[0] < W - 12); if (!p) return; const [x, y] = p; o += `<text class="dlab" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle">${h} h</text>`; });
   s.innerHTML = o;
   const tot = items.filter(e => e.type === 'sleep').reduce((a, e) => a + (Math.min(e.end, now) - Math.max(e.t, from)), 0) + (st.k === 'sleep' ? now - Math.max(st.a.t, from) : 0);
   s.setAttribute('aria-label', 'Últimas 24 horas: ' + durTxt(tot / MIN) + ' de sueño, ' + items.filter(e => e.type === 'breast' || e.type === 'bottle').length + ' tomas y ' + items.filter(e => e.type === 'diaper').length + ' pañales');
@@ -2665,7 +2675,7 @@ function pendientes() {
 const suplementos = () => { const t0 = parseKey(todayKey()); return ((S.meta.prefs || {}).supps || ['Vitamina D']).map(n => [n, events().find(e => e.type === 'med' && norm(e.name) === norm(n) && e.t >= t0)]); };
 const suppHtml = () => `<div class="card"><div class="supps">${suplementos().map(([n, g]) => `<button class="supp ${g ? 'done' : ''}" data-a="supp" data-v="${esc(n)}">${g ? '✅' : '◻️'} ${esc(n)}${g ? ' · ' + fmtT(g.t) : ''}</button>`).join('')}</div></div>`;
 const leyenda = () => `<div class="card gtxt"><p>Son sus últimas 24 horas. Toca una toma, un pañal o una franja de sueño para ver su detalle o editarlo.</p>
-  <ul class="ley"><li><i>🍼</i>Toma, de pecho o biberón</li><li><i>💧</i>Pipí</li><li><i>💩</i>Popó</li><li><i class="q" style="--c:var(--c-night)"></i>Sueño de noche</li><li><i class="q" style="--c:var(--c-nap)"></i>Siesta</li><li><i>⭐</i>Siesta ideal</li><li><i>⏰</i>Próxima toma</li><li><i class="q" style="--c:var(--ok)"></i>Despierto, en rango</li><li><i class="q" style="--c:var(--warn)"></i>Cansándose</li><li><i class="q" style="--c:var(--bad)"></i>Pasado de cansancio</li></ul></div>`;
+  <ul class="ley"><li><i>🍼</i>Toma, de pecho o biberón</li><li><i>💧</i>Pipí</li><li><i>💩</i>Popó</li><li><i class="q" style="--c:var(--c-night)"></i>Sueño de noche</li><li><i class="q" style="--c:var(--c-nap)"></i>Siesta</li><li><i>⭐</i>Siesta ideal</li><li><i class="q" style="--c:var(--fg)"></i>Ahora</li><li><i>⏰</i>Próxima toma</li><li><i class="q" style="--c:var(--ok)"></i>Despierto, en rango</li><li><i class="q" style="--c:var(--warn)"></i>Cansándose</li><li><i class="q" style="--c:var(--bad)"></i>Pasado de cansancio</li></ul></div>`;
 
 /* --- Bitácora --- */
 const segm = (a, cur, ops) => `<div class="seg" role="group">${ops.map(([v, l]) => `<button class="${cur === v ? 'on' : ''}" data-a="${a}" data-v="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>`;

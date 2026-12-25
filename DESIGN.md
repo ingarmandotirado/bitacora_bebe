@@ -83,6 +83,7 @@ La app se recorre por pantallas, no deslizando: **dos toques antes que una pági
 
 Inicio: 1. Avisos graves, completos. 2. Qué hacer ahora. 3. Reloj y botones de registro. 4. Lo pendiente de hoy, un dato por casilla. Los resúmenes y la lista viven en Bitácora.
 - El reloj con sus cuatro botones cabe en la primera pantalla sin deslizar. De noche van antes los botones rápidos.
+- El reloj es un aro fino: la pista y el rato despierto miden 6; el sueño, 12, para que se distinga por grosor y no solo por color. El centro es para leer: estado, tiempo y siesta ideal, sin tocar el aro. Tomas y pañales van por fuera; si dos coinciden, el pañal pasa a una segunda vuelta y nunca tapa los botones de las esquinas.
 - Un solo botón principal (relleno) por bloque.
 - Como máximo tres tamaños de letra por tarjeta. Primero se destaca con peso, después con tamaño.
 - Las explicaciones largas van plegadas en `details.more`.

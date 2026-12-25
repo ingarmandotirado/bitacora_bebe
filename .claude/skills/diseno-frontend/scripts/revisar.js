@@ -19,7 +19,7 @@ function revisarCodigo() {
   const CRUDO = /(?<![\w#.-])-?\d*\.?\d+(?:px|rem|em|pt)\b|#[0-9a-f]{3,8}\b|\b(?:rgb|hsl)a?\(/i;
   const VISUAL = /^(?:font|line-height|letter-spacing|padding|margin|gap|row-gap|column-gap|border|outline|width|height|min-|max-|flex|grid-template|top|left|right|bottom|inset|box-shadow|color|background|transform|columns)/;
   // dibujos SVG: sus medidas son unidades del dibujo, no de la pantalla
-  const SVG = /^(?:\.chart text|\.gfig|\.dlab|\.dcnt|\.dbg|\.dedge|\.dnext|\.dnow|\.dsweet|\.dtk|\.dref|\.ds\b)/;
+  const SVG = /^(?:\.chart text|\.gfig|\.dlab|\.dcnt|\.dbg|\.dnext|\.dnow|\.dsweet|\.dtk|\.dref|\.ds\b)/;
   const revisar = (decls, base, sel) => { for (const m of decls.matchAll(/([\w-]+)\s*:\s*([^;]+)/g)) {
     const [, prop, val] = m, donde = lineaDe(base + m.index); if (prop.startsWith('--') || !VISUAL.test(prop)) continue;
     const v = val.replace(/env\([^)]*\)/g, '').replace(/\b0(?:px)?\b(?![.\d])/g, '');
@@ -111,6 +111,9 @@ async function revisarPantallas() {
     for (const r of rutas) { await ve(r); await mira(r); if (id === 'telefono' || RAICES.includes(r)) await foto(r); const raiz = RAICES.includes(r), cab = ancho < 600 || r.startsWith('inicio');
       if (!raiz && cab && !await p.locator('#top .atras').count()) falla('Pantalla sin botón de regresar: ' + r, id);
       if (id === 'telefono' && !LARGAS.test(r)) { await p.setViewportSize({ width: 390, height: 760 }); const a = await p.evaluate(() => document.documentElement.scrollHeight); if (a > 760) falla(`Pantalla que no cabe sin deslizar: ${r} (${a} de 760)`, id); await p.setViewportSize({ width: ancho, height: alto }); }
+      if (r === 'inicio') (await p.evaluate(() => { drawDial(); const t = document.querySelector('.dtrack'), c = t.getBoundingClientRect(), x = c.x + c.width / 2, y = c.y + c.height / 2, ri = t.getAttribute('r') - 13, caja = e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }, out = [];
+        document.querySelectorAll('.dc>div>*').forEach(e => { const q = caja(e); if (Math.max(...[[q.left, q.top], [q.right, q.top], [q.left, q.bottom], [q.right, q.bottom]].map(a => Math.hypot(a[0] - x, a[1] - y))) > ri) out.push('Texto que toca el aro del reloj: ' + e.textContent); });
+        document.querySelectorAll('#d-ring .dbg,#d-ring .dnext').forEach(b => { const k = b.getBoundingClientRect(), r = k.width / 2, bx = k.x + r, by = k.y + r; document.querySelectorAll('.dk>span').forEach(e => { const q = caja(e); if (Math.hypot(Math.max(q.left - bx, 0, bx - q.right), Math.max(q.top - by, 0, by - q.bottom)) < r - 3) out.push('Registro del reloj encima de: ' + e.textContent); }); }); return out; })).forEach(m => falla(m, id));
       if (r === 'inicio' && ancho < 600 && !zoom && await p.evaluate(() => { scrollTo(0, 0); return document.querySelector('.dk.bl').getBoundingClientRect().bottom > innerHeight - document.querySelector('.tabs').offsetHeight; })) falla('El reloj con sus cuatro botones no cabe sin deslizar', id); }
     if (id === 'telefono') { // regresar: del teléfono y de la app
       const en = async (r, paso) => { await p.waitForTimeout(120); const x = await p.evaluate(() => [S.view + (S.sub ? '/' + S.sub : ''), !!F]); if (x[0] !== r || x[1]) falla(`Regresar no funciona (${paso}): quedó en ${x}`, id); };
