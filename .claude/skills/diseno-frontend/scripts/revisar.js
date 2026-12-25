@@ -36,6 +36,15 @@ function revisarCodigo() {
   for (const m of css.matchAll(/([^{}]+)\{[^{}]*border-(?:left|inline-start)(?:-\w+)?:\s*(?!0)([^;}]+)/g)) if (!/var\(--line\)/.test(m[2])) falla(`Mandamiento 1, borde izquierdo de color: ${m[1].trim().slice(0, 40)}`, lineaDe(marca + m.index));
   if ((html.match(/aria-modal/g) || []).length > 1) falla('Mandamiento 3: hay más de una ventana (aria-modal); debe existir solo #sheet', path.basename(ARCHIVO));
   if (/(?<![\w.])(?:confirm|prompt|alert)\(/.test(html.slice(fin))) falla('Mandamiento 3: usa confirm/prompt/alert del navegador', path.basename(ARCHIVO));
+  // mandamientos 11 a 20
+  const limpio = css.replace(/\/\*[\s\S]*?\*\//g, c => ' '.repeat(c.length));
+  for (const m of limpio.matchAll(/(?:linear|radial|conic)-gradient\(|text-shadow|backdrop-filter|blur\(|drop-shadow/g)) falla(`Mandamiento 11, degradado o brillo: ${m[0]}`, lineaDe(marca + m.index));
+  for (const m of limpio.matchAll(/box-shadow:([^;}]+)/g)) if (!/^(?:var\(--shadow\)|0 0 0 var\(--bw-[12]\) var\(--(?:line|fg)\)(?: inset)?)$/.test(m[1].trim())) falla(`Mandamiento 11, sombra que parece brillo: ${m[1].trim()}`, lineaDe(marca + m.index));
+  for (const m of limpio.matchAll(/([^{}]+)\{[^{}]*\binfinite\b/g)) if (m[1].trim() !== '.ds.live') falla(`Mandamiento 13, algo parpadea sin estar en curso: ${m[1].trim().slice(0, 40)}`, lineaDe(marca + m.index));
+  const tam = new Set([...html.matchAll(/(--fs-[\w]+):/g)].map(m => m[1])); if (tam.size > 5) falla(`Mandamiento 17, ${tam.size} tamaños de letra (máximo 5): ${[...tam].join(' ')}`, ':root');
+  for (const m of limpio.matchAll(/content:"([^"]+)"/g)) if (/[^\s\w·]/.test(m[1])) falla(`Mandamiento 18, signo usado como dibujo: ${m[1]}`, lineaDe(marca + m.index));
+  const js = html.slice(fin), usadas = new Set([...limpio.replace(/\{[^{}]*\}/g, '{}').replace(/url\([^)]*\)/g, '').matchAll(/\.([a-zA-Z][\w-]*)/g)].map(m => m[1]));
+  for (const c of usadas) if (!new RegExp(`(?<![\\w-])${c}(?![\\w-])`).test(js)) falla(`Mandamiento 20, estilo que nadie usa: .${c}`, path.basename(ARCHIVO));
   const def = new Set([...html.matchAll(/(--[\w-]+)\s*:/g)].map(m => m[1]));
   for (const m of html.matchAll(/var\((--[\w-]+)\)/g)) if (!def.has(m[1])) falla(`Token que no existe: ${m[1]}`, lineaDe(m.index));
 }
@@ -54,7 +63,12 @@ const sonda = ({ letraGrande }) => {
   if (document.documentElement.scrollWidth > innerWidth) out.push(`La página se desborda ${document.documentElement.scrollWidth - innerWidth}px a lo ancho`);
   const letra = getComputedStyle(document.documentElement).getPropertyValue('--font').split(',')[0].replace(/["']/g, '').trim();
   if (!document.fonts.check(`16px "${letra}"`)) out.push(`No cargó la letra ${letra}`);
-  const escala = ['label', 'body', 'text', 'title', 'number', 'clock', 'hero'].map(k => px('--fs-' + k) * rem);
+  const escala = ['label', 'body', 'text', 'title', 'hero'].map(k => px('--fs-' + k) * rem);
+  // mandamientos 12, 14, 15, 16 y 18
+  const texto = raiz.innerText, raro = texto.match(/[\u{1F000}-\u{1FAFF}\u2190-\u21FF\u25A0-\u27BF\u2B00-\u2BFF＋‹›⋮★—½]/u); if (raro) out.push(`Mandamiento 12 o 18, signo en lugar de icono: ${raro[0]} en «${texto.slice(Math.max(0, raro.index - 15), raro.index + 15).replace(/\s+/g, ' ')}»`);
+  if (getComputedStyle(document.documentElement).scrollbarColor === 'auto') out.push('Mandamiento 15, la barra de deslizar no usa los colores de la app');
+  raiz.querySelectorAll('button,.pgo').forEach(e => { if (visto(e) && /^(ok|aceptar|guardar|enviar|continuar|siguiente|listo|sí|no|agregar|copiar|terminar|cancelar|entrar|conectar|ignorar|exportar|importar)$/i.test(e.innerText.trim())) out.push(`Mandamiento 16, el botón no dice qué hace: «${e.innerText.trim()}»`); });
+  raiz.querySelectorAll('h2,h3,b').forEach(e => { const a = e.previousElementSibling; if (!a || !visto(e) || !visto(a) || a.matches('svg,button,input,.sh,.ghead') || a.children.length || !a.innerText.trim() || /\d/.test(e.innerText)) return; const x = a.getBoundingClientRect(), y = e.getBoundingClientRect(); if (x.bottom <= y.top + 2 && parseFloat(getComputedStyle(a).fontSize) < parseFloat(getComputedStyle(e).fontSize) && Math.abs(x.left - y.left) < 2) out.push(`Mandamiento 14, frase chica encima del título: «${a.innerText.trim()}» sobre «${e.innerText.trim().slice(0, 30)}»`); });
   const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
   while (w.nextNode()) {
     const t = w.currentNode.textContent.trim(), el = w.currentNode.parentElement; if (!/[\p{L}\p{N}]/u.test(t) || /^(SCRIPT|STYLE|OPTION|TITLE)$/.test(el.tagName) || !visto(el)) continue;
@@ -66,7 +80,7 @@ const sonda = ({ letraGrande }) => {
     const bg = fondo(el), c = rgba(s.color), fg = sobre([c[0], c[1], c[2], c[3] * op], bg), a = lum(fg), b = lum(bg), cr = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
     if (!el.closest('[disabled]') && cr < (tam >= 24 || tam >= 18.66 && +s.fontWeight >= 700 ? 3 : 4.5)) out.push(`Contraste bajo (${cr.toFixed(1)}:1): ${q}`);
     const rg = document.createRange(); rg.selectNodeContents(w.currentNode); const rt = rg.getBoundingClientRect();
-    const caja = el.closest('button,.card,.sm,.tag,.pill'); if (caja) { const rc = caja.getBoundingClientRect(); if (rt.right > rc.right + 1 || rt.left < rc.left - 1) if (!caja.closest('.dial') || !caja.matches('.card')) out.push(`Texto que se sale de su caja: ${q}`); }
+    const caja = el.closest('button,.card,.sm,.wk div,.tag,.pill'); if (caja) { const rc = caja.getBoundingClientRect(); if (rt.right > rc.right + 1 || rt.left < rc.left - 1) if (!caja.closest('.dial') || !caja.matches('.card')) out.push(`Texto que se sale de su caja: ${q}`); }
     if (el.scrollWidth > el.clientWidth + 1 && s.overflowX === 'hidden') out.push(`Texto cortado: ${q}`);
   }
   // mandamientos 2, 3, 6 y 8 (la Guía es lectura: no se le limita el texto)
@@ -84,6 +98,7 @@ const sonda = ({ letraGrande }) => {
     const e = /checkbox|radio/.test(el.type) && el.closest('label') || el, r = e.getBoundingClientRect(), af = getComputedStyle(el, '::after');
     const alto = af.position === 'absolute' && af.content !== 'none' ? Math.max(r.height, parseFloat(af.height) || 0) : r.height;
     const largo = af.position === 'absolute' && af.content !== 'none' ? Math.max(r.width, parseFloat(af.width) || 0) : r.width;
+    if (e.matches('.row,.it,.avi') && getComputedStyle(e, '::after').gridColumnStart === 'auto' && e.matches('.row')) out.push(`Flecha sin columna fija: ${nom(e)}`);
     if (alto < T || largo < T) out.push(`Zona de toque chica: ${nom(el)} ${Math.round(largo)}×${Math.round(alto)}`);
   });
   // alineación: bloques de una columna con el mismo borde izquierdo; filas de botones con la misma altura
@@ -116,17 +131,20 @@ async function revisarPantallas() {
         if (!document.head.querySelector('link[rel=manifest]') || !document.head.querySelector('link[rel=apple-touch-icon]')) out.push('No se puede instalar: el manifiesto o el icono no están dentro de <head>');
         const m = [...document.querySelectorAll('#d-ring .dbadge .dg')].map(e => e.getBoundingClientRect()), borde = document.querySelector('.dial').getBoundingClientRect(), pie = document.querySelector('.dock').getBoundingClientRect();
         if (m.some(b => b.bottom > pie.top || b.top < borde.top || b.left < borde.left - 8 || b.right > borde.right + 8)) out.push('Registro del reloj fuera de su lugar');
-        const em = [...document.querySelectorAll('main,.tabs,.top')].map(e => e.innerText).join(' ').match(/[\u{1F000}-\u{1FAFF}\u2600-\u2712\u2716-\u27BF]/u); if (em) out.push('Emoji usado como icono (usa ico()): ' + em[0]);
         return out; })).forEach(m => falla(m, id));
-      if (r === 'inicio' && ancho < 600 && !zoom && await p.evaluate(() => { scrollTo(0, 0); return document.querySelector('.dock').getBoundingClientRect().bottom > innerHeight - document.querySelector('.tabs').offsetHeight; })) falla('El reloj con sus cuatro botones no cabe sin deslizar', id); }
+      if (r === 'inicio' && ancho < 600 && !zoom && await p.evaluate(() => { scrollTo(0, 0); return document.querySelector('.dock').getBoundingClientRect().bottom > innerHeight - document.querySelector('.tabs').offsetHeight; })) falla('El reloj con su fila de botones no cabe sin deslizar', id); }
     if (id === 'telefono') { // regresar: del teléfono y de la app
       const en = async (r, paso) => { await p.waitForTimeout(120); const x = await p.evaluate(() => [S.view + (S.sub ? '/' + S.sub : ''), !!F]); if (x[0] !== r || x[1]) falla(`Regresar no funciona (${paso}): quedó en ${x}`, id); };
       await ve('inicio'); await ve('salud'); await p.click('#v-salud [data-v="salud/vacunas"]'); await p.click('.row[data-a=vax]'); await p.waitForTimeout(80); await p.goBack(); await en('salud/vacunas', 'cierra la hoja'); await p.goBack(); await en('salud', 'vuelve al menú');
       await p.click('#v-salud [data-v="salud/vacunas"]'); await p.click('.row[data-a=vax]'); await p.waitForTimeout(80); await p.evaluate(() => closeSheet()); await p.waitForTimeout(220); await p.goBack(); await en('salud', 'tras cerrar la hoja con su botón');
       await p.click('#v-salud [data-v="salud/citas"]'); await p.click('#top .atras'); await en('salud', 'flecha'); await ve('ajustes/avisos/ntfy'); await p.click('#top .atras'); await en('ajustes/avisos', 'flecha entrando directo'); }
+    for (const t of ['resumen', 'semana']) { await p.evaluate(x => { S.logTab = x; location.hash = 'bitacora'; render(); }, t); await p.waitForTimeout(60); await mira('bitacora ' + t); if (id === 'telefono') await foto('bitacora-' + t); } await p.evaluate(() => { S.logTab = 'lista'; });
     await p.click('#t-inicio');
     for (const h of HOJAS) { await p.evaluate(x => { openSheet(x); if (x === 'diaper') { F.kind = 'poo'; renderSheet(); } }, h); await p.waitForTimeout(60); await mira('hoja ' + h); if (['telefono', 'tableta'].includes(id)) await foto('hoja-' + h); await p.evaluate(() => closeSheet()); }
     await p.waitForTimeout(200);
+    if (['telefono', 'noche', 'chico'].includes(id)) { // mandamiento 19: seis días sin anotar; no se inventa cuánto lleva despierto ni cuándo le toca
+      await p.clock.setSystemTime(AHORA + 6 * 864e5); await p.evaluate(() => { D.sel = null; location.hash = 'inicio'; render(); }); await p.waitForTimeout(60); await mira('sin registros recientes'); await foto('sin-registros-recientes');
+      const t = (await p.locator('.dc,.dock,.now,.pend').allInnerTexts()).join(' '), x = t.match(/\d{2,} h( \d+)?( min)?|superada|Toca comer|cansancio/i); if (x) falla(`Mandamiento 19, dato inventado cuando faltan registros: «${x[0]}»`, id); }
     await cx.close(); };
   // mandamientos 7 y 10: abrir con la hoja y la letra lentas, sin y con datos guardados en el teléfono
   const carga = async guardado => {

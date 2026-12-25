@@ -18,7 +18,7 @@ La usan dos papás cansados, de noche y con una mano. Una pantalla está bien cu
 
 - Todo valor visual sale de un token de `:root` en `v2/index.html`. Nada de `px`, `rem`, colores ni pesos escritos a mano, tampoco en `style="…"` dentro del JS.
 - Si ningún token sirve, primero ajusta el diseño a los que hay. Agrega un token solo si se usará en varias partes, y anótalo en `DESIGN.md` en el mismo cambio.
-- Cumple los diez mandamientos (`DESIGN.md`, sección 8). Usa lo que ya los resuelve: `estado()` para estados, `mas()` para plegar explicaciones, `detalle()` para no repetir el título, `esqueleto()` y `sinDatos()` para la carga.
+- Cumple los veinte mandamientos (`DESIGN.md`, sección 8). Usa lo que ya los resuelve: `estado()` para estados, `mas()` para plegar explicaciones, `detalle()` para no repetir el título, `esqueleto()` y `sinDatos()` para la carga.
 - No mezcles sistemas: la base es Material. No copies componentes con apariencia de iOS o de Windows.
 - No modifiques `index.html` de la raíz (versión 1, congelada).
 
