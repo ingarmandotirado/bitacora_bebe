@@ -11,12 +11,14 @@ La usan dos papás cansados, de noche y con una mano. Una pantalla está bien cu
 
 1. Lee completo `DESIGN.md` (raíz del repositorio). Es la única fuente de reglas.
 2. Busca si ya existe una clase para lo que necesitas (`.card`, `.btn`, `.chip`, `.row`, `.tile`, `.seg`, `.sheet`…). Reutilízala antes de crear otra.
-3. Decide qué es lo más importante de la pantalla: va arriba y más grande. Lo secundario va después o plegado en `details.more`.
+3. Pantalla nueva: mira cómo la resuelven dos apps reales de bebés y anótalo en el mandamiento 9 de `DESIGN.md`.
+4. Decide qué es lo más importante de la pantalla: va arriba y más grande. Lo secundario va después o plegado en `details.more`.
 
 ## 2. Al escribir
 
 - Todo valor visual sale de un token de `:root` en `v2/index.html`. Nada de `px`, `rem`, colores ni pesos escritos a mano, tampoco en `style="…"` dentro del JS.
 - Si ningún token sirve, primero ajusta el diseño a los que hay. Agrega un token solo si se usará en varias partes, y anótalo en `DESIGN.md` en el mismo cambio.
+- Cumple los diez mandamientos (`DESIGN.md`, sección 8). Usa lo que ya los resuelve: `estado()` para estados, `mas()` para plegar explicaciones, `detalle()` para no repetir el título, `esqueleto()` y `sinDatos()` para la carga.
 - No mezcles sistemas: la base es Material. No copies componentes con apariencia de iOS o de Windows.
 - No modifiques `index.html` de la raíz (versión 1, congelada).
 
@@ -36,6 +38,7 @@ Usa un bebé ficticio (`scripts/demo.js`); nunca metas registros reales, el repo
    - Jerarquía: lo primero que se ve es lo más importante; un solo botón principal por bloque.
    - Teléfono: el reloj con sus cuatro botones cabe sin deslizar; ningún texto cortado ni encimado.
    - Letra: todo en la misma familia redonda.
-3. Corrige lo que encuentres y vuelve al paso 1. No entregues con un problema visible pendiente sin decirlo.
+3. **Critica y borra más** (mandamiento 5): recorre cada texto, icono y borde y quita lo que no cambie lo que hace un papá. Nunca quites avisos de seguridad; si lo que sobra es una función o una cifra, pregunta.
+4. Corrige lo que encuentres y vuelve al paso 1. No entregues con un problema visible pendiente sin decirlo.
 
 Si la pantalla es nueva, agrégala a `VISTAS` u `HOJAS` en `scripts/revisar.js` para que quede cubierta.

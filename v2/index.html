@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap">
 <style>
 /* Reglas en DESIGN.md. Todo valor visual sale de los tokens de :root; para revisar: node .claude/skills/diseno-frontend/scripts/revisar.js */
+@font-face{font-family:"Quicksand respaldo";src:local("Arial"),local("Roboto"),local("Liberation Sans");size-adjust:102%;ascent-override:98%;descent-override:24.5%;line-gap-override:0%} /* mismas medidas: nada brinca cuando llega Quicksand */
 :root{
   --bg:#f2f4fa; --surface:#ffffff; --surface2:#e8ecf6; --fg:#1c2140; --muted:#5b6385; --line:#d9deec;
   --accent:#5b5fc7; --ok:#22915a; --warn:#c98100; --bad:#d13b3b;
@@ -13,7 +14,7 @@
   --c-tummy:#22a08a; --c-solid:#5fa636; --c-pump:#de6b98; --c-temp:#dc4b45; --c-med:#8a59d4;
   --c-sym:#d47b22; --c-bath:#2f93d6; --c-note:#69738f; --c-vax:#1f8f7a; --c-growth:#3b82c4;
   /* letra: una sola familia */
-  --font:"Quicksand",ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font:"Quicksand","Quicksand respaldo",ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --fs-label:.75rem; --fs-body:.875rem; --fs-text:1rem; --fs-title:1.25rem; --fs-number:1.5rem; --fs-clock:1.75rem; --fs-hero:3rem;
   --fw-text:500; --fw-strong:700; --lh-one:1; --lh-tight:1.2; --lh-text:1.45;
   /* espacio: rampa de 4 */
@@ -66,7 +67,7 @@ h1,h2,h3{font-weight:var(--fw-strong);margin:0;text-wrap:balance;}
 .topchips{display:flex;gap:var(--sp-8);flex-wrap:wrap}
 .pill{display:inline-flex;align-items:center;gap:var(--sp-8);padding:var(--sp-8) var(--sp-12);border-radius:var(--r-full);background:var(--surface);border:var(--bw-1) solid var(--line);font-size:var(--fs-body);font-weight:var(--fw-text);white-space:nowrap}
 .dot{width:var(--sp-8);height:var(--sp-8);border-radius:var(--r-full);background:var(--muted)}
-.pill.cloud .dot{background:var(--ok)} .pill.local .dot{background:var(--warn)} .pill.offline .dot{background:var(--bad)}
+.pill.cloud{background:none;border-color:transparent;padding-inline:0;color:var(--muted)} .pill.cloud .dot{display:none} .pill.local .dot{background:var(--warn)} .pill.offline .dot{background:var(--bad)}
 
 section.view{display:flex;flex-direction:column;gap:var(--sp-16)}
 .h2row{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-8);margin-top:var(--sp-4)}
@@ -150,7 +151,8 @@ section.view{display:flex;flex-direction:column;gap:var(--sp-16)}
 .ev .ed{font-size:var(--fs-body);color:var(--muted);font-weight:var(--fw-text);min-width:0;overflow-wrap:anywhere}
 .ev .eh{font-weight:var(--fw-strong);font-size:var(--fs-text);font-variant-numeric:tabular-nums;text-align:right}
 .ev .eh small{display:block;font-size:var(--fs-label);color:var(--muted);font-weight:var(--fw-text)}
-.who{display:inline-block;padding:0 var(--sp-8);border-radius:var(--r-8);font-size:var(--fs-label);font-weight:var(--fw-strong);background:var(--surface2);color:var(--muted);margin-left:var(--sp-4);vertical-align:baseline}
+.who{font-weight:var(--fw-text);color:var(--muted)}
+.who::before{content:" · "}
 .empty{padding:var(--sp-24) var(--sp-16);text-align:center;color:var(--muted);font-weight:var(--fw-text);border:var(--bw-1) dashed var(--line);border-radius:var(--r-16)}
 
 .daynav{display:flex;align-items:center;gap:var(--sp-8)}
@@ -173,14 +175,14 @@ section.view{display:flex;flex-direction:column;gap:var(--sp-16)}
 /* vaccines / checks */
 .grp{display:flex;flex-direction:column;gap:var(--sp-8)}
 .grp h3{font-size:var(--fs-body);color:var(--muted);margin-top:var(--sp-8)}
-.row{display:grid;grid-template-columns:1fr auto;gap:var(--sp-12);align-items:center;background:var(--surface);border:var(--bw-1) solid var(--line);border-radius:var(--r-16);padding:var(--sp-12) var(--sp-12);text-align:left;width:100%}
+.row{display:grid;grid-template-columns:1fr auto auto;gap:var(--sp-12);align-items:center;background:var(--surface);border:var(--bw-1) solid var(--line);border-radius:var(--r-16);padding:var(--sp-12) var(--sp-12);text-align:left;width:100%}
+button.row::after{content:"›";color:var(--muted)}
 .row .rt{font-weight:var(--fw-strong);font-size:var(--fs-body)}
 .row .rd{font-size:var(--fs-body);color:var(--muted);font-weight:var(--fw-text)}
 .tag{padding:var(--sp-4) var(--sp-8);border-radius:var(--r-full);font-size:var(--fs-label);font-weight:var(--fw-strong);white-space:nowrap;border:var(--bw-1) solid}
-.tag.ok{color:var(--ok-t);border-color:color-mix(in srgb,var(--ok) 50%,transparent);background:color-mix(in srgb,var(--ok) 10%,var(--surface))}
 .tag.due{color:var(--warn-t);border-color:color-mix(in srgb,var(--warn) 55%,transparent);background:color-mix(in srgb,var(--warn) 10%,var(--surface))}
 .tag.late{color:var(--bad-t);border-color:color-mix(in srgb,var(--bad) 55%,transparent);background:color-mix(in srgb,var(--bad) 10%,var(--surface))}
-.tag.next{color:var(--muted);border-color:var(--line)}
+.rs{font-size:var(--fs-body);font-weight:var(--fw-text);color:var(--muted);text-align:right}
 .prog{display:flex;align-items:center;gap:var(--sp-12)}
 .prog .bar{flex:1;margin:0;height:var(--sp-8)}
 
@@ -436,16 +438,16 @@ html.night .now p{font-size:var(--fs-text)}
 button.sm{display:block;width:100%;text-align:left;cursor:pointer;transition:transform .1s}
 button.sm:active{transform:scale(.97)}
 .sm.on{border:var(--bw-2) solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--surface))}
-.sm .sf{display:block;margin-top:var(--sp-8);font-size:var(--fs-label);font-weight:var(--fw-strong);color:var(--c)}
+.sm .k span{margin-left:auto}
 .hsum{font-size:var(--fs-body);font-weight:var(--fw-text);color:var(--muted);background:var(--surface2);border-radius:var(--r-12);padding:var(--sp-12) var(--sp-12)}
-.hgap{align-self:center;font-size:var(--fs-label);font-weight:var(--fw-strong);color:var(--c-breast);padding:0 var(--sp-12);border-left:var(--bw-2) dashed color-mix(in srgb,var(--c-breast) 50%,transparent);margin:calc(var(--sp-2) * -1) 0}
+.hgap{align-self:center;font-size:var(--fs-label);font-weight:var(--fw-text);color:var(--muted);padding:0 var(--sp-12)}
 /* v2.2: reglas de Apple HIG, Material 3 y Fluent 2 — espacios de 4 en 4, 8 tamaños de letra, toque de 44 o más, contraste 4.5:1 */
 .chip.on,.save .btn,.choice.on,.now .nb button:not(.sec),.pcard .pgo,.tbtns button.stop,.tile.on,.btn.pri,.btn.danger.arm,.toast.bad,.avatar,.gck.on{color:var(--on)}
 .choice.on small,.tile.on .sb{color:inherit;opacity:1}
 @supports (color:oklch(from red l c h)){
 .chip.on,.save .btn,.choice.on,.now .nb button:not(.sec),.pcard .pgo,.tbtns button.stop,.tile.on{background:oklch(from var(--c,var(--accent)) min(l,.54 + max(0,l - .64) * 1000) c h);color:oklch(from var(--c,var(--accent)) clamp(.2,(.64 - l) * 1000,1) calc(min(c,max(0,l - .64) * 1000) * .35) h)}
 .btn.pri,.avatar{background:oklch(from var(--accent) min(l,.54 + max(0,l - .64) * 1000) c h);color:oklch(from var(--accent) clamp(.2,(.64 - l) * 1000,1) calc(min(c,max(0,l - .64) * 1000) * .35) h)}
-.now .nk,.sm .sf,.hgap,.dk.on .lb{color:oklch(from var(--c,var(--c-breast)) min(l,var(--textmax)) c h)}
+.now .nk,.sm.on .k span,.dk.on .lb{color:oklch(from var(--c,var(--c-breast)) min(l,var(--textmax)) c h)}
 }
 .toast.warn button,.toast.bad button{color:inherit}
 .small.muted,.cl .cq,.hint,.ev .ed,.row .rd,.sm .d,.pcard .s{font-weight:var(--fw-text)!important}
@@ -495,6 +497,13 @@ details.more>summary:focus-visible{outline:var(--bw-2) solid var(--accent);outli
 .swatches{grid-template-columns:repeat(2,minmax(0,1fr))}
 .sw{min-height:var(--touch);padding:var(--sp-8)}
 input:not([type=checkbox]):not([type=radio]){min-height:var(--touch)}
+.grp>p{margin:0}
+/* única pantalla de carga: misma forma que Inicio, sin animación */
+.esq{display:flex;flex-direction:column;gap:var(--sp-16)}
+.esq i{display:block;min-height:var(--tile);border-radius:var(--r-16);background:var(--surface2)}
+.esq>i:first-child{min-height:calc(var(--tile) * 2)}
+.esq>i:nth-child(2){min-height:calc(var(--tile) * 5)}
+.chk,.rxcita{min-height:var(--touch)}
 /* ajustes de la revisión visual */
 .seg,.small4{display:grid;grid-template-columns:repeat(auto-fit,minmax(var(--col-tab),1fr))}
 .seg button{padding-inline:var(--sp-2);min-width:0}
@@ -525,7 +534,7 @@ body{padding-left:var(--side)}
 #v-ajustes:not([hidden]){display:block;columns:2;column-gap:var(--sp-24)}
 #v-ajustes>*{break-inside:avoid;margin-bottom:var(--sp-16)}
 .grp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-8) var(--sp-16)}
-.grp>h3,.grp>.btn,.grp>.empty{grid-column:1/-1}
+.grp>h3,.grp>p,.grp>.btn,.grp>.empty{grid-column:1/-1}
 }
 </style>
 
@@ -650,7 +659,7 @@ const VAX_EXTRA = [
   { id: 'var1', n: 'Varicela', p: 'Complementaria', m: 12, d: '1ª' },
   { id: 'hepa2', n: 'Hepatitis A', p: 'Complementaria', m: 18, d: '2ª' },
   { id: 'var2', n: 'Varicela', p: 'Complementaria', m: 48, d: '2ª' },
-  { id: 'menb', n: 'Meningocócica', p: 'Complementaria; el esquema depende de la marca', m: 2, d: 'Según marca' },
+  { id: 'menb', n: 'Meningocócica', p: 'El esquema depende de la marca', m: 2, d: 'Según marca' },
   { id: 'covid', n: 'COVID-19', p: 'Según lineamientos vigentes de la Secretaría de Salud', m: 6, d: 'Según campaña' },
 ];
 // Consultas de niño sano (NOM-031 / AAP). m en meses (0.13 ≈ 4 días)
@@ -747,7 +756,7 @@ function nextFeed(now = Date.now()) {
   return { ses, fp, lim, due: lim ? ses.start + lim * MIN : null };
 }
 const PUMP_MODES = {
-  establecer: ['Establecer producción', 'Extraer unos 20 min después de cada toma: sacaleches doble 10–15 min o hasta sentir el seno blando (unas 8 veces al día). Aviso si pasan 3 h sin vaciar (4 h de noche). Para prematuros tardíos o mientras se complementa con biberón.'],
+  establecer: ['Establecer producción', '20 min después de cada toma: sacaleches doble 10–15 min o hasta sentir el seno blando (unas 8 veces al día). Aviso si pasan 3 h sin vaciar (4 h de noche). Para prematuros tardíos o si además toma biberón.'],
   alivio: ['Solo alivio', 'Extraer solo cuando los senos estén llenos o duelan: 3–5 min o hasta sentir alivio, sin vaciar por completo, para no aumentar la producción. Aviso si pasan 4 h sin vaciar (5 h de noche).'],
   reserva: ['Hacer reserva', 'El bebé come bien del pecho: una extracción extra 45 min después de la toma de la mañana (6:00–11:00) para guardar leche, más el aviso de 4 h sin vaciar.'],
   off: ['Sin plan', 'No se calculan extracciones ni se mandan avisos de extracción.'],
@@ -842,6 +851,11 @@ function describe(e) {
     case 'note': return '';
   }
   return '';
+}
+function detalle(e) { // describe() sin lo que ya dice el título
+  if (e.type === 'bath') return '';
+  if (e.type !== 'diaper') return describe(e);
+  const c = e.poo && STOOL.find(s => s.id === e.color); return e.poo ? [c ? c.n : '', e.texture || ''].filter(Boolean).join(' · ') : '';
 }
 function titleOf(e) {
   if (e.type === 'diaper') return e.pee && e.poo ? 'Pañal pipí y popó' : e.poo ? 'Pañal popó' : 'Pañal pipí';
@@ -1134,7 +1148,7 @@ function showDup(ev, d, opts) {
   sheetEl.innerHTML = `<div class="grab"></div>
   <div class="sh" style="--c:var(--${isMed ? 'bad' : 'warn'})"><div class="ic">⚠️</div><h2>¿Ya se había registrado?</h2><button class="x" data-a="close" aria-label="Cerrar">✕</button></div>
   <div class="alert ${isMed ? 'bad' : 'warn'}"><div class="ai">${iconOf(d)}</div><div><b>${esc(who)} ${esc(titleOf(d).toLowerCase())}</b><span>${esc(describe(d))} · a las ${fmtT(d.t)} (${d.t <= Date.now() ? 'hace ' + durTxt(mins) : 'en ' + durTxt(mins)})</span></div></div>
-  ${isMed ? `<div class="hint">Antes de repetir una dosis, confirma el intervalo indicado por su pediatra. Dar dos veces el mismo medicamento por error es el accidente más común entre dos cuidadores.</div>` : `<div class="hint">Tu registro sería: ${iconOf(ev)} ${esc(titleOf(ev))} · ${esc(describe(ev))} · ${fmtT(ev.t)}</div>`}
+  ${isMed ? `<div class="hint">Antes de repetir una dosis, confirma el intervalo indicado por su pediatra.</div>` : `<div class="hint">Tu registro sería: ${iconOf(ev)} ${esc(titleOf(ev))} · ${esc(describe(ev))} · ${fmtT(ev.t)}</div>`}
   <div class="btns"><button class="btn" data-a="dup-no">Es el mismo, no guardar</button><button class="btn pri" data-a="dup-yes">Es otro, guardar</button></div>`;
   openBackdrop();
 }
@@ -1172,13 +1186,18 @@ function render() {
   if (S.mode === 'signin') { renderLogin(); return; }
   const v = S.view;
   VIEWS.forEach(n => { $('#v-' + n).hidden = n !== v; $('#t-' + n).classList.toggle('on', n === v); });
+  const usaDatos = v !== 'guia' && v !== 'ajustes', nada = !S.loaded && (S.mode === 'loading' || S.mode === 'cloud');
+  if (usaDatos && nada && !S.offline) { $('#v-' + v).innerHTML = esqueleto(); return; }
+  if (nada && S.offline && usaDatos && v !== 'inicio') { $('#v-' + v).innerHTML = sinDatos(); return; }
   if (v === 'inicio') renderHome(); else if (v === 'bitacora') renderLog(); else if (v === 'salud') renderHealth(); else if (v === 'guia') renderGuide(); else renderSettings();
 }
+const esqueleto = () => `<div class="esq" role="status" aria-label="Cargando la bitácora"><i></i><i></i><div class="small4"><i></i><i></i><i></i><i></i></div><i></i><i></i></div>`;
+const sinDatos = () => `<div class="alert warn"><div class="ai">📶</div><div><b>No se pudieron cargar los registros</b><span>Revisa la conexión. Lo que anotes se enviará al volver.</span><div class="btns" style="margin-top:var(--sp-8)"><button class="btn" data-a="recargar">Reintentar</button></div></div></div>`;
 function renderTop() {
-  const p = S.meta.profile || {}; const name = p.name || 'José Gabriel';
+  const p = S.meta.profile || {}, listo = S.loaded || S.mode === 'signin', name = listo ? p.name || 'José Gabriel' : p.name || 'Bitácora';
   const ini = name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-  const sync = S.mode === 'loading' ? ['', 'Conectando…'] : S.mode === 'local' ? ['local', 'Solo este dispositivo'] : S.mode === 'signin' ? ['offline', 'Sin sesión'] : S.offline ? ['offline', 'Sin conexión' + (B.outbox && B.outbox.length ? ' · ' + B.outbox.length + ' por enviar' : '')] : ['cloud', 'Compartida'];
-  $('#top').innerHTML = `<div class="baby" data-a="profile" role="button" tabindex="0" style="cursor:pointer"><div class="avatar">${esc(ini)}</div><div style="min-width:0"><h1>${esc(name)}</h1><p>${esc(ageTxt().replace(/ semanas?( y )?/g, ' sem '))}</p></div></div>
+  const sync = S.mode === 'loading' ? ['cloud', 'Conectando…'] : S.mode === 'local' ? ['local', 'Solo este dispositivo'] : S.mode === 'signin' ? ['offline', 'Sin sesión'] : S.offline ? ['offline', 'Sin conexión' + (B.outbox && B.outbox.length ? ' · ' + B.outbox.length + ' por enviar' : '')] : ['cloud', 'Compartida'];
+  $('#top').innerHTML = `<div class="baby" data-a="profile" role="button" tabindex="0" style="cursor:pointer"><div class="avatar">${esc(ini)}</div><div style="min-width:0"><h1>${esc(name)}</h1><p>${listo ? esc(ageTxt().replace(/ semanas?( y )?/g, ' sem ')) : S.offline ? 'Sin conexión' : 'Cargando…'}</p></div></div>
   <div class="topchips"><button class="pill ${sync[0]}" data-a="tab" data-v="ajustes"><span class="dot"></span>${sync[1]}</button><button class="pill" data-a="who">👤 ${esc(S.me || '¿Quién eres?')}</button></div>`;
 }
 function tileHtml(type, sub, on, big) {
@@ -1248,7 +1267,7 @@ function renderHome() {
   const isBreastOn = !!a.breast, isSleepOn = !!a.sleep, isTummyOn = !!a.tummy;
   $('#v-inicio').innerHTML = `<div class="pane">
   ${!S.me ? `<div class="alert info"><div class="ai">👋</div><div><b>¿Quién está usando este teléfono?</b><span>Así cada registro dice quién lo hizo.</span><div class="btns" style="margin-top:var(--sp-8)"><button class="btn" data-a="setme" data-v="Mamá">Soy Mamá</button><button class="btn" data-a="setme" data-v="Papá">Soy Papá</button></div></div></div>` : ''}
-  ${!birthMs() ? `<div class="alert info"><div class="ai">🎂</div><div><b>Agrega la fecha de nacimiento</b><span>Con ella calculo vacunas, ventanas de sueño, metas de pañales y percentiles.</span><div class="btns" style="margin-top:var(--sp-8)"><button class="btn pri" data-a="profile">Completar perfil</button></div></div></div>` : ''}
+  ${!S.loaded ? sinDatos() : !birthMs() ? `<div class="alert info"><div class="ai">🎂</div><div><b>Agrega la fecha de nacimiento</b><span>Con ella calculo vacunas, ventanas de sueño, metas de pañales y percentiles.</span><div class="btns" style="margin-top:var(--sp-8)"><button class="btn pri" data-a="profile">Completar perfil</button></div></div></div>` : ''}
   ${S.mode === 'cloud' && S.localPending ? `<div class="alert info"><div class="ai">📲</div><div><b>${S.localPending === 1 ? 'Hay 1 registro guardado' : 'Hay ' + S.localPending + ' registros guardados'} solo en este teléfono</b><span>Súbelos para que tu pareja también los vea.</span><div class="btns" style="margin-top:var(--sp-8)"><button class="btn pri" data-a="local-upload">Subir a la bitácora compartida</button><button class="btn" data-a="local-dismiss">Ignorar</button></div></div></div>` : ''}
   ${alertsHtml()}
   ${momentCard()}
@@ -1266,7 +1285,7 @@ function renderHome() {
   <div class="sum">
     ${hoyTile('feed', 'c-breast', `<div class="k"><i></i>Alimentación</div><div class="v">${st.feeds} <small>tomas</small></div><div class="d">🤱 ${st.breast} · ${durTxt(st.breastMin)} &nbsp; 🍼 ${st.bottles} · ${vol(st.ml)}${st.solids ? ' &nbsp; 🥣 ' + st.solids : ''}</div>${ageMonths() != null && ageMonths() < 2 ? `<div class="d">Referencia: 8–12 tomas en 24 h</div>` : ''}`)}
     ${hoyTile('diaper', 'c-diaper', `<div class="k"><i></i>Pañales</div><div class="v">💧${st.wet} <small>/ ${wt}+</small> &nbsp;💩${st.dirty}</div><div class="bar"><i style="width:${Math.min(100, st.wet / wt * 100)}%"></i></div>`)}
-    ${hoyTile('sleep', 'c-sleep', `<div class="k"><i></i>Sueño</div><div class="v">${(st.sleepMin / 60).toFixed(1)} <small>h${sr ? ' / ' + sr[0] + '–' + sr[1] + ' h' : ''}</small></div><div class="bar"><i style="width:${sr ? Math.min(100, st.sleepMin / 60 / sr[0] * 100) : 0}%"></i></div><div class="d">${st.naps} periodos de sueño</div>`)}
+    ${hoyTile('sleep', 'c-sleep', `<div class="k"><i></i>Sueño</div><div class="v">${(st.sleepMin / 60).toFixed(1)} <small>h${sr ? ' / ' + sr[0] + '–' + sr[1] + ' h' : ''}</small></div><div class="bar"><i style="width:${sr ? Math.min(100, st.sleepMin / 60 / sr[0] * 100) : 0}%"></i></div><div class="d">${st.naps} periodos</div>`)}
     ${isHidden('tummy') ? hoyTile('pump', 'c-pump', `<div class="k"><i></i>Extracción</div><div class="v">${vol(st.pumpMl)}</div><div class="d">💊 ${st.meds} ${st.meds === 1 ? 'medicina' : 'medicinas'} hoy</div>`) : hoyTile('tummy', 'c-tummy', `<div class="k"><i></i>Barriga</div><div class="v">${Math.round(st.tummyMin)} <small>/ ${tg} min</small></div><div class="bar"><i style="width:${Math.min(100, st.tummyMin / tg * 100)}%"></i></div><div class="d">Siempre despierto y vigilado</div>`)}
   </div>
   ${hoyList(recent)}
@@ -1277,7 +1296,7 @@ function renderHome() {
 }
 function evRow(e) {
   const day = e._day !== todayKey() ? fmtDs(e.t) : '';
-  return `<button class="ev" style="--c:var(--c-${colorOf(e)})" data-a="edit" data-id="${esc(e.id)}" data-day="${esc(e._day)}"><div class="ei">${iconOf(e)}</div><div style="min-width:0"><div class="et">${esc(titleOf(e))}${e.by ? `<span class="who">${esc(e.by)}</span>` : ''}</div><div class="ed">${esc(describe(e))}${e.note ? (describe(e) ? ' · ' : '') + '“' + esc(e.note) + '”' : ''}${e.text ? '“' + esc(e.text) + '”' : ''}</div></div><div class="eh">${fmtT(e.t)}<small>${day || agoTxt(e.t).replace('hace ', '')}</small></div></button>`;
+  return `<button class="ev" style="--c:var(--c-${colorOf(e)})" data-a="edit" data-id="${esc(e.id)}" data-day="${esc(e._day)}"><div class="ei">${iconOf(e)}</div><div style="min-width:0"><div class="et">${esc(titleOf(e))}${e.by ? `<span class="who">${esc(e.by)}</span>` : ''}</div><div class="ed">${esc(detalle(e))}${e.note ? (detalle(e) ? ' · ' : '') + '“' + esc(e.note) + '”' : ''}${e.text ? '“' + esc(e.text) + '”' : ''}</div></div><div class="eh">${fmtT(e.t)}<small>${day || agoTxt(e.t).replace('hace ', '')}</small></div></button>`;
 }
 function renderLog() {
   const k = S.logDay; B.fetchDay(k);
@@ -1306,10 +1325,12 @@ function renderLog() {
 }
 
 /* ---- Salud ---- */
+const estado = (cls, txt) => !txt ? '' : `<span class="${cls === 'due' || cls === 'late' ? 'tag ' + cls : 'rs'}">${esc(txt)}</span>`; // etiqueta de color solo para lo que pide atención
+const vaxDe = v => [v.n, 'Complementaria'].includes(v.p) ? '' : v.p;
 function vaxStatus(v, rec) {
   const b = birthMs();
   if (rec && rec.date) return ['ok', 'Aplicada ' + fmtD(parseKey(rec.date))];
-  if (v.extra) return ['next', 'Opcional'];
+  if (v.extra) return ['next', ''];
   if (b == null) return ['next', v.m === 0 ? 'Al nacer' : v.m + ' meses'];
   if (v.seasonal) return ['next', 'Cada otoño'];
   const due = addMonths(b, v.m), now = Date.now();
@@ -1328,9 +1349,9 @@ function renderVax() {
   const rec = S.meta.vaccines || {};
   const done = VAX.filter(v => rec[v.id] && rec[v.id].date).length;
   const groups = {}; VAX.forEach(v => { (groups[v.m] = groups[v.m] || []).push(v); });
-  const row = v => { const [cls, txt] = vaxStatus(v, rec[v.id]); return `<button class="row" data-a="vax" data-v="${v.id}"><div><div class="rt">${esc(v.n)} <span class="muted small">· ${esc(v.d)}</span></div><div class="rd">${esc(v.p)}</div></div><span class="tag ${cls}">${esc(txt)}</span></button>`; };
+  const row = v => { const [cls, txt] = vaxStatus(v, rec[v.id]); return `<button class="row" data-a="vax" data-v="${v.id}"><div><div class="rt">${esc(v.n)} <span class="muted small">· ${esc(v.d)}</span></div>${vaxDe(v) ? `<div class="rd">${esc(vaxDe(v))}</div>` : ''}</div>${estado(cls, txt)}</button>`; };
   const customs = Object.keys(rec).filter(k => k.startsWith('x_') && rec[k]).map(k => ({ id: k, n: rec[k].name, p: rec[k].lote ? 'Lote ' + rec[k].lote : 'Agregada por ustedes', d: rec[k].dose || '', extra: true }));
-  return `<div class="card"><div class="prog"><b class="num">${done} de ${VAX.length}</b><div class="bar" style="--c:var(--c-vax)"><i style="width:${done / VAX.length * 100}%"></i></div></div><div class="small muted" style="margin-top:var(--sp-8);font-weight:var(--fw-text)">Esquema de Vacunación Universal de la Secretaría de Salud (Cartilla Nacional de Salud). Las edades exactas pueden variar según la campaña o la vacuna disponible; confirma con su cartilla.</div></div>
+  return `<div class="card"><div class="prog"><b class="num">${done} de ${VAX.length}</b><div class="bar" style="--c:var(--c-vax)"><i style="width:${done / VAX.length * 100}%"></i></div></div><div class="small muted" style="margin-top:var(--sp-8);font-weight:var(--fw-text)">Esquema de la Secretaría de Salud. Las edades pueden variar; confirma con su cartilla.</div></div>
   ${Object.keys(groups).map(Number).sort((a, b) => a - b).map(m => `<div class="grp"><h3>${m === 19 ? 'Temporada de influenza' : ageLabel(m)}</h3>${groups[m].map(row).join('')}</div>`).join('')}
   <div class="grp"><h3>Complementarias (sector privado o según disponibilidad)</h3>${VAX_EXTRA.map(v => row(Object.assign({ extra: true }, v))).join('')}${customs.map(v => row(v)).join('')}
   <button class="btn" data-a="vax-add">＋ Agregar otra vacuna</button></div>`;
@@ -1361,7 +1382,7 @@ function renderGrowth() {
   ${last ? `<div class="sum">${cell('peso', last)}${cell('talla', last)}${cell('pc', last)}<div class="sm"><div class="k">Última medición</div><div class="v" style="font-size:var(--fs-text)">${fmtD(parseKey(last.date))}</div><div class="d">${esc(last.note || '')}</div></div></div>` : ''}
   <div class="card chart"><div class="chips c3" style="margin-bottom:var(--sp-8)">${['peso', 'talla', 'pc'].map(mm => `<button class="chip ${S.chart === mm ? 'on' : ''}" style="--c:var(--c-growth)" data-a="chart" data-v="${mm}">${METRIC_N[mm]}</button>`).join('')}</div>${chartSvg(S.chart, list)}
   <div class="small muted" style="font-weight:var(--fw-text)">Curvas OMS para niños, 0–12 meses: percentiles 3, 15, 50, 85 y 97. ${(gaWeeks((S.meta.profile || {}).ga) < 37) ? 'Se usa edad corregida.' : ''} El percentil es aproximado; lo importante es que siga su propia curva.</div></div>
-  <div class="tl">${list.map(e => `<button class="row" ${e.fixed ? 'data-a="profile"' : `data-a="growth-edit" data-v="${esc(e.id)}"`}><div><div class="rt">${fmtD(parseKey(e.date))}${e.note ? ' · ' + esc(e.note) : ''}</div><div class="rd">${[e.peso ? e.peso + ' kg ' + pctTxt('peso', parseKey(e.date), Number(e.peso)) : '', e.talla ? e.talla + ' cm ' + pctTxt('talla', parseKey(e.date), Number(e.talla)) : '', e.pc ? 'PC ' + e.pc + ' cm ' + pctTxt('pc', parseKey(e.date), Number(e.pc)) : ''].filter(Boolean).join(' · ')}</div></div><span class="muted">›</span></button>`).join('') || '<div class="empty">Sin mediciones todavía. Registra el peso de cada consulta.</div>'}</div>`;
+  <div class="tl">${list.map(e => `<button class="row" ${e.fixed ? 'data-a="profile"' : `data-a="growth-edit" data-v="${esc(e.id)}"`}><div><div class="rt">${fmtD(parseKey(e.date))}${e.note ? ' · ' + esc(e.note) : ''}</div><div class="rd">${[e.peso ? e.peso + ' kg ' + pctTxt('peso', parseKey(e.date), Number(e.peso)) : '', e.talla ? e.talla + ' cm ' + pctTxt('talla', parseKey(e.date), Number(e.talla)) : '', e.pc ? 'PC ' + e.pc + ' cm ' + pctTxt('pc', parseKey(e.date), Number(e.pc)) : ''].filter(Boolean).join(' · ')}</div></div></button>`).join('') || '<div class="empty">Sin mediciones todavía. Registra el peso de cada consulta.</div>'}</div>`;
 }
 function chartSvg(metric, list) {
   const W = 340, H = 220, pl = 34, pr = 10, pt = 10, pb = 26;
@@ -1389,9 +1410,9 @@ function renderVisits() {
   const cp = citasPend();
   return `<div class="grp"><h3>📅 Próximas citas</h3>${cp.map(citaRow).join('') || '<div class="empty">Sin citas pendientes.</div>'}<button class="btn" data-a="cita-add">＋ Agendar cita</button></div>
   <button class="btn pri" data-a="visit-add">＋ Registrar consulta o estudio</button>
-  <div class="grp"><h3>Consultas y estudios</h3>${visits.length ? visits.map(v => `<button class="row" data-a="visit-edit" data-v="${esc(v.id)}"><div><div class="rt">${esc(v.title || v.kind)}</div><div class="rd">${fmtD(parseKey(v.date))} · ${esc(v.kind)}${v.notes ? ' · ' + esc(v.notes.slice(0, 80)) + (v.notes.length > 80 ? '…' : '') : ''}</div></div><span class="muted">›</span></button>`).join('') : '<div class="empty">Aquí quedan las consultas, laboratorios y lo que indicó el médico.</div>'}</div>
-  <div class="grp"><h3>Tamizajes y cuidados al nacer</h3>${SCREEN.map(i => { const [c, t] = st(i); return `<button class="row" data-a="check" data-v="${i.id}"><div><div class="rt">${esc(i.n)}</div><div class="rd">${esc(i.w)}</div></div><span class="tag ${c}">${esc(t)}</span></button>`; }).join('')}</div>
-  <div class="grp"><h3>Consultas de niño sano</h3>${VISITS.map(i => { const [c, t] = st(i); return `<button class="row" data-a="check" data-v="${i.id}"><div><div class="rt">${esc(i.n)}</div><div class="rd">Peso, talla, desarrollo y vacunas</div></div><span class="tag ${c}">${esc(t)}</span></button>`; }).join('')}</div>
+  <div class="grp"><h3>Consultas y estudios</h3>${visits.length ? visits.map(v => `<button class="row" data-a="visit-edit" data-v="${esc(v.id)}"><div><div class="rt">${esc(v.title || v.kind)}</div><div class="rd">${fmtD(parseKey(v.date))} · ${esc(v.kind)}${v.notes ? ' · ' + esc(v.notes.slice(0, 80)) + (v.notes.length > 80 ? '…' : '') : ''}</div></div></button>`).join('') : '<div class="empty">Aquí quedan las consultas, laboratorios y lo que indicó el médico.</div>'}</div>
+  <div class="grp"><h3>Tamizajes y cuidados al nacer</h3>${SCREEN.map(i => { const [c, t] = st(i); return `<button class="row" data-a="check" data-v="${i.id}"><div><div class="rt">${esc(i.n)}</div><div class="rd">${esc(i.w)}</div></div>${estado(c, t)}</button>`; }).join('')}</div>
+  <div class="grp"><h3>Consultas de niño sano</h3><p class="small muted">En todas: peso, talla, desarrollo y vacunas.</p>${VISITS.map(i => { const [c, t] = st(i); return `<button class="row" data-a="check" data-v="${i.id}"><div><div class="rt">${esc(i.n)}</div></div>${estado(c, t)}</button>`; }).join('')}</div>
   <div class="card"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">🚨 Cuándo ir a urgencias o llamar al pediatra</h3><div class="small" style="font-weight:var(--fw-text);display:flex;flex-direction:column;gap:var(--sp-4)">
   <div>• Fiebre de 38 °C o más en menores de 3 meses.</div><div>• Dificultad para respirar, labios morados o pausas al respirar.</div><div>• Vómito verde, con sangre o en proyectil repetido.</div><div>• Menos de 4 pañales mojados en 24 h (después del día 5) o boca seca.</div><div>• Heces blancas, grises o color arcilla.</div><div>• Piel amarilla que se extiende al abdomen o piernas, o que aparece en las primeras 24 h.</div><div>• Muy somnoliento, difícil de despertar o llanto inconsolable que no es habitual.</div><div>• Fontanela (mollera) hundida o abombada.</div><div>• Convulsiones.</div></div></div>`;
 }
@@ -1413,17 +1434,18 @@ function settingsPlans() {
     <div class="flabel" style="margin-top:var(--sp-12)">Qué avisar</div>
     <div class="chips c2" style="margin-top:var(--sp-8)">${CATS.map(([k, l]) => `<button class="chip ${on[k] ? 'on' : ''}" data-a="notif-toggle" data-v="${k}" aria-pressed="${on[k]}">${l}</button>`).join('')}</div>
     <div class="flabel" style="margin-top:var(--sp-16)">Cuenta de ntfy ${S.ntfyTok ? '<span style="color:var(--ok-t)">· conectada ✓</span>' : ''}</div>
-    <div class="small muted" style="font-weight:var(--fw-text);margin-top:var(--sp-4)">Sin cuenta, ntfy rechaza los avisos que salen de Google (límite diario compartido). Con una cuenta gratuita el límite es solo de ustedes: en el navegador entra a <b>ntfy.sh/signup</b>, crea usuario y contraseña; luego en <b>ntfy.sh/account</b> → <b>Tokens de acceso</b> → <b>Crear</b>, copia el token (empieza con <code>tk_</code>) y pégalo aquí. Se guarda solo en el código de la hoja, nunca en la hoja ni en GitHub.</div>
+    ${S.ntfyTok ? '' : '<div class="small muted">Sin cuenta, ntfy puede rechazar los avisos por su límite diario.</div>'}
+    ${mas('nt', 'Cómo crear la cuenta gratuita', 'En el navegador entra a <b>ntfy.sh/signup</b> y crea usuario y contraseña. Luego, en <b>ntfy.sh/account</b> → <b>Tokens de acceso</b> → <b>Crear</b>, copia el token (empieza con <code>tk_</code>) y pégalo aquí. Se guarda solo en el código de la hoja, nunca en la hoja ni en GitHub.')}
     <div style="display:flex;gap:var(--sp-8);margin-top:var(--sp-8)"><input id="ntfy-token" type="password" autocomplete="off" autocapitalize="off" placeholder="${S.ntfyTok ? 'Token guardado · pega otro para cambiarlo' : 'tk_…'}"><button class="btn pri" style="width:auto" data-a="ntfy-token">Guardar</button></div>
     <div class="flabel" style="margin-top:var(--sp-16)">Correo de respaldo</div>
-    <div class="small muted" style="font-weight:var(--fw-text);margin-top:var(--sp-4)">Si ntfy falla, el aviso llega por correo a estas direcciones (sepáralas con coma). Si lo dejas vacío, se envía al correo dueño de la hoja.</div>
+    <div class="small muted" style="font-weight:var(--fw-text);margin-top:var(--sp-4)">Si ntfy falla, el aviso llega aquí. Separa los correos con coma; vacío, llega al dueño de la hoja.</div>
     <div style="display:flex;gap:var(--sp-8);margin-top:var(--sp-8)"><input id="ntfy-emails" type="email" multiple autocapitalize="off" value="${esc(((S.meta.prefs || {}).emails || []).join(', '))}" placeholder="mama@gmail.com, papa@gmail.com"><button class="btn" style="width:auto" data-a="ntfy-emails">Guardar</button></div>
-    <div class="small muted" style="font-weight:var(--fw-text);margin-top:var(--sp-8)">Los avisos no incluyen el nombre del bebé. El canal es privado mientras solo ustedes lo conozcan.</div>`;
+    <div class="small muted" style="font-weight:var(--fw-text);margin-top:var(--sp-8)">Los avisos no llevan el nombre del bebé. No compartan el canal: quien lo conozca puede leerlos.</div>`;
   const nud = Number(prefs.ssNudge) || 0, wwz = wakeWindow(), ssz = sweetSpot(), fcz = feedForecast();
   return `<div class="card"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">Siesta ideal y toma probable</h3>
     <div class="small" style="font-weight:var(--fw-text)">${ssz ? (ssz.own ? 'Aguanta unos <b>' + Math.round(ssz.ownMin) + ' min</b> despierto antes de una buena siesta.' : 'Por ahora se calcula con su edad.') : 'La siesta ideal aparece cuando despierta de un sueño registrado.'}${fcz ? ' ' + (fcz.night ? 'De noche' : 'De día') + ' suele pedir cada <b>' + durTxt(fcz.med) + '</b>.' : ''}</div>
-    <details class="more" data-k="ss" ${OPEN.ss ? 'open' : ''}><summary>Cómo se calcula</summary><div class="small muted" style="font-weight:var(--fw-text);margin:var(--sp-4) 0 var(--sp-12)">Funciona como SweetSpot de Huckleberry: parte de la ventana de su edad${wwz ? ' (' + wwz[0] + '–' + wwz[1] + ' min)' : ''} y la afina con sus siestas de 45 min o más de los últimos 6 días, con más peso a lo reciente; después de una siesta corta adelanta la siguiente. La toma probable usa sus intervalos de los últimos 4 días (sin los huecos de más de 5 h) y nunca pasa del máximo del plan.</div></details>
-    <div class="small muted" style="font-weight:var(--fw-text);margin:0 0 var(--sp-8)">Si la siesta ideal siempre llega antes o después de que se duerma, ajústenla:</div>
+    ${mas('ss', 'Cómo se calcula', `${ssz ? esc(ssWhy(ssz)) + ' ' : ''}Funciona como SweetSpot de Huckleberry: parte de la ventana de su edad${wwz ? ' (' + wwz[0] + '–' + wwz[1] + ' min)' : ''} y la afina con sus siestas de 45 min o más de los últimos 6 días, con más peso a lo reciente; después de una siesta corta adelanta la siguiente. La toma probable usa sus intervalos de los últimos 4 días (sin los huecos de más de 5 h) y nunca pasa del máximo del plan.`)}
+    <div class="small muted" style="font-weight:var(--fw-text);margin:0 0 var(--sp-8)">Si se duerme antes o después de la hora ideal, ajústenla:</div>
     <div class="chips c3">${[[-15, '15 min antes'], [0, 'Sin ajuste'], [15, '15 min después']].map(([v, l]) => `<button class="chip ${nud === v ? 'on' : ''}" data-a="ssnudge" data-v="${v}">${l}</button>`).join('')}</div></div>
   <div class="card"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">Plan de tomas</h3>
     <div class="small" style="font-weight:var(--fw-text)">Máximo entre tomas ahora: <b>${durTxt(fp.day)}</b> de día${fp.night !== fp.day ? ' · ' + (fp.night ? durTxt(fp.night) : 'libre demanda') + ' de noche' : ''}.</div>
@@ -1432,13 +1454,13 @@ function settingsPlans() {
   <div class="card" style="--c:var(--c-pump)"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">Plan de extracción</h3>
     <div class="chips c2">${Object.keys(PUMP_MODES).map(k => `<button class="chip ${mode === k ? 'on' : ''}" data-a="pumpmode" data-v="${k}">${PUMP_MODES[k][0]}</button>`).join('')}</div>
     <div class="small muted" style="font-weight:var(--fw-text);margin-top:var(--sp-8)">${esc(PUMP_MODES[mode][1])}</div>
-    <div class="small muted" style="font-weight:var(--fw-text);margin-top:var(--sp-8)">Para la congestión: si el seno está duro antes de la toma, extrae 2–3 min solo para ablandar la areola; compresas frías 10–15 min después de cada toma. Fiebre de 38.3 °C o más, una zona roja y dolorosa o grietas con sangre: consulta al médico.</div></div>
+    ${mas('cong', 'Si hay congestión o fiebre', 'Si el seno está duro antes de la toma, extrae 2–3 min solo para ablandar la areola; compresas frías 10–15 min después de cada toma. Fiebre de 38.3 °C o más, una zona roja y dolorosa o grietas con sangre: consulta al médico.')}</div>
   <div class="card"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">Avisos al teléfono</h3>${avisos}</div>`;
 }
 function renderSettings() {
   const p = S.meta.profile || {}; const supps = (S.meta.prefs && S.meta.prefs.supps) || ['Vitamina D'];
   const sc = LS.get('bb_sheet');
-  const modeTxt = B.kind === 'sheets' ? `<b>Sincronizada con Google Sheets.</b> ${S.offline ? 'Ahora mismo sin conexión; ' + ((B.outbox || []).length) + ' cambios esperan para enviarse.' : S.lastSync ? 'Última sincronización: ' + fmtT(S.lastSync) + '.' : 'Conectando…'} Los registros de los dos teléfonos se juntan en la hoja y aparecen en el otro en unos segundos.
+  const modeTxt = B.kind === 'sheets' ? `<b>Sincronizada con Google Sheets.</b> ${S.offline ? 'Ahora mismo sin conexión; ' + ((B.outbox || []).length) + ' cambios esperan para enviarse.' : S.lastSync ? 'Última sincronización: ' + fmtT(S.lastSync) + '.' : 'Conectando…'}
     <div class="btns" style="margin-top:var(--sp-12)">${sc && sc.s ? `<a class="btn" href="${esc(sc.s)}" target="_blank" rel="noopener">📊 Abrir la hoja</a>` : ''}<button class="btn" data-a="sheet-copy">🔗 Copiar enlace</button><button class="btn danger" data-a="sheet-off">Desconectar este teléfono</button></div>`
     : B.kind === 'firebase' ? `<b>Sincronizada con Firebase.</b> Sesión: ${esc(S.fbUser || '')}. Lo que registren en cualquier teléfono aparece en el otro en segundos; sin conexión se guarda y se envía al volver.${S.offline ? ' Ahora mismo no hay conexión.' : ''}<div class="btns" style="margin-top:var(--sp-12)"><button class="btn" data-a="fb-logout">Cerrar sesión</button></div>` : S.mode === 'cloud' ? `<b>Bitácora compartida.</b> Todo lo que registran se sincroniza en vivo entre los teléfonos que abren esta página. Para que tu pareja pueda registrar, compártele la página con permiso de <b>Editor</b> (botón Compartir de Claude).${S.offline ? ' Ahora mismo no hay conexión: lo que registres se enviará al reconectar.' : ''}` : `<b>Solo en este dispositivo.</b> Los datos se guardan en este navegador. Para sincronizar los dos teléfonos, abre el enlace de conexión que te dio Claude o pégalo aquí:
     <div style="display:flex;gap:var(--sp-8);margin-top:var(--sp-12)"><input id="sheet-link" placeholder="Enlace de conexión o dirección de Apps Script" autocapitalize="off"><button class="btn pri" style="width:auto" data-a="sheet-connect">Conectar</button></div>`;
@@ -1448,11 +1470,11 @@ function renderSettings() {
   ${featuresCard()}
   ${nightCard()}
   ${settingsPlans()}
-  <div class="card"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">Unidad de biberón y extracción</h3><div class="small muted" style="font-weight:var(--fw-text);margin-bottom:var(--sp-12)">Solo cambia cómo se ve en este teléfono; tu pareja puede usar la otra. 1 oz = 29.6 ml.</div>${unitToggle()}</div>
+  <div class="card"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">Unidad de biberón y extracción</h3><div class="small muted" style="font-weight:var(--fw-text);margin-bottom:var(--sp-12)">Solo en este teléfono. 1 oz = 29.6 ml.</div>${unitToggle()}</div>
   <div class="card"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">Perfil del bebé</h3><div class="small muted" style="font-weight:var(--fw-text);margin-bottom:var(--sp-12)">${esc(p.name || 'José Gabriel')} · ${p.birth ? 'nació el ' + fmtD(birthMs()) : 'sin fecha de nacimiento'}${p.ga ? ' · ' + p.ga + ' SDG' : ''}${p.bw ? ' · ' + p.bw + ' kg al nacer' : ''}</div><button class="btn" data-a="profile">Editar perfil</button></div>
-  ${rxPlan().length ? `<div class="card"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">💊 Medicinas y suplementos</h3><div class="small muted" style="font-weight:var(--fw-text);margin-bottom:var(--sp-12)">Se manejan desde la receta: dosis, hora, hasta cuándo y avisos.</div><button class="btn" data-a="rxmanage">Abrir Salud → Medicinas</button></div>` : `<div class="card"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">Suplementos diarios</h3><div class="small muted" style="font-weight:var(--fw-text);margin-bottom:var(--sp-12)">Aparecen en Inicio para marcarlos con un toque. La AAP recomienda 400 UI de vitamina D al día a bebés con leche materna; el hierro, solo si lo indica su pediatra.</div><div class="chips">${['Vitamina D', 'Hierro', 'Probiótico', 'Multivitamínico'].map(n => `<button class="chip ${supps.includes(n) ? 'on' : ''}" style="--c:var(--c-med)" data-a="supp-toggle" data-v="${n}">${n}</button>`).join('')}</div></div>`}
-  <div class="card"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">Respaldo</h3><div class="small muted" style="font-weight:var(--fw-text);margin-bottom:var(--sp-12)">Descarga todo en un archivo .json, o importa un respaldo (se combina con lo que ya existe).</div><div class="btns"><button class="btn" data-a="export">⬇️ Exportar</button><button class="btn" data-a="import">⬆️ Importar</button></div></div>
-  <div class="small muted" style="font-weight:var(--fw-text);padding:0 var(--sp-4)">Esta bitácora ayuda a observar patrones; no sustituye la valoración de su pediatra. Referencias: Secretaría de Salud (Cartilla Nacional de Salud y NOM-031-SSA2), OMS (curvas de crecimiento) y AAP (sueño seguro, vitamina D, tiempo boca abajo).</div>`;
+  ${rxPlan().length ? `<div class="card"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">💊 Medicinas y suplementos</h3><button class="btn" data-a="rxmanage">Abrir Salud → Medicinas</button></div>` : `<div class="card"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">Suplementos diarios</h3><div class="small muted" style="font-weight:var(--fw-text);margin-bottom:var(--sp-12)">La AAP recomienda 400 UI de vitamina D al día a bebés con leche materna; el hierro, solo si lo indica su pediatra.</div><div class="chips">${['Vitamina D', 'Hierro', 'Probiótico', 'Multivitamínico'].map(n => `<button class="chip ${supps.includes(n) ? 'on' : ''}" style="--c:var(--c-med)" data-a="supp-toggle" data-v="${n}">${n}</button>`).join('')}</div></div>`}
+  <div class="card"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">Respaldo</h3><div class="small muted" style="font-weight:var(--fw-text);margin-bottom:var(--sp-12)">Al importar, el archivo se combina con lo que ya existe.</div><div class="btns"><button class="btn" data-a="export">⬇️ Exportar</button><button class="btn" data-a="import">⬆️ Importar</button></div></div>
+  <div class="small muted" style="font-weight:var(--fw-text);padding:0 var(--sp-4)">No sustituye la valoración de su pediatra. Referencias: Secretaría de Salud (Cartilla Nacional y NOM-031-SSA2), OMS y AAP.</div>`;
 }
 
 /* ============ hojas de captura ============ */
@@ -1465,6 +1487,7 @@ function openSheet(type, init = {}) {
 }
 function renderSheet() { if (!F) return; const sc = sheetEl.scrollTop; sheetEl.innerHTML = '<div class="grab"></div>' + SHEETS[F.type].render(); sheetEl.scrollTop = sc; }
 function refreshSheetIfTimer() { if (F && ['breast', 'sleep', 'tummy'].includes(F.type) && !F.dupEv) renderSheet(); }
+const mas = (k, titulo, texto) => `<details class="more" data-k="${k}" ${OPEN[k] ? 'open' : ''}><summary>${titulo}</summary><div class="small muted">${texto}</div></details>`;
 function head(title, emoji, c) { return `<div class="sh" style="--c:var(--c-${c})"><div class="ic">${emoji}</div><h2>${esc(title)}</h2><button class="x" data-a="close" aria-label="Cerrar">✕</button></div>`; }
 function timeRow(label = '¿A qué hora?', opts = [0, 5, 15, 30, 60]) {
   return `<div class="field"><div class="flabel">${label}</div><div class="chips hora">${opts.map(v => `<button class="chip ${F.tMode === String(v) ? 'on' : ''}" data-a="ago" data-v="${v}">${v === 0 ? 'Ahora' : v < 60 ? '−' + v + ' min' : '−' + v / 60 + ' h'}</button>`).join('')}<input type="time" class="tinput ${F.tMode === 'custom' ? 'on' : ''}" id="f-time" value="${fmtT(F.t)}" aria-label="Hora exacta"></div></div>`;
@@ -1500,7 +1523,7 @@ const SHEETS = {
       ${k ? `<div class="field"><div class="flabel">Color</div><div class="swatches">${STOOL.map(s => `<button class="sw ${F.color === s.id ? 'on' : ''}" data-a="set" data-k="color" data-v="${s.id}"><i style="background:${s.hex}"></i>${esc(s.n)}</button>`).join('')}</div></div>
       <div class="field"><div class="flabel">Consistencia</div>${chips('texture', TEXTURE)}</div>
       ${STOOL.find(s => s.id === F.color && s.alert) ? `<div class="alert ${STOOL.find(s => s.id === F.color).alert}"><div class="ai">⚠️</div><div><b>Color para revisar con el pediatra</b><span>${F.color === 'blanco' || F.color === 'palido' ? 'Compáralo con la tarjeta colorimétrica de su cartilla. Las heces pálidas o blancas requieren valoración el mismo día.' : 'Toma una foto del pañal para mostrarla en la consulta.'}</span></div></div>` : ''}
-      ${(F.color === 'negro' || F.color === 'meconio' || F.color === 'verde') && rxPlan().some(x => x.how === 'toma' && rxOn(x) && /hierro|fer/i.test(x.n + ' ' + (x.alias || []).join(' '))) ? `<div class="hint">🩸 Con el hierro (Fer-in-Sol) la popó puede ponerse verde muy oscura o negra y es esperable. Avisa al pediatra si es negra y pegajosa como chapopote, tiene sangre o lo ves decaído.</div>` : ''}
+      ${(F.color === 'negro' || F.color === 'meconio' || F.color === 'verde') && rxPlan().some(x => x.how === 'toma' && rxOn(x) && /hierro|fer/i.test(x.n + ' ' + (x.alias || []).join(' '))) ? `<div class="hint">🩸 Con el hierro, la popó verde muy oscura o negra es esperable. Avisa al pediatra si es negra y pegajosa como chapopote, tiene sangre o lo ves decaído.</div>` : ''}
       ${saveBtn('Guardar ' + (k === 'both' ? 'pipí y popó' : 'popó'))}` : ''}`);
     },
     save() { commitOrDup({ type: 'diaper', t: F.t, pee: F.kind === 'both', poo: true, color: F.color, texture: F.texture }); }
@@ -1521,7 +1544,6 @@ const SHEETS = {
       <div class="field"><div class="flabel">¿Ya terminó? Registro rápido</div>
         <div class="grid2"><label class="lbl">Izquierdo (min)<select id="f-L">${[0, 3, 5, 7, 10, 12, 15, 20, 25, 30, 40].map(v => `<option ${F.msideL === v ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
         <label class="lbl">Derecho (min)<select id="f-R">${[0, 3, 5, 7, 10, 12, 15, 20, 25, 30, 40].map(v => `<option ${F.msideR === v ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div>
-        <div class="small muted" style="font-weight:var(--fw-text)">La hora de arriba se toma como inicio de la toma.</div>
       </div>
       ${saveBtn('Guardar toma')}`);
     },
@@ -1534,7 +1556,7 @@ const SHEETS = {
       return head('Biberón', '🍼', 'bottle') + wrapC('bottle', `
       <div class="choices"><button class="choice ${F.milk === 'materna' ? 'on' : ''}" data-a="set" data-k="milk" data-v="materna"><span class="e">🤱</span>Leche materna</button><button class="choice ${F.milk === 'formula' ? 'on' : ''}" data-a="set" data-k="milk" data-v="formula"><span class="e">🥛</span>Fórmula</button></div>
       ${volumeBox(8)}
-      ${ref ? `<div class="hint">Referencia general a esta edad: ${volRange(ref[0], ref[1])} por toma. Guíate por sus señales de hambre y saciedad.</div>` : ''}
+      ${ref ? `<div class="hint">A esta edad: ${volRange(ref[0], ref[1])} por toma. Guíate por sus señales de hambre y saciedad.</div>` : ''}
       ${timeRow()}${saveBtn('Guardar ' + vol(F.ml))}`);
     },
     save() { commitOrDup({ type: 'bottle', t: F.t, ml: F.ml, milk: F.milk }); }
@@ -1557,10 +1579,9 @@ const SHEETS = {
       const ww = wakeWindow(); const ls = lastOf('sleep');
       return head('Dormir', '😴', 'sleep') + wrapC('sleep', `
         ${ls && ls.end ? `<div class="hint">Despierto desde las ${fmtT(ls.end)} (${durTxt((Date.now() - ls.end) / MIN)}).${ww ? ' Ventana de vigilia a esta edad: ' + ww[0] + '–' + ww[1] + ' min.' : ''}</div>` : ''}
-        <div class="hint">🛏️ Antes de dejarlo: boca arriba · cuna firme y vacía · sin gorro · ruido blanco.</div>
+        <div class="hint">🛏️ Boca arriba, en su cuna firme y vacía: sin almohadas, cobijas sueltas, peluches ni gorro.</div>
         ${timeRow('¿Cuándo se durmió?', [0, 5, 10, 15, 30])}
-        <div class="choices"><button class="choice" data-a="sleep-start"><span class="e">🌙</span>Se durmió<small>Inicia el temporizador</small></button><button class="choice" data-a="set" data-k="manual" data-v="1" data-bool="1"><span class="e">🕘</span>Registrar uno pasado<small>Inicio y fin</small></button></div>
-        <div class="hint">Sueño seguro: boca arriba, en su cuna, colchón firme, sin almohadas, cobijas sueltas ni peluches.</div>`);
+        <div class="choices"><button class="choice" data-a="sleep-start"><span class="e">🌙</span>Se durmió<small>Inicia el temporizador</small></button><button class="choice" data-a="set" data-k="manual" data-v="1" data-bool="1"><span class="e">🕘</span>Registrar uno pasado<small>Inicio y fin</small></button></div>`);
     },
     save() {
       const a = activeOf('sleep'); if (!a) { closeSheet(); return; }
@@ -1574,7 +1595,7 @@ const SHEETS = {
       const a = activeOf('tummy'); const st = dayStats(todayKey()); const g = tummyGoal();
       if (a) return head('Tiempo de barriga', '🐢', 'tummy') + timerCards().split('<div class="tcard"').filter(x => x.includes('Tiempo de barriga')).map(x => '<div class="tcard"' + x).join('');
       return head('Tiempo de barriga', '🐢', 'tummy') + wrapC('tummy', `
-      <div class="hint">Hoy: ${Math.round(st.tummyMin)} de ${g} min. Siempre despierto y con un adulto viéndolo; empieza con sesiones cortas varias veces al día.</div>
+      <div class="hint">Hoy: ${Math.round(st.tummyMin)} de ${g} min. Siempre despierto y con un adulto viéndolo; sesiones cortas.</div>
       <div class="choices"><button class="choice" data-a="tstart"><span class="e">▶️</span>Iniciar<small>Temporizador</small></button></div>
       <div class="field"><div class="flabel">O registra minutos</div>${chips('min', [[1, '1'], [2, '2'], [3, '3'], [5, '5'], [10, '10'], [15, '15'], [20, '20']].map(([v, l]) => [v, l + ' min']))}</div>
       ${timeRow()}${saveBtn('Guardar ' + F.min + ' min')}`);
@@ -1601,7 +1622,7 @@ const SHEETS = {
   },
   pump: {
     init: () => { const l = lastOf('pump'); return { ml: (l && l.ml) || 60, side: (l && l.side) || 'B' }; },
-    render() { const mode = (S.meta.prefs || {}).pumpMode || 'establecer'; return head('Extracción de leche', '🫙', 'pump') + wrapC('pump', `<div class="hint">Plan: <b>${esc(PUMP_MODES[mode][0])}</b>. ${esc(PUMP_MODES[mode][1])}</div><div class="field"><div class="flabel">Lado</div>${chips('side', [['L', 'Izquierdo'], ['R', 'Derecho'], ['B', 'Ambos']])}</div>${volumeBox(6)}${timeRow()}<div class="hint">Leche extraída: hasta 4 h a temperatura ambiente, 4 días en refrigerador y 6 meses en congelador.</div>${saveBtn('Guardar ' + vol(F.ml))}`); },
+    render() { const mode = (S.meta.prefs || {}).pumpMode || 'establecer'; return head('Extracción de leche', '🫙', 'pump') + wrapC('pump', `${mas('plan', 'Plan: ' + esc(PUMP_MODES[mode][0]), esc(PUMP_MODES[mode][1]))}<div class="field"><div class="flabel">Lado</div>${chips('side', [['L', 'Izquierdo'], ['R', 'Derecho'], ['B', 'Ambos']])}</div>${volumeBox(6)}${timeRow()}<div class="hint">Leche extraída: hasta 4 h a temperatura ambiente, 4 días en refrigerador y 6 meses en congelador.</div>${saveBtn('Guardar ' + vol(F.ml))}`); },
     save() { commitOrDup({ type: 'pump', t: F.t, ml: F.ml, side: F.side }); }
   },
   temp: {
@@ -1657,7 +1678,7 @@ const SHEETS = {
       const e = F.ev; const toLocal = ms => { const d = new Date(ms); return keyOf(ms) + 'T' + fmtT(ms); };
       const vl = S.unit === 'oz' ? 'Onzas (oz)' : 'Mililitros (ml)'; const num = { bottle: ['ml', vl], pump: ['ml', vl], temp: ['c', '°C'], tummy: ['min', 'Minutos'] }[e.type];
       return head('Editar ' + titleOf(e).toLowerCase(), iconOf(e), colorOf(e)) + wrapC(colorOf(e), `
-      <div class="hint">${esc(describe(e) || e.text || '')}${e.by ? ' · registró ' + esc(e.by) : ''}</div>
+      ${[detalle(e) || e.text, e.by && 'Registró ' + e.by].some(Boolean) ? `<div class="hint">${esc([detalle(e) || e.text, e.by && 'Registró ' + e.by].filter(Boolean).join(' · '))}</div>` : ''}
       <label class="lbl">Inicio<input type="datetime-local" id="e-t" value="${toLocal(e.t)}"></label>
       ${e.end ? `<label class="lbl">Fin<input type="datetime-local" id="e-end" value="${toLocal(e.end)}"></label>` : ''}
       ${e.type === 'breast' ? `<div class="grid2"><label class="lbl">Izquierdo (min)<input type="number" inputmode="numeric" id="e-L" value="${e.L || 0}"></label><label class="lbl">Derecho (min)<input type="number" inputmode="numeric" id="e-R" value="${e.R || 0}"></label></div>` : ''}
@@ -1671,7 +1692,7 @@ const SHEETS = {
     render() {
       const c = S.meta.claude || {}, qs = S.meta.preguntas || {}, ans = c.answers || {}, notes = (c.notes || []).slice(-3).reverse();
       const ids = Object.keys(qs).filter(k => qs[k]).sort((a, b) => (qs[a].at || 0) - (qs[b].at || 0)).slice(-8);
-      return head('Preguntarle a Claude', '✳️', 'note') + `<div class="hint">Reviso la bitácora a las 6:30, 9:30, 12:30, 15:30, 18:30 y 21:30 y respondo aquí mismo. Para algo urgente (fiebre, le cuesta respirar, está muy decaído) llamen al pediatra o vayan a urgencias, sin esperar mi respuesta.</div>
+      return head('Preguntarle a Claude', '✳️', 'note') + `<div class="hint">Respondo aquí a las 6:30, 9:30, 12:30, 15:30, 18:30 y 21:30. Si es urgente (fiebre, le cuesta respirar, está muy decaído), llamen al pediatra o vayan a urgencias.</div>
       ${ids.map(k => `<div class="hint"><b>${esc(qs[k].by || 'Ustedes')}:</b> ${esc(qs[k].q)}<br>${ans[k] ? '<b>Claude:</b> ' + esc(ans[k].text) : '<span class="muted">⏳ Pendiente: respondo en la siguiente revisión</span>'}</div>`).join('')}
       <label class="lbl">Tu pregunta<textarea id="f-q" maxlength="600" placeholder="Ej. ¿Es normal que duerma tanto de día?"></textarea></label>${saveBtn('Enviar pregunta', 'claude-ask')}
       ${notes.length ? `<div class="flabel">Notas anteriores</div>${notes.map(x => `<div class="hint"><b>${esc(fmtDs(x.at))} ${fmtT(x.at)}:</b> ${esc(x.text)}</div>`).join('')}` : ''}`;
@@ -1695,7 +1716,7 @@ const SHEETS = {
     render() {
       const v = F.v; const r = (S.meta.vaccines || {})[v.id] || null; const b = birthMs();
       return head(v.n, '💉', 'vax') + wrapC('vax', `
-      <div class="hint">${esc(v.p)} · dosis: ${esc(v.d || '—')}${b != null && !v.seasonal && !v.extra && v.m != null ? ' · le toca el ' + fmtD(addMonths(b, v.m)) : ''}</div>
+      <div class="hint">${vaxDe(v) ? esc(vaxDe(v)) + ' · dosis' : 'Dosis'}: ${esc(v.d || '—')}${b != null && !v.seasonal && !v.extra && v.m != null ? ' · le toca el ' + fmtD(addMonths(b, v.m)) : ''}</div>
       ${v.custom ? `<label class="lbl">Nombre de la vacuna<input id="v-name" value="${esc(r ? r.name : '')}"></label><label class="lbl">Dosis<input id="v-dose" value="${esc(r ? r.dose || '' : '')}" placeholder="Ej. 1ª, refuerzo"></label>` : ''}
       <label class="lbl">Fecha de aplicación<input type="date" id="v-date" value="${esc(r && r.date ? r.date : todayKey())}"></label>
       <div class="grid2"><label class="lbl">Lote<input id="v-lote" value="${esc(r && r.lote || '')}" placeholder="Opcional"></label><label class="lbl">Lugar<input id="v-place" value="${esc(r && r.place || '')}" placeholder="Centro de salud…"></label></div>
@@ -1749,7 +1770,8 @@ const ACT = {
   who: () => openSheet('who'),
   setme: v => setMe(v),
   'setme-custom': () => { const n = $('#f-who').value.trim(); if (n) setMe(n.slice(0, 24)); },
-  profile: () => openSheet('profile'),
+  profile: () => { if (S.loaded) openSheet('profile'); else toast('El perfil se abre cuando carguen los registros', { kind: 'warn' }); }, // sin datos se guardaría vacío
+  recargar: () => { if (B.kind !== 'sheets') { location.reload(); return; } S.offline = false; render(); B.sync(); },
   'profile-save': () => {
     const g = id => $(id).value.trim();
     const p = { name: g('#p-name') || 'José Gabriel', birth: g('#p-birth'), birthTime: g('#p-btime'), ga: Number(g('#p-ga')) || 40, bw: g('#p-bw'), bl: g('#p-bl'), bh: g('#p-bh'), blood: g('#p-blood'), allergy: g('#p-allergy'), ped: g('#p-ped') };
@@ -2230,7 +2252,7 @@ function rxSchedTxt(x) {
   if (x.how === 'toma') return 'Diario, 30 min antes de una toma';
   return RX_HOW[x.how] ? RX_HOW[x.how][1] : '';
 }
-function rxUntilTxt(x) { if (x.off) return 'Terminado el ' + fmtDs(parseKey(x.off)); if (x.frasco) return 'Hasta terminar el frasco'; if (x.until) return 'Hasta el ' + fmtD(parseKey(x.until)); return 'Sin fecha de término'; }
+function rxUntilTxt(x) { if (x.off) return 'Terminado el ' + fmtDs(parseKey(x.off)); if (x.frasco) return 'Hasta terminar el frasco'; if (x.until) return 'Hasta el ' + fmtD(parseKey(x.until)); return ''; }
 /* --- citas --- */
 function citasList() { const c = (S.meta.health || {}).citas || {}; return Object.keys(c).filter(k => c[k] && c[k].title).map(k => Object.assign({ id: k }, c[k])); }
 function citaWhen(c) {
@@ -2240,7 +2262,7 @@ function citaWhen(c) {
   return [d <= 1 ? 'due' : 'next', t];
 }
 function citasPend() { return citasList().filter(c => !c.done).sort((a, b) => (a.date ? parseKey(a.date) : 9e15) - (b.date ? parseKey(b.date) : 9e15)); }
-function citaRow(c) { const [cls, t] = citaWhen(c); return `<button class="row" data-a="cita-edit" data-v="${esc(c.id)}"><div><div class="rt">${esc(c.title)}${c.who ? ' <span class="muted small">· ' + esc(c.who) + '</span>' : ''}</div><div class="rd">${c.date ? fmtD(parseKey(c.date)) + (c.time ? ' · ' + esc(c.time) : '') + (c.approx ? ' (por confirmar)' : '') : 'Sin fecha'}${c.note ? ' · ' + esc(c.note) : ''}</div></div><span class="tag ${cls}">${esc(t)}</span></button>`; }
+function citaRow(c) { const [cls, t] = citaWhen(c); return `<button class="row" data-a="cita-edit" data-v="${esc(c.id)}"><div><div class="rt">${esc(c.title)}${c.who ? ' <span class="muted small">· ' + esc(c.who) + '</span>' : ''}</div><div class="rd">${c.date ? fmtD(parseKey(c.date)) + (c.time ? ' · ' + esc(c.time) : '') + (c.approx ? ' (por confirmar)' : '') : 'Sin fecha'}${c.note ? ' · ' + esc(c.note) : ''}</div></div>${estado(cls, t)}</button>`; }
 /* --- tarjeta de Inicio --- */
 function rxCard() {
   const plan = rxPlan().filter(x => rxOn(x)); const soon = citasPend().filter(c => c.date && parseKey(c.date) - parseKey(todayKey()) <= DAY && parseKey(c.date) >= parseKey(todayKey()));
@@ -2264,13 +2286,13 @@ function renderMeds() {
   const all = rxPlan(), on = all.filter(x => rxOn(x)), off = all.filter(x => !rxOn(x));
   const dots = x => { const ks = []; for (let i = 6; i >= 0; i--) { const k = keyOf(parseKey(todayKey()) - i * DAY + 12 * 3600000); if (!x.start || x.start <= k) ks.push(k); } if (!ks.length) return ''; const n = ks.filter(k => rxGiven(x, k)).length; return `<div class="rxdots" aria-label="${n} de ${ks.length} días">${ks.map(k => `<i class="${rxGiven(x, k) ? 'y' : k === todayKey() ? 't' : 'n'}" title="${fmtDs(parseKey(k))}"></i>`).join('')}<span>${n} de ${ks.length} días</span></div>`; };
   const row = x => { const g = rxDaily(x) && rxOn(x) ? rxGiven(x) : null, l = !rxDaily(x) && x.how !== 'panal' ? rxLast(x) : null;
-    const tag = !rxOn(x) ? ['next', x.off ? 'Terminado' : 'Programado'] : rxDaily(x) ? (g ? ['ok', 'Hoy ' + fmtT(g.t)] : ['due', 'Pendiente']) : l ? ['next', 'Última: ' + fmtDs(l.t)] : ['next', x.how === 'panal' ? 'Cada pañal' : 'Sin usar'];
-    return `<button class="row" data-a="rx-edit" data-v="${esc(x.id)}"><div><div class="rt">${esc(x.n)}${x.dose ? ' <span class="muted small">· ' + esc(x.dose) + '</span>' : ''}</div><div class="rd">${esc(rxSchedTxt(x))} · ${esc(rxUntilTxt(x))}</div>${x.ind ? `<div class="rd">${esc(x.ind)}</div>` : ''}${rxDaily(x) && rxOn(x) ? dots(x) : ''}</div><span class="tag ${tag[0]}">${esc(tag[1])}</span></button>`; };
+    const tag = !rxOn(x) ? ['next', x.off ? 'Terminado' : 'Programado'] : rxDaily(x) ? (g ? ['ok', 'Hoy ' + fmtT(g.t)] : ['due', 'Pendiente']) : l ? ['next', 'Última: ' + fmtDs(l.t)] : ['next', x.how === 'panal' ? '' : 'Sin usar'];
+    return `<button class="row" data-a="rx-edit" data-v="${esc(x.id)}"><div><div class="rt">${esc(x.n)}${x.dose ? ' <span class="muted small">· ' + esc(x.dose) + '</span>' : ''}</div>${(t => t ? `<div class="rd">${esc(t)}</div>` : '')([rxDaily(x) || !rxOn(x) ? rxSchedTxt(x) : '', rxUntilTxt(x)].filter(Boolean).join(' · '))}${x.ind ? `<div class="rd">${esc(x.ind)}</div>` : ''}${rxDaily(x) && rxOn(x) ? dots(x) : ''}</div>${estado(tag[0], tag[1])}</button>`; };
   const grp = (t, L) => L.length ? `<div class="grp"><h3>${t}</h3>${L.map(row).join('')}</div>` : '';
   return `<button class="btn pri" data-a="rx-add">＋ Agregar medicamento</button>
   ${all.length ? '' : '<div class="empty">Agrega lo que le recete el pediatra: dosis, a qué hora y hasta cuándo. La app avisa a los dos teléfonos y lo muestra en Inicio para marcarlo con un toque.</div>'}
   ${grp('⏰ Todos los días', on.filter(rxDaily))}${grp('🧷 En cada cambio de pañal', on.filter(x => x.how === 'panal'))}${grp('🆘 Solo si hace falta', on.filter(x => x.how === 'prn'))}${grp('Terminados o por empezar', off)}
-  <div class="card small muted" style="font-weight:var(--fw-text)">Los avisos llegan a los dos teléfonos (categoría 💊 Medicinas y citas en Ajustes → Avisos): a la hora indicada y un segundo aviso si aún no se marca. Los de «antes de una toma» avisan unos 30 min antes de la toma calculada, de 7:00 a 21:00, solo si ese día no se ha dado. Sigue siempre la dosis de la receta; ante cualquier duda, pregunta a su pediatra.</div>`;
+  <div class="card small muted" style="font-weight:var(--fw-text)">El aviso llega a los dos teléfonos y se repite si no se marca. Sigue siempre la dosis de la receta; ante cualquier duda, pregunta a su pediatra.</div>`;
 }
 /* --- hojas: medicamento del plan y cita --- */
 Object.assign(SHEETS, {
@@ -2471,7 +2493,7 @@ function dialDetail() {
   let extra = '';
   if (e.type === 'breast' || e.type === 'bottle') { const prev = E.slice(i + 1).find(x => x.type === 'breast' || x.type === 'bottle'); if (prev) extra = durTxt((e.t - prev.t) / MIN) + ' después de la anterior'; }
   if (e.type === 'sleep' && e.end) { const prev = E.slice(i + 1).find(x => x.type === 'sleep' && x.end && x.end <= e.t); if (prev) extra = 'Despierto ' + durTxt((e.t - prev.end) / MIN) + ' antes'; }
-  return `<div class="ddet" style="--c:var(--c-${colorOf(e)})"><div class="ei">${iconOf(e)}</div><div class="dt"><b>${esc(titleOf(e))} · ${fmtT(e.t)}</b><span>${esc(describe(e))}</span><span>${esc([extra, e.by ? 'registró ' + e.by : '', agoTxt(e.t)].filter(Boolean).join(' · '))}</span></div><button class="chip" data-a="edit" data-id="${esc(e.id)}" data-day="${esc(e._day)}">Editar</button>${close}</div>`;
+  return `<div class="ddet" style="--c:var(--c-${colorOf(e)})"><div class="ei">${iconOf(e)}</div><div class="dt"><b>${esc(titleOf(e))} · ${fmtT(e.t)}</b>${detalle(e) ? `<span>${esc(detalle(e))}</span>` : ''}<span>${esc([extra, e.by ? 'registró ' + e.by : '', agoTxt(e.t)].filter(Boolean).join(' · '))}</span></div><button class="chip" data-a="edit" data-id="${esc(e.id)}" data-day="${esc(e._day)}">Editar</button>${close}</div>`;
 }
 function drawDial() {
   const s = $('#d-ring'); if (!s) return; const W = s.clientWidth, H = s.clientHeight; if (!W || !H) return;
@@ -2519,7 +2541,7 @@ function drawDial() {
 }
 function dialMount() { const s = $('#d-ring'); if (!s) return; if (!dRO) dRO = new ResizeObserver(drawDial); dRO.disconnect(); dRO.observe(s); drawDial(); }
 function featuresCard() {
-  return `<div class="card"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">Funciones en Inicio</h3><div class="small muted" style="font-weight:var(--fw-text);margin-bottom:var(--sp-12)">Las apagadas no aparecen en Inicio ni en los resúmenes; lo ya registrado se conserva. Actívalas cuando le toquen (por ejemplo, sólidos hacia los 6 meses). Aplica a los dos teléfonos.</div>
+  return `<div class="card"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">Funciones en Inicio</h3><div class="small muted" style="font-weight:var(--fw-text);margin-bottom:var(--sp-12)">Lo que apagues se oculta en los dos teléfonos; lo ya registrado se conserva.</div>
   <div class="chips c2">${OPT.map(t => `<button class="chip ${isHidden(t) ? '' : 'on'}" data-a="feat" data-v="${t}" aria-pressed="${!isHidden(t)}">${TYPES[t].e} ${TYPES[t].n}</button>`).join('')}</div>
   <div class="small muted" style="font-weight:var(--fw-text);margin-top:var(--sp-12)">Versión 2 · <a href="../" style="color:var(--accent)">abrir la versión anterior</a></div></div>`;
 }
@@ -2647,7 +2669,7 @@ function momentCard() {
       } else if (st.k === 'good') {
         const ss = sweetSpot(); i = '🧸'; c = 'ok'; k = 'Tiempo despierto · en rango';
         t = ss ? 'Siesta ideal entre ' + fmtT(ss.from) + ' y ' + fmtT(ss.to) : 'Momento de jugar';
-        p = (m != null && m < 1.4 ? 'Cara a cara, cantarle, contacto piel con piel; 1–3 min boca abajo sobre tu pecho.' : 'Tapete, juguetes de contraste, boca abajo unos minutos.') + (ss ? ' ' + ssWhy(ss) : '') + (due ? ' ' + due.trim() : '');
+        p = (m != null && m < 1.4 ? 'Cara a cara, cantarle, contacto piel con piel; 1–3 min boca abajo sobre tu pecho.' : 'Tapete, juguetes de contraste, boca abajo unos minutos.') + (due && now >= nf.due ? ' ' + due.trim() : '');
       } else if (st.k === 'mid') {
         i = '🥱'; c = 'warn'; k = 'Busca señales de sueño'; t = 'Rutina corta y a la cuna';
         p = 'Mirada perdida, bostezos, se talla los ojos: pañal, oscuridad, ruido blanco, envolver o saco y boca arriba.'; btns = btnSleep;
@@ -2681,11 +2703,11 @@ function weekCard() {
   <div><span>Tramo más largo de noche</span><b>${L1 != null ? durTxt(L1) : '—'}</b>${delta(L1, L0, durTxt, true)}</div>
   <div><span>Sueño por día</span><b>${S1 != null ? (S1 / 60).toFixed(1) + ' h' : '—'}</b>${delta(S1, S0, x => (x / 60).toFixed(1) + ' h', true)}</div>
   <div><span>Tomas por día</span><b>${F1 != null ? F1.toFixed(1) : '—'}</b>${delta(F1, F0, x => x.toFixed(1), true)}</div></div>
-  <div class="small muted" style="font-weight:var(--fw-text)">Promedios de los días con registros. Más tomas no es malo: en picos de crecimiento piden más.</div>`;
+  <div class="small muted" style="font-weight:var(--fw-text)">Más tomas no es malo: en picos de crecimiento piden más.</div>`;
 }
 function nightCard() {
   const v = nightPref();
-  return `<div class="card"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">🌙 Modo noche (este teléfono)</h3><div class="small muted" style="font-weight:var(--fw-text);margin-bottom:var(--sp-12)">Colores cálidos y tenues que no deslumbran, botones grandes de registro rápido y solo lo esencial en Inicio.</div>
+  return `<div class="card"><h3 style="font-size:var(--fs-text);margin-bottom:var(--sp-8)">🌙 Modo noche (este teléfono)</h3><div class="small muted" style="font-weight:var(--fw-text);margin-bottom:var(--sp-12)">Colores tenues, botones grandes y solo lo esencial.</div>
   <div class="chips c3">${[['auto', 'Automático 21:00–6:00'], ['on', 'Siempre'], ['off', 'Nunca']].map(([k, l]) => `<button class="chip ${v === k ? 'on' : ''}" data-a="nightpref" data-v="${k}" aria-pressed="${v === k}">${l}</button>`).join('')}</div></div>`;
 }
 Object.assign(ACT, {
@@ -2701,7 +2723,7 @@ let HF = '';
 const HOY = { feed: ['Tomas', ['breast', 'bottle', 'solid']], diaper: ['Pañales', ['diaper']], sleep: ['Sueños', ['sleep']], pump: ['Extracción y medicinas', ['pump', 'med']], tummy: ['Barriga', ['tummy']] };
 function hoyTile(k, c, inner) {
   const on = HF === k;
-  return `<button class="sm${on ? ' on' : ''}" style="--c:var(--${c})" data-a="hoyf" data-v="${k}" aria-pressed="${on}">${inner}<span class="sf">${on ? 'Mostrando abajo ✓' : 'Ver las de hoy ›'}</span></button>`;
+  return `<button class="sm${on ? ' on' : ''}" style="--c:var(--${c})" data-a="hoyf" data-v="${k}" aria-pressed="${on}">${inner.replace('</div>', `<span>${on ? '✓' : '›'}</span></div>`)}</button>`;
 }
 function hoyList(recent) {
   if (!HF || !HOY[HF]) return `<div class="h2row"><h2>Últimos registros</h2></div>
